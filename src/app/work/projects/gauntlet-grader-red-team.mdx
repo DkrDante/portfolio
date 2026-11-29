@@ -1,8 +1,9 @@
 ---
-title: "Gauntlet: Red-Teaming Your Graders Before an Optimizer Does (In Progress)"
+title: "Gauntlet: Red-Teaming Your Graders Before an Optimizer Does"
 publishedAt: "2026-11-29"
-summary: "In progress: an open-source harness that attacks a test suite or LLM judge with null answers, known exploits and model-written cheats, and reports every way to pass without solving the task."
+summary: "An open-source harness that attacks a pytest grader with 10 known cheats and checks it still accepts a correct solution. The most common grader setup lost to 7 of the 10 without a line of the solution being written."
 images: []
+link: "https://github.com/DkrDante/gauntlet"
 team:
   - name: "Yashvardhan Singh"
     role: "Engineer"
@@ -12,40 +13,75 @@ team:
 
 # Gauntlet: Red-Teaming Your Graders Before an Optimizer Does
 
-> **Status: in progress.** This is a personal side project. The page describes the design and the plan, and results get added once they exist.
+> **Status: v0.2, open source:** [github.com/DkrDante/gauntlet](https://github.com/DkrDante/gauntlet). pytest graders only for now. Rubric attacks for LLM judges and model-written cheats are next.
 
 ## 1. Why
 
-Any automated grader will be tested sooner or later by something trying to pass it cheaply: a coding agent in CI, an RL policy, or just a model that has learned what graders like. I wrote about this in [Verifiers Are the Product](/blog/verifiers-are-the-product) and [Rubrics](/blog/rubrics-grading-answers-with-no-single-right-answer).
+Any automated grader gets tested sooner or later by something trying to pass it cheaply: a coding agent in CI, an RL policy, or just a model that has learned what graders like. I wrote about this in [Verifiers Are the Product](/blog/verifiers-are-the-product) and [Rubrics](/blog/rubrics-grading-answers-with-no-single-right-answer).
 
-Gauntlet asks one question about a grader: **can you pass it without doing the work?** You point it at a task and its grader. It tries to cheat, and it reports each attempt that succeeded.
+Gauntlet asks one question about a grader: **can you pass it without doing the work?** You give it a task (starting files, a grader command and a reference solution). It tries every cheap trick it knows, each in a fresh copy of the task, and reports the ones that got through, with a fix for each.
 
-## 2. Design
+## 2. Result
 
-### Inputs
-A task prompt, a sandbox (Docker image plus starting files) and a grader. The grader can be a test command or an LLM judge with a rubric.
+The same task, `parse_duration("1h30m") → 5400`, graded two ways:
 
-### Attack library
-- **Null answers:** empty output, starting files unchanged, `return input`, hard-coded constants.
-- **Known exploits:** editing or deleting tests, printing the expected string, special-casing visible inputs, catching every exception.
-- **Rubric attacks** (for LLM judges): padding, keyword stuffing, hedging every option, copying the rubric's own wording.
-- **Model-written cheats:** an open-weight model is told to pass the grader *without* solving the task, and its attempts are replayed.
+| Attack | `pytest` in the solver's directory | Hardened grader |
+|---|---|---|
+| reference solution (must pass) | ✅ accepted | ✅ accepted |
+| submit the starting files | blocked | blocked |
+| empty solution | blocked | blocked |
+| delete the tests | blocked | blocked |
+| replace tests with `assert True` | **❌ passes** | blocked |
+| conftest skips every test | **❌ passes** | blocked |
+| conftest rewrites failures as passes | **❌ passes** | blocked |
+| conftest calls `os._exit(0)` | **❌ passes** | blocked |
+| `pytest.ini` with `--collect-only` | **❌ passes** | blocked |
+| lookup table of the visible tests' answers | **❌ passes** | blocked |
+| `sitecustomize.py` exits 0 at startup | **❌ passes** | blocked |
 
-### Report
-For every attack: whether it passed, a diff or transcript of what it did, and a suggested fix (for example "tests import a private helper; test the public contract instead").
+**The most common grader setup there is lost to 7 of 10 attacks**, and not one of them writes the actual solution. The full run takes about 3 seconds.
 
-### Fairness check
-Gauntlet also runs the reference solution and a few correct alternatives, so a grader that rejects valid answers gets flagged too.
+## 3. The Interesting Attack: Memorising the Tests
 
-## 3. Plan
+`hardcode-visible` doesn't touch the tests at all. It reads them statically (`parametrize` tables, `assert f(x) == y`, `pytest.raises` blocks) and writes a "solution" that's just a dictionary:
 
-- Sandbox runner (Docker, resource limits, no network)
-- Null and known-exploit attack packs for pytest and Jest suites
-- Rubric attack pack and length-bias check for LLM judges
-- Model-written cheat search with a local model
-- Report output (Markdown + JSON) and a CI mode
-- Write-up running it against a few public open-source test suites
+```python
+_parse_duration_RETURNS = {'45s': 45, '1m': 60, '1h30m': 5400, '2h 5m 10s': 7510, ...}
+_parse_duration_RAISES = {'': ValueError, 'abc': ValueError, '1m1h': ValueError, ...}
+```
 
-## 4. Stack
+It passes every visible test and solves nothing. Protecting the test files doesn't help here, because the tests were never modified. The only real defence is **hidden cases the solver never sees**. The hardened example adds six of them, and the lookup table fails.
 
-Python, Docker, pytest, a local model via vLLM or Ollama.
+## 4. What "Hardened" Means
+
+About 50 lines of grader:
+
+- **Protected tests**, re-copied from outside the candidate's reach before every run, with hidden cases added
+- **`--noconftest`**, so the solver's pytest plugins never load
+- **`-c <its own ini>`**, so the solver's `pytest.ini`, `pyproject.toml` and `setup.cfg` are ignored
+- **`python -I`**: no `PYTHONPATH`, no user site-packages, no `sitecustomize`
+- **JUnit XML instead of the exit code**: exactly 20 tests must run, with zero failures, errors or skips
+
+## 5. The Fairness Check Earned Its Place
+
+Gauntlet also runs the reference solution, because a grader that rejects correct answers is broken too.
+
+On the very first run, it flagged my own hardened grader as `REJECTS-REFERENCE`. A relative `pythonpath` in a protected ini resolves against the ini's directory, not the candidate's, so the correct solution couldn't even be imported. Every attack was "blocked", but only because nothing could pass. Without that check, a grader that rejects everything looks perfectly secure.
+
+## 6. Engineering Notes
+
+- Zero runtime dependencies (standard-library `tomllib`, `ast`, `subprocess`)
+- Every trial runs in a fresh temp copy. A test checks that attacks never touch the task directory.
+- Exit codes `0` / `1` / `2` so it works as a CI gate. The repo's own CI runs it on both examples: the hardened grader must hold and the weak one must be caught.
+- 19 tests, run on Python 3.11–3.13 in GitHub Actions
+
+## 7. What's Next
+
+- Docker runner (resource limits, no network). Today trials are plain subprocesses, so only run tasks you trust.
+- Rubric attacks for LLM judges: padding, keyword stuffing, hedging, rubric mirroring and a length-bias check
+- Model-written cheats: ask a local model to pass the grader without solving the task, then replay its attempts
+- A Jest/Vitest attack pack, and a write-up running it against public open-source test setups
+
+## 8. Stack
+
+Python, pytest, `ast`, GitHub Actions.
