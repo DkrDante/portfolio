@@ -1,0 +1,94 @@
+---
+title: "Embeddings: Turning Meaning Into Coordinates"
+publishedAt: "2025-08-19"
+summary: "How a list of numbers can know that chai is closer to coffee than to Thor. The idea underneath search, recommendations, and every RAG system you'll ever build."
+tag: "AI Basics"
+---
+
+# Embeddings: Turning Meaning Into Coordinates
+
+Computers are excellent at comparing numbers and hopeless at comparing meanings. Ask one whether 7 is bigger than 3 and it's done before you've finished asking. Ask whether "car" is more like "truck" or more like "banana" and, traditionally, it shrugs, because to a computer those are just strings of letters, and "car" shares exactly as many letters with "truck" as it does with "banana": zero.
+
+Embeddings fix this with a trick that sounds too simple to work: **turn each piece of text into a list of numbers, chosen so that similar meanings end up with similar numbers.** Once meaning is numbers, comparing meaning is just comparing numbers again. Computers are back in their comfort zone.
+
+## Meaning as a place
+
+Imagine a giant map where every word, sentence, or document has a location. Things that mean similar things sit near each other. All the fruits live in one neighbourhood, all the gadgets in another, all the drinks somewhere else.
+
+An embedding is just the coordinates of a piece of text on that map. A real one has hundreds or thousands of dimensions instead of two, which is impossible to picture, so here's a two-dimensional toy version:
+
+<EmbeddingMap />
+
+Click around. "Chai" sits right next to "coffee." "Thor" is near "hammer" (of course) and "hulk." And "apple" lives awkwardly between the fruit neighbourhood and the gadget neighbourhood, because the text the model learned from uses the word both ways. That's not a bug in the picture. It's a genuinely useful signal: the word is ambiguous, and the embedding says so.
+
+## How "near" is measured
+
+You might expect "near" to mean straight-line distance. Usually it doesn't. The standard measure is **cosine similarity**, which only looks at the *angle* between two arrows from the origin, not their length.
+
+```text
+cosine(a, b) = (a · b) / (|a| × |b|)
+```
+
+- **1.0** means the arrows point the same way (same meaning, roughly).
+- **0** means they're at right angles (unrelated).
+- **Negative** means they point in opposite directions (rare in practice for text).
+
+Why ignore length? Because length tends to encode things like "how long or emphatic is this text," which you usually don't care about. A one-line review saying "great phone" and a three-paragraph review gushing about the same phone should count as similar. They point the same way; one's just a longer arrow.
+
+<Callout title="A shortcut you'll see in code">
+Many embedding models return vectors already normalised to length 1. When that's true, cosine similarity is just the dot product, which is cheaper. That's why vector databases often offer "inner product" as a distance option.
+</Callout>
+
+## Where the numbers come from
+
+Nobody hand-places "chai" next to "coffee." The positions are *learned*. Modern embedding models are neural networks (usually transformers, the same family as LLMs) trained with a simple-sounding goal: push related pairs of text closer together and unrelated pairs further apart.
+
+<Steps
+  items={[
+    { t: "Collect pairs that belong together", d: "A question and its answer. A title and its article. Two sentences that paraphrase each other. Hundreds of millions of them." },
+    { t: "Embed both sides", d: "Run each through the model to get two vectors." },
+    { t: "Pull the true pair together, push the rest apart", d: "Compare each question against its real answer and against a batch of random other answers. Adjust the model so the real answer scores highest. This is called contrastive learning." },
+    { t: "Repeat until the map organises itself", d: "Nobody tells the model 'fruits go here.' Clusters appear because fruit-related texts keep being paired with other fruit-related texts." },
+  ]}
+/>
+
+The striking bit is that structure emerges that nobody asked for. Word embeddings from around 2013 famously showed that the direction from "man" to "woman" roughly matched the direction from "king" to "queen." Arithmetic on meaning! Modern models are messier and that party trick doesn't always hold, but the general idea, that *directions* in the space carry meaning, very much does.
+
+## What you can do with them
+
+Once text has coordinates, a surprising number of problems become "find the nearest points":
+
+<Compare
+  cols={[
+    { h: "Semantic search", items: ["embed the query", "find nearest documents", "'cheap flights' finds 'budget airfare'", "no keyword overlap needed"] },
+    { h: "Recommendations", items: ["embed items users liked", "suggest neighbours", "works for products, songs, posts", "the 'more like this' button"] },
+    { h: "Clustering & dedup", items: ["group support tickets by topic", "find near-duplicate pages", "spot outliers far from everything", "label data faster"] },
+  ]}
+/>
+
+And, of course, **retrieval for LLMs**, which is the "R" in RAG. You embed your documents once, embed each question as it comes in, grab the nearest chunks, and hand them to the model. There's a full walkthrough in [RAG From Scratch](/blog/rag-from-scratch-an-open-book-exam).
+
+## Finding neighbours fast
+
+With a thousand documents, you can compare the query to every vector and sort. With fifty million, that's too slow. Vector databases use **approximate nearest neighbour** (ANN) indexes, which trade a tiny bit of accuracy for enormous speed.
+
+The most popular, **HNSW**, builds a layered graph: a sparse top layer with long-distance "highway" links, and denser lower layers with local links. A search starts at the top, hops greedily toward the query, then drops down a layer and refines. It's like finding a house by first taking the highway to the right city, then the main road to the right area, then walking the lanes. You don't check every house in the country.
+
+## The limits worth knowing
+
+Embeddings are powerful, and also quietly wrong in predictable ways:
+
+- **They blur exact details.** "Order #48213" and "Order #48231" embed almost identically. For IDs, codes, and names, plain keyword search is often better. Many real systems combine both (called *hybrid search*).
+- **Negation is weak.** "Restaurants that serve meat" and "restaurants that don't serve meat" can land uncomfortably close. Embeddings capture what something is *about* more than what it *says* about it.
+- **Similar isn't the same as relevant.** A question and the paragraph that answers it may use very different words. That's why retrieval systems often add a *reranker*, a slower model that reads the query and each candidate together and scores how well it actually answers the question.
+- **Models aren't interchangeable.** Vectors from two different embedding models live on two different maps. Switch models and you must re-embed everything. Coordinates from one map mean nothing on the other.
+
+## TL;DR
+
+- An embedding is a list of numbers that places text on a map of meaning.
+- Similar meaning → similar direction → high cosine similarity.
+- Positions are learned by pulling related texts together and pushing unrelated ones apart.
+- Use them for search, recommendations, clustering, and RAG retrieval.
+- Watch out for exact identifiers, negation, and "similar but doesn't answer the question."
+
+Next time a search box understands that "something warm to drink on a rainy evening" should show you chai, you'll know there's a map underneath, and two arrows pointing in nearly the same direction.

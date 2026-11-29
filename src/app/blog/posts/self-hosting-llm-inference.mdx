@@ -9,20 +9,20 @@ tag: "Engineering"
 
 # Self-Hosting LLMs: What Actually Determines Your Throughput
 
-I like self-hosted stacks: they are private, controllable and educational. But running a model yourself quickly shows that "it fits in memory" and "it serves well" are very different statements. A few ideas explain most of the behaviour.
+I like self-hosted stacks: they are private, controllable and educational. But running a model yourself quickly shows that "it fits in memory" and "it serves well" are very different statements, in the same way that "the sofa fits through the door" and "the sofa fits in the living room" are different statements. A few ideas explain most of the behaviour.
 
 ### Two Phases, Two Bottlenecks
 
 LLM inference has distinct phases:
 
 - **Prefill:** process the whole prompt in parallel. This is **compute-bound**; large matrix multiplies keep the GPU busy.
-- **Decode:** generate one token at a time. Each step must read all the model weights (plus the cache) from memory to produce a single token, so it is **memory-bandwidth-bound**.
+- **Decode:** generate one token at a time. Each step must read all the model weights (plus the cache) from memory to produce a single token, so it is **memory-bandwidth-bound**. The GPU spends most of decode waiting on memory, not doing maths, like a world-class chef waiting for the fridge door to open.
 
 This is why tokens per second depends heavily on memory bandwidth, and why a bigger model is slower at decode roughly in proportion to its size in bytes.
 
 ### The KV Cache Is the Hidden Memory Bill
 
-During generation, the model caches the attention keys and values of every previous token so it does not recompute them. That cache grows with sequence length, batch size, layer count and hidden size. For long contexts or many concurrent users, **the KV cache can rival or exceed the weights in memory.** Sizing a deployment by model weights alone is the classic mistake.
+During generation, the model caches the attention keys and values of every previous token so it does not recompute them. That cache grows with sequence length, batch size, layer count and hidden size. For long contexts or many concurrent users, **the KV cache can rival or exceed the weights in memory.** Sizing a deployment by model weights alone is the classic mistake. It's packing for a trip by weighing your suitcase empty.
 
 Ways to tame it: grouped-query attention (built into many modern models), cache quantization, shorter contexts, and paged allocation.
 
@@ -31,6 +31,12 @@ Ways to tame it: grouped-query attention (built into many modern models), cache 
 At decode, one request barely uses the GPU's compute because the weight-read cost is the same whether you serve one sequence or many. So serving several requests together amortizes that cost: throughput rises sharply with batch size while per-request latency rises modestly.
 
 Naive static batching wastes capacity because short requests wait on long ones. **Continuous batching** inserts new requests into the running batch as others finish. Combined with **paged attention** (managing the KV cache in blocks to avoid fragmentation), this is the core idea behind servers like vLLM and is why they outperform a simple loop around a model by a wide margin under concurrent load.
+
+Here's the trade-off in one place. Push concurrency up and watch total throughput climb, until the KV cache runs out of room; then push context length up and watch how fast that ceiling drops:
+
+<BatchThroughput />
+
+The numbers are rough, but the shape is right: batching is nearly free throughput right up until it suddenly isn't.
 
 ### Quantization: Trading Precision for Fit and Speed
 
@@ -42,11 +48,11 @@ Storing weights in 8-bit or 4-bit instead of 16-bit shrinks memory and, because 
 
 ### Latency Has More Than One Number
 
-Report **time to first token** (driven by prefill and queueing) separately from **inter-token latency** (decode speed). A chat UI feels responsive with a fast first token; a batch job only cares about total throughput. Optimizing for the wrong one is easy.
+Report **time to first token** (driven by prefill and queueing) separately from **inter-token latency** (decode speed). A chat UI feels responsive with a fast first token; a batch job only cares about total throughput. Optimizing for the wrong one is easy. A fast first token is the difference between a chat that feels alive and one that feels like loading a webpage on a 56k modem.
 
 ### Ollama or vLLM?
 
-Roughly: Ollama is excellent for single-user local use and quick experimentation. A server built around continuous batching and paged attention suits multi-user, throughput-sensitive serving on GPUs. Pick by workload: one person chatting, or fifty concurrent requests.
+Roughly: Ollama is excellent for single-user local use and quick experimentation. A server built around continuous batching and paged attention suits multi-user, throughput-sensitive serving on GPUs. Pick by workload: one person chatting, or fifty concurrent requests. One is a home kitchen, the other is a restaurant on a Saturday night. Different tools, both perfectly good.
 
 ### A Practical Checklist
 

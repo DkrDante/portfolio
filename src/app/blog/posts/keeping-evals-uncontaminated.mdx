@@ -1,6 +1,6 @@
 ---
 title: "Your Benchmark Is in the Training Set: Keeping Evals Uncontaminated"
-publishedAt: "2026-11-23"
+publishedAt: "2026-10-06"
 summary: "Frontier models have read most of the public internet, which probably includes your eval. How contamination happens, how to detect it, and how to author tasks that stay unseen."
 tag: "Frontier AI"
 ---
@@ -9,7 +9,7 @@ A model scores 92% on your benchmark. Is it good at the task, or has it seen the
 
 ## How contamination happens
 
-It's rarely deliberate. It's a side effect of training on enormous web crawls.
+It's rarely deliberate. It's a side effect of training on enormous web crawls. Somewhere, a benchmark answer key is sitting on a forum page from 2019, next to a thread about which laptop to buy for engineering college, and the crawler took both.
 
 - **The benchmark itself is published.** Once a dataset is on GitHub or Hugging Face, it gets scraped, mirrored, and quoted in blog posts and papers.
 - **Solutions get discussed.** Even if the test set is withheld, people post solutions, walkthroughs and "how I got X% on Y" write-ups.
@@ -23,11 +23,13 @@ The result: scores on public benchmarks drift upward over time in ways that don'
 
 No single test is conclusive, so use several.
 
-**N-gram overlap.** Search the training corpus, if you have access, for long n-gram matches with eval items. Cheap and useful, but blind to paraphrase.
+**N-gram overlap.** Search the training corpus, if you have access, for long n-gram matches with eval items. Cheap and useful, but blind to paraphrase. Try it, and then try rewording the scraped text to see the check go blind:
+
+<NgramOverlap />
 
 **Completion probes.** Give the model the first half of an eval item, such as a problem statement or the start of a code file, and see whether it reproduces the rest verbatim. Exact reproduction of an unusual string is strong evidence of memorization.
 
-**Perturbation drops.** Make the task semantically identical but superficially different: rename variables, change numbers, reorder clauses, swap the domain. A model that actually reasons should score about the same. A large drop on perturbed versions points to memorization of the original.
+**Perturbation drops.** Make the task semantically identical but superficially different: rename variables, change numbers, reorder clauses, swap the domain. A model that actually reasons should score about the same. A large drop on perturbed versions points to memorization of the original. It's the student who aced the textbook problem and then froze when the exam changed the trains to ferries.
 
 ```text
 original:   "A train leaves station A at 3pm going 60 km/h..."   -> 94% correct
@@ -37,7 +39,7 @@ perturbed:  "A ferry leaves port Q at 11am going 45 km/h..."     -> 61% correct
 
 **Time-split evaluation.** Compare performance on problems created *before* the model's training cutoff against problems created *after*. Contest-based coding benchmarks that keep adding new problems use this approach. A sharp drop on post-cutoff problems is hard to explain any other way.
 
-**Canary strings.** Embed a unique random string in your eval files and ask the model to complete it. If it can, your data was in training. This only works if you add the canary *before* the data leaks.
+**Canary strings.** Embed a unique random string in your eval files and ask the model to complete it. If it can, your data was in training. This only works if you add the canary *before* the data leaks. Like writing your name inside a book before lending it out, rather than after it's gone missing.
 
 ## Preventing it
 
@@ -57,7 +59,7 @@ For tasks with structure, write a generator, not a fixed instance. A template wi
 
 ### Rotate and retire
 
-Treat every eval set as having a shelf life. Track scores over time, run perturbation checks each release, and retire items that show memorization signals. Replace them with newly authored ones.
+Treat every eval set as having a shelf life. Benchmarks age like bread, not like wine. Track scores over time, run perturbation checks each release, and retire items that show memorization signals. Replace them with newly authored ones.
 
 ### Check your own pipeline
 
@@ -77,6 +79,6 @@ An eval you can trust usually has:
 
 ## Why this matters more every year
 
-As models train on more of the internet, the set of "things the model hasn't seen" shrinks. Public text has mostly been read. New, expert-written material that was never posted publicly becomes the scarce resource, both for measuring models honestly and for teaching them something new.
+As models train on more of the internet, the set of "things the model hasn't seen" shrinks. Public text has mostly been read. The internet's been through the photocopier. New, expert-written material that was never posted publicly becomes the scarce resource, both for measuring models honestly and for teaching them something new.
 
-The same principle runs through hard-task authoring generally ([writing tasks models fail at](/blog/writing-tasks-frontier-models-fail)) and calibration ([the 10–30% band](/blog/the-10-30-band-calibrating-task-difficulty)): **a task is only informative if it tests something the model has to work out rather than remember.**
+The same principle runs through hard-task authoring generally ([writing tasks models fail at](/blog/writing-tasks-frontier-models-fail)) and calibration ([calibrating task difficulty](/blog/calibrating-task-difficulty-for-rl)): **a task is only informative if it tests something the model has to work out rather than remember.**

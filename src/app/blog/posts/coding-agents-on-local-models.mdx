@@ -1,0 +1,100 @@
+---
+title: "I Pointed My Coding Agents at a 14B Model on My Laptop. Here's What Happened."
+publishedAt: "2026-11-27"
+summary: "Ollama, Qwen, a few environment variables and a coding agent that thinks it's talking to a cloud model. Why I tried running coding agents fully local, and why those lines are now commented out in my .zshrc."
+images:
+  - "/images/blogs/blog-01.png"
+tag: "Larp"
+---
+
+# I Pointed My Coding Agents at a 14B Model on My Laptop. Here's What Happened.
+
+If you open my `.zshrc`, the first thing you see is a block of commented-out environment variables. That block is the remains of a phase.
+
+```sh
+# ==============================
+# Base Setup (Ollama & Claude Code)
+# ==============================
+# export ANTHROPIC_BASE_URL="http://localhost:11434/v1"
+# export ANTHROPIC_DEFAULT_SONNET_MODEL="qwen3:14b"
+# ...
+```
+
+Here's the story.
+
+## The Idea
+
+Cloud coding agents are great. They also cost money per token, need an internet connection, and send your code to someone else's machine. Meanwhile my laptop has a decent GPU and unified memory that sits idle most of the day.
+
+So the plan was to run a model locally with **Ollama** and point my coding tools at it. No API bill, works offline, and nothing leaves the laptop.
+
+## The Setup
+
+### Step 1: Serve a model
+
+```sh
+brew install ollama
+ollama pull qwen3:14b
+ollama pull qwen2.5-coder:14b
+ollama serve
+```
+
+Ollama exposes an HTTP API on `localhost:11434`. A 14B model quantized to 4 bits fits comfortably in memory with room left for a browser and the forty Chrome tabs I'm "about to read".
+
+### Step 2: Point the tools at it
+
+Most coding tools let you override the API base URL. Set it to localhost and the tool doesn't know the difference. Well, it does once it sees the output, but technically it doesn't.
+
+```sh
+# Claude Code -> local model
+export ANTHROPIC_BASE_URL="http://localhost:11434/v1"
+export ANTHROPIC_DEFAULT_SONNET_MODEL="qwen3:14b"
+
+# Aider -> local coder model
+export OPENAI_API_BASE="http://localhost:11434/v1"
+export AIDER_MODEL="ollama/qwen2.5-coder:14b"
+```
+
+### Step 3: Skills as prompt files
+
+With Aider I went further and kept a folder of reusable instructions:
+
+```sh
+alias skill-refactor="aider --message-file ~/.aider/skills/refactor.md"
+alias skill-debug="aider --message-file ~/.aider/skills/debug.md"
+alias skill-explain="aider --message-file ~/.aider/skills/explain.md"
+```
+
+`skill-debug` means "here's the standard way I want you to debug: reproduce first, form a hypothesis, then change one thing". Writing those files was the most useful part of the whole experiment, and it had nothing to do with the model running locally.
+
+## What Worked
+
+- **Small, local edits.** "Rename this, add a type, write a docstring, explain this regex." A 14B model does these well, and with no network round trip it feels instant.
+- **Explaining code.** Reading a file and summarizing it is well within reach for a model this size.
+- **Offline.** On a flight or with bad Wi-Fi, a model that's a bit worse but available beats a great one that isn't.
+- **Privacy.** Nothing leaves the machine, which matters for some code.
+
+## What Didn't
+
+**Agent loops are a different job.** A coding agent doesn't just write code. It reads files, decides which tool to call, calls it, reads the result, keeps track of a plan over dozens of steps, and recovers when something fails. That's where the small model fell apart:
+
+- **Tool-call formatting drifts.** A malformed tool call at step 9 stalls the whole run.
+- **Long context gets fuzzy.** By the time it has read eight files, it has half-forgotten the first one. (I wrote about [why long-horizon state is hard](/blog/writing-tasks-frontier-models-fail) for models in general. Small models just hit the wall sooner.)
+- **It confidently "fixes" the wrong thing.** It changes the line next to the stack trace instead of finding the real cause.
+- **Speed.** Generation was fine, but an agent re-reads a lot of context on every step. Prompt processing on a laptop is slower than you'd expect. ([Here's why](/blog/self-hosting-llm-inference): it comes down to memory bandwidth.)
+
+The result: a task the cloud model finished in one go took me three or four tries on the local model, plus cleaning up after it. My time is the expensive part, so "free" turned out to cost a lot.
+
+## Where I Landed
+
+The env vars are commented out, but I kept Ollama installed. The split now:
+
+- **Local models** for quick questions, explaining code, private snippets and offline work.
+- **Big cloud models** for real agent work: multi-file changes, debugging, anything long.
+- **The skill files** I kept and reuse with every tool. Writing down *how* you want a task done helps more than changing models.
+
+## The Lesson
+
+The model isn't the whole agent. A coding agent is a model plus a loop plus tools plus a lot of state, and every link has to hold for 30 steps in a row. A 14B model is a great autocomplete and a decent explainer. It isn't yet a colleague you can leave alone with a repo.
+
+Ask me again in a year. The commented-out block is still in my `.zshrc`, waiting.

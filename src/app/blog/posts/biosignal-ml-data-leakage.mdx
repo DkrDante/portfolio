@@ -11,9 +11,13 @@ tag: "Technology"
 
 Working with EEG and fMRI taught me a humbling lesson: it is remarkably easy to build a model that scores brilliantly in a notebook and fails on the next person who puts on the headset. The cause is almost never the architecture. It is the evaluation.
 
+It's the machine-learning version of scoring 98 on a mock test because the question paper had been doing the rounds in the class group chat the night before. Technically you got the answers right. You just didn't learn anything you could use in the real exam.
+
 ### The Classic Mistake: Splitting Windows, Not People
 
-An EEG recording is cut into thousands of short windows. If you shuffle all windows and split 80/20, windows from the same session, a few seconds apart, land in both train and test. They are nearly identical, so the model can score well by **recognizing the individual and the session**, not the cognitive state.
+An EEG recording is cut into thousands of short windows. If you shuffle all windows and split 80/20, windows from the same session, a few seconds apart, land in both train and test. They are nearly identical, so the model can score well by **recognizing the individual and the session**, not the cognitive state. It learns that "this is Rahul's brain on a Tuesday" rather than "this is a focused brain." Very impressive. Completely useless on anyone who isn't Rahul.
+
+<LeakageSplit />
 
 The fix is to split by the unit you want to generalize across:
 
@@ -21,7 +25,7 @@ The fix is to split by the unit you want to generalize across:
 - **Session-aware splits** if sessions differ (electrode placement, impedance, time of day).
 - **Temporal splits** for anything time-ordered: train on earlier data, test on later.
 
-Expect the honest number to be much lower than the leaky one. That gap is the finding.
+Expect the honest number to be much lower than the leaky one. That gap isn't a failure of your project. That gap *is* the finding, and it's more useful than the shiny number ever was.
 
 ### Leakage Hides in Preprocessing
 
@@ -32,7 +36,7 @@ Anything that learns from data must be fit on training data only:
 - Feature selection.
 - Artifact-removal components learned from the data (such as ICA).
 
-Fitting these on the full dataset before splitting quietly leaks test information. Put preprocessing inside the cross-validation loop, for instance with a pipeline object.
+Fitting these on the full dataset before splitting quietly leaks test information. It's a tiny leak, the kind that doesn't show up until the paper is accepted and someone tries to reproduce it. Put preprocessing inside the cross-validation loop, for instance with a pipeline object.
 
 ### The Cross-Subject Problem Is Real
 
@@ -54,7 +58,7 @@ Clinical and lab datasets often have tens of subjects, and in neuroimaging the f
 
 ### Sanity Checks That Catch Leakage
 
-- **Shuffle the labels.** Performance should collapse to chance. If it does not, something leaks.
+- **Shuffle the labels.** Performance should collapse to chance. If it does not, something leaks, and you have built a very expensive Magic 8-Ball.
 - **Train on one subject, test on another.** Look at the drop.
 - **Inspect what the model uses.** If saliency points to edge channels or artifacts (eye blinks, muscle noise) rather than physiologically plausible regions, suspect a shortcut.
 - **Confound check:** is the label correlated with recording day, device, or site?
@@ -66,3 +70,5 @@ Clinical and lab datasets often have tens of subjects, and in neuroimaging the f
 ### Takeaway
 
 In biosignal ML, a believable number is one that survived subject-level splits, leak-free preprocessing and a baseline comparison. A lower honest score is worth more than a high one you cannot reproduce on a new person.
+
+Brains are hard. Your evaluation shouldn't make them look easier than they are.

@@ -1,0 +1,146 @@
+---
+title: "Rate Limiting: The Bouncer Your API Deserves"
+publishedAt: "2025-03-11"
+summary: "Token buckets, sliding windows, and the boundary trick that lets fixed windows through twice the traffic. A hands-on tour of how APIs say 'not so fast'."
+tag: "Full Stack"
+---
+
+# Rate Limiting: The Bouncer Your API Deserves
+
+Every API eventually meets the same guest. Sometimes it's a scraper. Sometimes it's a mobile app with a retry bug that turns one tap into nine hundred requests. Sometimes it's your own frontend, because someone put a `fetch` inside a `useEffect` with no dependency array and it's now calling `/api/me` in a polite but endless loop.
+
+You need a bouncer. A rate limiter is a bouncer: it stands at the door, counts how often each client comes in, and at some point says, kindly but firmly, **429 Too Many Requests**.
+
+The interesting question isn't *whether* to limit. It's *how you count*, because the counting method decides who gets in when things get busy.
+
+## Why bother?
+
+Three reasons, in order of how often they'll save you:
+
+1. **Protecting yourself from accidents.** Most floods are bugs, not attacks. A limit turns "the database fell over" into "one client got some 429s."
+2. **Fairness.** Without limits, the noisiest client decides your latency for everyone else. One heavy user shouldn't make the app feel like dial-up for the other thousand.
+3. **Cost.** If each request calls a paid LLM API or a GPU, an unlimited endpoint is an unlimited bill.
+
+<StatRow
+  items={[
+    { v: "429", l: "the status code for 'slow down'. Not 503 (that means you're broken)." },
+    { v: "Retry-After", l: "the header telling clients how many seconds to wait. Send it." },
+    { v: "per key", l: "limit by API key or user ID when you can; IPs are shared by whole offices and hostels." },
+  ]}
+/>
+
+## Algorithm 1: the fixed window
+
+The simplest possible limiter: "5 requests per 10 seconds." Keep a counter per client per window. When the clock rolls into a new window, reset the counter.
+
+```python
+def allow(client, now):
+    window = int(now // 10)
+    key = f"{client}:{window}"
+    count = redis.incr(key)
+    redis.expire(key, 10)
+    return count <= 5
+```
+
+It's three lines, it's cheap, and it has a sneaky hole. The counter resets *on the clock*, not relative to the client. So a clever (or unlucky) client can send 5 requests at 9.9 seconds and 5 more at 10.1 seconds. Both windows are happy. You just let **10 requests through in 0.2 seconds**.
+
+Play with it. The red dashed box is that boundary burst:
+
+<LimiterCompare />
+
+Switch between the three algorithms and watch the "worst 10s window" number. Fixed window lets nearly double the limit through around the boundary. The other two never go over.
+
+## Algorithm 2: the sliding window
+
+Instead of "how many in *this* window," ask "how many in the *last* 10 seconds?" at the moment each request arrives. There are no boundaries to game, because the window moves with the request.
+
+The precise version, a **sliding log**, stores a timestamp for every accepted request and counts the ones newer than `now - 10s`. In Redis that's a sorted set:
+
+```python
+def allow(client, now, limit=5, window=10):
+    key = f"rl:{client}"
+    redis.zremrangebyscore(key, 0, now - window)   # forget old ones
+    if redis.zcard(key) >= limit:
+        return False
+    redis.zadd(key, {str(now): now})
+    redis.expire(key, window)
+    return True
+```
+
+Accurate, but it stores one entry per request. At 1,000 requests per minute per user, that's a lot of tiny timestamps sitting in memory.
+
+The common compromise is the **sliding window counter**: keep just two counters (this window and the previous one) and estimate. If you're 30% of the way into the current window, assume 70% of the previous window's traffic still "counts":
+
+```text
+estimate = current_count + previous_count × (1 − elapsed_fraction)
+```
+
+It's an approximation, but a good one, and it costs two integers per client. Cloudflare has written about using essentially this approach at very large scale, which is a decent endorsement.
+
+## Algorithm 3: the token bucket
+
+This one's my favourite because it matches how you actually *want* to treat clients: let them burst a little, but enforce an average.
+
+Picture a bucket that holds up to N tokens. Tokens drip in at a steady rate. Each request takes one token. No token, no entry. It's a prepaid metro card: top-ups arrive on a schedule, and you can spend the balance in one go if you like, but once it's empty you wait.
+
+<TokenBucket />
+
+Two knobs, two meanings:
+
+- **Capacity** is how big a burst you forgive. A user opening your app fires ten requests at once; a capacity of 10 lets that happen smoothly.
+- **Refill rate** is the long-run average you allow. At 2 tokens per second, nobody sustains more than 2 requests per second, however clever they are.
+
+The beautiful part is the storage cost: two numbers per client, the token count and the last time you refilled. You don't even need a timer. Compute the refill lazily when a request shows up:
+
+```python
+def allow(state, now, cap=10, rate=2.0):
+    elapsed = now - state.last
+    state.tokens = min(cap, state.tokens + elapsed * rate)
+    state.last = now
+    if state.tokens >= 1:
+        state.tokens -= 1
+        return True
+    return False
+```
+
+Its cousin, the **leaky bucket**, flips the picture: requests pour into a queue that drains at a fixed rate. Same maths, different personality. A token bucket rejects the excess; a leaky bucket makes it wait in line. Use leaky when you're protecting something that genuinely can't go faster, like a third-party API with a strict quota.
+
+<Compare
+  cols={[
+    { h: "Fixed window", items: ["1 counter per client", "dead simple", "boundary bursts up to 2×", "fine for coarse daily quotas"] },
+    { h: "Sliding window", items: ["log: exact, memory-hungry", "counter: approximate, cheap", "no boundary trick", "good default for APIs"] },
+    { h: "Token bucket", items: ["2 numbers per client", "allows controlled bursts", "smooth long-run average", "what most gateways ship"] },
+  ]}
+/>
+
+## Where the limiter lives
+
+Algorithms are the fun part. The painful part is that you probably run more than one server.
+
+If each server keeps its own counters in memory, a client hitting four servers through a load balancer gets four times the limit. You need shared state, and the usual answer is Redis. One more thing to watch: the check and the update must be **atomic**. "Read the count, decide, write the count" from two servers at the same moment will let both requests through. Wrap the logic in a Lua script or use a single atomic command like `INCR`, so Redis does the whole thing in one step.
+
+Layering also helps. A typical setup looks like:
+
+<Steps
+  items={[
+    { t: "Edge / CDN", d: "Coarse per-IP limits to absorb floods before they cost you anything." },
+    { t: "API gateway", d: "Per-API-key token buckets. This is where your published limits live." },
+    { t: "Inside the service", d: "Tight limits around expensive things: LLM calls, exports, password attempts." },
+  ]}
+/>
+
+## Being a polite bouncer
+
+A good limiter doesn't just reject, it explains. Return `429` with a `Retry-After` header, and ideally the `RateLimit-Limit` / `RateLimit-Remaining` / `RateLimit-Reset` family, so well-behaved clients can slow down *before* they hit the wall.
+
+And on the client side, when you get a 429, don't retry immediately. Back off, and add randomness to the wait, or every client that got rejected at the same moment will retry at the same moment, and you've built a tiny, self-inflicted denial-of-service. (There's a whole visual on that in [Failure Is Not an Edge Case](/blog/failure).)
+
+## TL;DR
+
+- Count per user or key, not per IP, when you can.
+- Fixed windows are simple but leak bursts at the boundary.
+- Token buckets give you "bursty but fair" with two numbers of state.
+- Share state in Redis and make the check atomic.
+- Return 429 with `Retry-After`, and make your own clients back off with jitter.
+
+The best rate limiter is one nobody notices. Like a good bouncer, it should stop the person trying to bring forty friends in, and wave everyone else through without breaking stride.

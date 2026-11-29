@@ -9,7 +9,7 @@ tag: "Engineering"
 
 # Why We Throttle Our Own AI
 
-Most autonomous systems are pushed to be faster. Lower latency. Snappier reactions. Better-looking demos. Every benchmark chart in this industry has an arrow pointing down and to the right, and everyone wants to be the arrow. That obsession makes sense in software, where "faster" is basically always "better." It breaks down the moment your software has to move something in the real world.
+Most autonomous systems are pushed to be faster. Lower latency. Snappier reactions. Better-looking demos. Every benchmark chart in this industry has an arrow pointing down and to the right, and everyone wants to be the arrow. Nobody ever made a launch video about being *consistently* 40 milliseconds. That obsession makes sense in software, where "faster" is basically always "better." It breaks down the moment your software has to move something in the real world.
 
 We learned this one the annoying way, watching Nomi in the lab.
 
@@ -17,7 +17,7 @@ We learned this one the annoying way, watching Nomi in the lab.
 
 For a stretch, one of our internal goals was shaving milliseconds off response time. Every sprint, a little faster. Every sprint, a slightly better number to put in a slide. And technically, we were winning — average response time kept dropping, and on paper the system looked more capable every week.
 
-Then we started actually watching people interact with it instead of watching the dashboard. The reactions were fast, sure, but *inconsistently* fast — snappy nine times, then a beat of hesitation on the tenth for reasons buried somewhere in a scheduler we didn't fully control. And that tenth time is the one people remember. Nobody walks away thinking "wow, 90% of that was instant." They walk away thinking "it froze for a second, is it broken?"
+Then we started actually watching people interact with it instead of watching the dashboard. The reactions were fast, sure, but *inconsistently* fast — snappy nine times, then a beat of hesitation on the tenth for reasons buried somewhere in a scheduler we didn't fully control. And that tenth time is the one people remember. Nobody walks away thinking "wow, 90% of that was instant." They walk away thinking "it froze for a second, is it broken?" It's the same reason a lift that's usually quick but occasionally pauses between floors feels scarier than a slow lift that never pauses.
 
 That's when it clicked: we'd been optimizing the wrong axis entirely.
 
@@ -33,7 +33,7 @@ So we deliberately deprioritize raw execution speed in favor of deterministic be
 - Treating jitter, not average latency, as the metric that actually gets a red flag in review.
 - Being willing to report a slower average number externally if it means the worst case and the best case stop being noticeably different.
 
-That last one is a hard sell in a room full of engineers who were trained their whole careers to make numbers go down. I get it — I was one of the people arguing to keep chasing raw speed. It took watching someone flinch at an inconsistent reaction, in person, to actually change my mind. Dashboards don't flinch. People do.
+That last one is a hard sell in a room full of engineers who were trained their whole careers to make numbers go down. I get it — I was one of the people arguing to keep chasing raw speed. It took watching someone flinch at an inconsistent reaction, in person, to actually change my mind. Dashboards don't flinch. People do. (Tony Stark's suits always had perfect reaction times in the films. That's because they were in films.)
 
 ### Users Adapt to Rhythm, Not to Randomness
 

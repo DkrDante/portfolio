@@ -1,0 +1,123 @@
+---
+title: "Ricing macOS Until It Stops Being macOS"
+publishedAt: "2026-11-26"
+summary: "A tiling window manager, a custom menu bar, glowing window borders and a see-through terminal. How I made a MacBook act like a Linux box I'd be embarrassed to explain at a family function."
+images:
+  - "/images/blogs/blog-02.png"
+tag: "Larp"
+---
+
+# Ricing macOS Until It Stops Being macOS
+
+At some point every developer looks at their desktop, sees twelve overlapping windows and a dock full of bouncing icons, and decides the fix is to spend three weekends rebuilding the whole interface.
+
+This is what I ended up with. It still runs macOS, just barely.
+
+## The Window Manager: AeroSpace
+
+macOS window management is "drag it with the mouse and hope". I wanted tiling: every window gets a slot, nothing overlaps, and the keyboard decides where things go.
+
+I started on **yabai**. yabai is powerful, but the good features need you to partially disable System Integrity Protection, and I don't want to do that to a work machine. So I moved to **AeroSpace**, which is i3-style, needs no SIP changes, and is configured in a single TOML file.
+
+### The Keybinds
+
+Everything is on `alt`, with vim directions, because by now my hands refuse to learn anything else:
+
+```toml
+alt-h = 'focus left'
+alt-j = 'focus down'
+alt-k = 'focus up'
+alt-l = 'focus right'
+
+alt-shift-h = 'move left'
+alt-shift-l = 'move right'
+
+alt-1 = 'workspace 1'
+alt-shift-1 = 'move-node-to-workspace 1'
+
+alt-slash = 'layout tiles horizontal vertical'
+alt-comma = 'layout accordion horizontal vertical'
+alt-shift-space = 'layout floating tiling'
+```
+
+Workspaces 1–9 are always one keypress away. Mine are roughly: terminal, browser, notes, chat, music, and "whatever I opened and forgot about".
+
+### Apps That Refuse to Tile
+
+Some windows look awful when tiled. Picture System Settings stretched to half a 27-inch monitor. Those float:
+
+```toml
+[[on-window-detected]]
+    if.app-id = 'com.apple.systempreferences'
+    run = 'layout floating'
+
+[[on-window-detected]]
+    if.app-id = 'com.apple.finder'
+    run = 'layout floating'
+```
+
+Calculator and IINA float too. Nobody needs a calculator taking up half the screen.
+
+### Gaps
+
+```toml
+[gaps]
+    inner.horizontal = 2
+    inner.vertical   = 2
+    outer.top        = [{monitor.'built-in' = 16}, 48]
+```
+
+The gaps are tiny, just enough to see where one window ends. The odd top gap leaves room for the custom menu bar on external monitors and avoids the notch on the built-in display.
+
+## The Menu Bar: SketchyBar
+
+The default macOS menu bar is fine, the way hospital food is fine. **SketchyBar** replaces it with a bar you script in shell.
+
+Mine has items for workspaces (pulled live from AeroSpace), the focused app, CPU, memory, disk, battery, network, Wi-Fi, VPN status, volume, now playing, weather, calendar, uptime and a Do Not Disturb indicator.
+
+Do I need my disk usage in the menu bar at all times? No. Do I look at it about forty times a day? Yes.
+
+The workspace item is the useful one. It shows which AeroSpace workspaces have windows in them, with an icon for each app, so I can see that Spotify is on 5 without going to look.
+
+## Window Borders: JankyBorders
+
+With windows tiled edge to edge, it's hard to see which one has focus. **JankyBorders** draws a border around the active window:
+
+```sh
+borders active_color=0xff7C3AED \
+        inactive_color=0x4D4D4D4D \
+        width=2.0 \
+        style=round
+```
+
+The active window gets a purple border and the inactive ones a faint grey. Small change, and I've stopped typing into the wrong window.
+
+## The Terminal: Ghostty
+
+I moved from iTerm2 to **Ghostty**. It's GPU-rendered and fast, and the config is a plain text file instead of seventeen preferences tabs.
+
+```ini
+theme = Tokyo Night
+background-opacity = 0.78
+background-blur = 40
+font-size = 12
+macos-icon = blueprint
+```
+
+The 78% opacity with blur is purely for looks. It makes the terminal feel like frosted glass and it hurts readability a little. I've made my peace with that.
+
+Tokyo Night runs through everything: Ghostty, Neovim and the tmux status bar. Matching colours across tools is the closest thing to inner peace I've found. (The tmux side is in [the phone + tmux post](/blog/coding-from-my-phone-tmux-tailscale-termius).)
+
+## The Glue
+
+- **Raycast** replaces Spotlight. It handles app launching, clipboard history, window snapping when AeroSpace isn't in charge, and a hundred extensions I installed once.
+- **Karabiner-Elements** remaps keys at a low level. Caps Lock becomes **Super** (Cmd + Ctrl + Option + Shift held together). No app uses that combination, so Caps plus any key is a free shortcut layer for launching apps and window actions, and nothing ever clashes with it. Caps Lock was a waste of a key right under my pinky anyway.
+- **fastfetch** runs when a new terminal opens, so I get a quick look at all of the above before doing any work.
+
+## Was It Worth It?
+
+Probably three weekends of tweaking, plus about one evening a month since, every time a macOS update breaks something.
+
+But when every window is one keypress away, nothing overlaps, and I never touch the mouse to find a terminal, going back to a stock Mac feels like typing with oven mitts on.
+
+Would I recommend it? Only if you enjoy debugging your desktop as much as your code. If you're reading a post like this, you probably do.

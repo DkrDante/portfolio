@@ -185,13 +185,13 @@ export default function Home() {
             title="A task the model always solves teaches it nothing."
             sub={
               <>
-                Lately I've been writing{" "}
+                I write about{" "}
                 <strong>
-                  evaluation and RL tasks that frontier models struggle on
+                  how evaluation and RL tasks for frontier models get made
                 </strong>
-                . The craft is calibration: each task is run many times against
-                the target model and only the ones it solves{" "}
-                <strong>10–30% of the time</strong> survive. Hover the columns.
+                . The craft is calibration: a useful task is one the model
+                solves <strong>sometimes, but not often</strong>. Hover the
+                columns of this illustrative pool.
               </>
             }
           />
@@ -210,7 +210,7 @@ export default function Home() {
                 </li>
                 <li>
                   <span className="t-idx">
-                    <i>//</i>10–30%
+                    <i>//</i>sweet spot
                   </span>
                   <p>
                     The model sometimes finds the path. Every success is a
@@ -227,7 +227,7 @@ export default function Home() {
                 </li>
               </ol>
               <Link
-                href="/blog/the-10-30-band-calibrating-task-difficulty"
+                href="/blog/calibrating-task-difficulty-for-rl"
                 className="t-btn t-btn--ghost"
               >
                 <Scramble text="Why the band works" />{" "}

@@ -1,0 +1,121 @@
+---
+title: "Fine-Tuning vs. Prompting vs. RAG: Which Hammer Do You Need?"
+publishedAt: "2025-10-28"
+summary: "What fine-tuning actually changes inside a model, why it's bad at teaching facts, how LoRA makes it fit on one GPU, and a simple way to decide whether you need it at all."
+tag: "AI Basics"
+---
+
+# Fine-Tuning vs. Prompting vs. RAG: Which Hammer Do You Need?
+
+There's a stage every team building with LLMs goes through. The model isn't doing quite what you want, and someone in the meeting says the magic words: "What if we just fine-tune it?"
+
+It sounds like the serious, grown-up answer. You'll have *your own model*. Then three weeks later you have a GPU bill, a dataset you're not sure about, and a model that's slightly better at sounding like your docs and slightly worse at everything else.
+
+Sometimes fine-tuning is exactly right. Often it's a very expensive way to do what a better prompt would have done. This post is about telling the two apart.
+
+## Three ways to change what a model does
+
+<Compare
+  cols={[
+    { h: "Prompting", items: ["change the instructions and examples", "minutes to try, free to iterate", "limited by context length", "always try this first"] },
+    { h: "RAG", items: ["fetch relevant facts at question time", "knowledge stays fresh: just update the docs", "answers can cite sources", "best for 'know these facts'"] },
+    { h: "Fine-tuning", items: ["update the model's weights on your examples", "hours to days, real compute cost", "changes behaviour, style, format, skills", "best for 'act like this'"] },
+  ]}
+/>
+
+The one-line rule: **RAG changes what the model knows right now. Fine-tuning changes how it behaves always.**
+
+If your problem is "it doesn't know our refund policy," that's knowledge: use RAG. If your problem is "it knows the policy but answers in rambling paragraphs when we need a strict JSON object every time," that's behaviour: try prompting, and if that's not reliable enough, fine-tune.
+
+## What fine-tuning actually does
+
+A pretrained model is a giant pile of numbers (weights) that together predict "what text comes next." Fine-tuning means continuing to train those weights, but on *your* examples instead of the internet.
+
+You give it pairs: an input, and the exact output you wish it had produced.
+
+```json
+{"messages": [
+  {"role": "user", "content": "Ticket: my order came without the charger"},
+  {"role": "assistant", "content": "{\"category\": \"missing_item\", \"priority\": \"medium\", \"refund\": false}"}
+]}
+```
+
+For each example, the model predicts the answer one token at a time, you measure how wrong each prediction was (the **loss**), and you nudge every weight slightly in the direction that would have made it less wrong. Do that across thousands of examples, a few times over (each full pass is an **epoch**), and the model's default behaviour shifts toward your examples.
+
+That last word matters: *shifts*. You're not installing a new program. You're giving an already very capable model a strong hint about what you want, repeated thousands of times.
+
+## Why fine-tuning is bad at facts
+
+This surprises people. If you fine-tune on your company handbook, won't the model know the handbook?
+
+Sort of, unreliably. Models absorb facts from pretraining by seeing them many times in many phrasings. A fine-tuning set that mentions your refund window once or twice tends to teach the model the *style* of your handbook more than its contents. Research on this has found that models learn new facts during fine-tuning slowly, and that pushing them to do so can increase hallucination: the model learns that confidently stating handbook-shaped things is rewarded, whether or not it actually knows them.
+
+Also, facts change. Your refund window goes from 7 days to 14. With RAG, you edit a document. With fine-tuning, you retrain the model, and hope the old answer is fully overwritten. It's like trying to make someone forget a song by playing them a different song. Some of the old one is still in there.
+
+<Callout kind="warn" title="The classic mistake">
+Fine-tuning a model on your docs so it can 'answer questions about our product.' Use RAG for that. Fine-tune when the problem is format, tone, or a skill the model can do but doesn't do reliably.
+</Callout>
+
+## Watching it learn, and overlearn
+
+The thing to watch during fine-tuning is two loss curves at once: loss on the **training** examples, and loss on a **validation** set of examples the model never trains on.
+
+<LossCurves />
+
+Play with the three knobs:
+
+- **Learning rate** is how big each nudge is. Too small and the model barely moves in 12 epochs. Too large and it overshoots, bounces around, and damages what it already knew. (Typical fine-tuning learning rates are tiny, around 1e-5 to 1e-4, much smaller than in pretraining.)
+- **Dataset size** decides how soon the curves split. With 300 examples, the model runs out of new things to learn and starts memorising specific answers. Training loss keeps falling; validation loss turns around and climbs. That split is **overfitting**, and it's the most common way fine-tunes go wrong.
+- **Stop at epoch** is your decision. The best checkpoint is where validation loss is lowest, which is usually earlier than you'd guess. Save checkpoints along the way and pick the best one afterwards.
+
+There's a quieter risk too: **catastrophic forgetting**. Train hard on one narrow task and the model can get worse at general things it used to do well. Mixing a slice of general instruction data into your training set, and keeping the learning rate low, both help.
+
+## LoRA: fine-tuning on one GPU
+
+Full fine-tuning updates every weight. For a 7-billion-parameter model, that means storing the weights, their gradients, and the optimiser's running statistics for each one. That's well over 100 GB of GPU memory before you've even loaded a batch of data.
+
+**LoRA** (Low-Rank Adaptation) is the trick that made fine-tuning practical for normal people. Instead of changing a big weight matrix W directly, you freeze it and learn a small *correction* made of two skinny matrices, A and B, whose product has the same shape as W:
+
+```text
+W_new = W_frozen + B × A        (B is d×r, A is r×d, r is tiny: 8, 16, 64)
+```
+
+The bet is that the change you need is simple, even though the model is complicated. That bet tends to pay off. See how much it saves:
+
+<LoraCalc />
+
+At a typical setting you train a fraction of a percent of the parameters. The frozen weights can even be stored in 4-bit precision (that's **QLoRA**), which squeezes a 7B fine-tune onto a single consumer GPU. And because the adapter is a separate small file, you can keep one base model and swap in different adapters per task, like changing lenses on a camera instead of buying a new camera.
+
+## Data beats everything else
+
+Every practitioner ends up saying the same thing: the quality of your examples matters more than the model, the learning rate, or the LoRA rank.
+
+<Steps
+  items={[
+    { t: "Start small and clean", d: "A few hundred to a few thousand carefully checked examples beat 50,000 scraped ones. Every bad example is a lesson in doing it wrong." },
+    { t: "Cover the edge cases", d: "If 5% of real inputs are weird, around 5% of your training data should be weird too. Models learn the distribution you show them." },
+    { t: "Hold out a test set first", d: "Before training, set aside examples the model never sees, and measure on those. Otherwise you're grading the student with the questions they studied." },
+    { t: "Compare against a good prompt", d: "Your baseline isn't the base model with no help. It's the base model with your best prompt. Beat that, or the fine-tune wasn't worth it." },
+  ]}
+/>
+
+## So, which hammer?
+
+Ask these in order and stop at the first "yes":
+
+1. **Can a clearer prompt with a few examples fix it?** Try for an afternoon. Often, yes.
+2. **Is the problem missing or changing knowledge?** Use RAG.
+3. **Is it a consistent behaviour, format, or tone you can show with hundreds of examples, and prompting isn't reliable enough?** Fine-tune, probably with LoRA.
+4. **Do you need a smaller, cheaper model to match a big one on one narrow task?** Fine-tune the small one on outputs from the big one (that's *distillation*), and watch your inference bill drop.
+
+These also combine well. Plenty of good production systems are a fine-tuned model (for format and tone) using RAG (for facts) with a carefully written prompt (for everything else). The fine-tune teaches it how to behave, RAG hands it the facts, and the prompt covers everything in between.
+
+## TL;DR
+
+- Prompting changes instructions, RAG supplies knowledge, fine-tuning changes behaviour.
+- Fine-tuning is poor at teaching facts; don't use it as a database.
+- Watch validation loss; stop when it bottoms out, usually after a few epochs.
+- LoRA trains a tiny correction instead of the whole model, so it fits on one GPU.
+- Clean, representative data matters more than any hyperparameter.
+
+And when someone says "what if we just fine-tune it?", the right reply is a polite "for what, exactly?" Usually the answer to that question tells you which hammer you need.

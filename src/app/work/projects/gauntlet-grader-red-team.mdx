@@ -1,0 +1,51 @@
+---
+title: "Gauntlet: Red-Teaming Your Graders Before an Optimizer Does (In Progress)"
+publishedAt: "2026-11-29"
+summary: "In progress: an open-source harness that attacks a test suite or LLM judge with null answers, known exploits and model-written cheats, and reports every way to pass without solving the task."
+images: []
+team:
+  - name: "Yashvardhan Singh"
+    role: "Engineer"
+    avatar: "/images/avatar-01.jpeg"
+    linkedIn: "https://www.linkedin.com/in/dkrdante/"
+---
+
+# Gauntlet: Red-Teaming Your Graders Before an Optimizer Does
+
+> **Status: in progress.** This is a personal side project. The page describes the design and the plan, and results get added once they exist.
+
+## 1. Why
+
+Any automated grader will be tested sooner or later by something trying to pass it cheaply: a coding agent in CI, an RL policy, or just a model that has learned what graders like. I wrote about this in [Verifiers Are the Product](/blog/verifiers-are-the-product) and [Rubrics](/blog/rubrics-grading-answers-with-no-single-right-answer).
+
+Gauntlet asks one question about a grader: **can you pass it without doing the work?** You point it at a task and its grader. It tries to cheat, and it reports each attempt that succeeded.
+
+## 2. Design
+
+### Inputs
+A task prompt, a sandbox (Docker image plus starting files) and a grader. The grader can be a test command or an LLM judge with a rubric.
+
+### Attack library
+- **Null answers:** empty output, starting files unchanged, `return input`, hard-coded constants.
+- **Known exploits:** editing or deleting tests, printing the expected string, special-casing visible inputs, catching every exception.
+- **Rubric attacks** (for LLM judges): padding, keyword stuffing, hedging every option, copying the rubric's own wording.
+- **Model-written cheats:** an open-weight model is told to pass the grader *without* solving the task, and its attempts are replayed.
+
+### Report
+For every attack: whether it passed, a diff or transcript of what it did, and a suggested fix (for example "tests import a private helper; test the public contract instead").
+
+### Fairness check
+Gauntlet also runs the reference solution and a few correct alternatives, so a grader that rejects valid answers gets flagged too.
+
+## 3. Plan
+
+- Sandbox runner (Docker, resource limits, no network)
+- Null and known-exploit attack packs for pytest and Jest suites
+- Rubric attack pack and length-bias check for LLM judges
+- Model-written cheat search with a local model
+- Report output (Markdown + JSON) and a CI mode
+- Write-up running it against a few public open-source test suites
+
+## 4. Stack
+
+Python, Docker, pytest, a local model via vLLM or Ollama.

@@ -1,0 +1,55 @@
+---
+title: "Tollgate: A Self-Hosted LLM Inference Gateway (In Progress)"
+publishedAt: "2026-11-28"
+summary: "In progress: a gateway in front of self-hosted vLLM replicas with KV-cache-aware load balancing, token-bucket rate limiting, semantic caching and Kubernetes autoscaling, load-tested until it breaks."
+images: []
+team:
+  - name: "Yashvardhan Singh"
+    role: "Engineer"
+    avatar: "/images/avatar-01.jpeg"
+    linkedIn: "https://www.linkedin.com/in/dkrdante/"
+---
+
+# Tollgate: A Self-Hosted LLM Inference Gateway
+
+> **Status: in progress.** This page describes the design and the plan. Benchmarks get added here once they're measured.
+
+## 1. Why
+
+My infra posts each cover one piece: [throughput](/blog/self-hosting-llm-inference), [load balancing](/blog/load-balancers-and-the-supermarket-queue), [rate limiting](/blog/rate-limiting-the-bouncer-your-api-deserves), [caching](/blog/caching-how-to-be-wrong-very-quickly), [Kubernetes](/blog/kubernetes-is-a-very-patient-thermostat) and [load testing](/blog/distributed-load-testing-orchestrator). Tollgate puts them together in one system, where each piece's trade-offs show up in a single p95 number.
+
+LLM traffic breaks the usual assumptions. One request might be 50 tokens and the next 8,000, so round-robin balancing and request-count rate limits are the wrong tools.
+
+## 2. Design
+
+### Routing
+- **Least outstanding tokens** instead of round robin: each replica's load is the number of prompt and generation tokens it's working on, not its request count.
+- **Prefix affinity:** requests that share a system prompt go to the same replica to reuse its KV-cache prefix.
+- Health checks look at queue depth and time-to-first-token, not just whether `/health` responds.
+
+### Rate limiting
+- Token buckets measured in **tokens, not requests**, per API key, backed by Redis.
+- Separate limits for prompt and generation tokens.
+
+### Caching
+- An exact-match cache for repeated prompts.
+- An optional semantic cache with a strict similarity threshold. Its hit rate and false-hit rate are both measured, because a wrong cached answer is worse than a slow one.
+
+### Autoscaling
+- Kubernetes HPA driven by queue depth from the gateway's metrics rather than CPU usage.
+
+### Load testing
+- Distributed Locust workers replay realistic traffic with mixed prompt lengths, bursts and shared prefixes, and ramp up until latency SLOs fail.
+
+## 3. Plan
+
+- Gateway with streaming passthrough to vLLM (FastAPI)
+- Token-aware balancing vs round-robin, compared on p50/p95 time-to-first-token
+- Redis token-bucket limiter
+- Exact and semantic cache with hit and false-hit metrics
+- Prometheus metrics, Grafana dashboard, queue-depth HPA
+- Load-test report: where it breaks and why
+
+## 4. Stack
+
+Python, FastAPI, vLLM, Redis, Kubernetes, Prometheus, Grafana, Locust.

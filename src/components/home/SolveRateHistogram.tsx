@@ -4,9 +4,9 @@ import { useState } from "react";
 import styles from "./SolveRateHistogram.module.scss";
 
 /*
- * Illustrative calibration run: a pool of candidate tasks, each attempted
- * 16 times by the target model, bucketed by solve rate in 5% bins.
- * Tasks in the 10–30% band carry learning signal and are kept.
+ * Illustrative (made-up) calibration run: a pool of candidate tasks,
+ * bucketed by solve rate in 5% bins. Tasks in the low "sweet spot" band
+ * carry learning signal and are kept.
  */
 const COUNTS = [41, 15, 12, 14, 13, 10, 9, 8, 8, 7, 6, 6, 7, 6, 7, 8, 10, 12, 16, 47];
 const PER_CELL = 4;
@@ -39,13 +39,13 @@ export function SolveRateHistogram() {
           <span className="t-lime">●</span> calibration_run.log
         </span>
         <span className="t-rule" aria-hidden />
-        <span className="t-dim">pass@16 · n={total}</span>
+        <span className="t-dim">illustrative · n={total}</span>
       </div>
 
       <div
         className={styles.plot}
         role="img"
-        aria-label={`Histogram of ${total} candidate tasks by model solve rate. ${kept} fall in the 10 to 30 percent band and are kept.`}
+        aria-label={`Histogram of ${total} candidate tasks by model solve rate. ${kept} fall in the low sweet-spot band and are kept.`}
         onMouseLeave={() => setHover(null)}
       >
         {COUNTS.map((count, bin) => {
@@ -71,7 +71,7 @@ export function SolveRateHistogram() {
 
       <div className={`${styles.axis} t-mono`} aria-hidden>
         <span>0%</span>
-        <span className={styles.bandMark}>├■ 10–30% ■┤</span>
+        <span className={styles.bandMark}>├■ sweet spot ■┤</span>
         <span>50%</span>
         <span>100%</span>
       </div>

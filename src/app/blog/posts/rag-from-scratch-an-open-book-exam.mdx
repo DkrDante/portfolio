@@ -1,0 +1,123 @@
+---
+title: "RAG From Scratch: Giving a Model an Open-Book Exam"
+publishedAt: "2025-09-30"
+summary: "Retrieval-augmented generation, built up one piece at a time: chunking, embedding, retrieving, and the prompt that ties it together. Plus a live demo of the failure that catches everyone."
+tag: "AI Basics"
+---
+
+# RAG From Scratch: Giving a Model an Open-Book Exam
+
+Remember the night before an exam, when someone would announce, "It's open book"? There'd be a wave of relief. Then, about four minutes into the actual exam, the realisation: open book only helps if you can *find the right page*. Flipping through 300 pages looking for one formula, while the clock ticks, is its own special kind of stress.
+
+Retrieval-augmented generation, RAG, is an open-book exam for language models. And it fails in exactly the same way students do: not because they can't write the answer, but because they opened the book to the wrong page.
+
+## The problem RAG solves
+
+A language model knows what was in its training data, frozen at some date. It doesn't know:
+
+- your company's leave policy,
+- the docs for the library you released last Tuesday,
+- what's in the PDF your user just uploaded.
+
+Ask it anyway and it'll often answer confidently, because generating plausible text is its whole job. It'll tell you the leave policy is "typically 20 days," which sounds right and is about as reliable as a horoscope.
+
+You have two main options. **Fine-tune** the model on your documents (expensive, slow to update, and surprisingly bad at teaching new facts; more on that in [the fine-tuning post](/blog/fine-tuning-vs-prompting-vs-rag)). Or **put the relevant facts in the prompt** at question time. RAG is the second option, done systematically.
+
+## The pipeline, piece by piece
+
+<Steps
+  items={[
+    { t: "Chunk", d: "Split your documents into passages of a few hundred words. Whole documents are too big to use; single sentences lose context." },
+    { t: "Embed", d: "Turn every chunk into a vector with an embedding model, and store the vectors in a vector database. You do this once, ahead of time." },
+    { t: "Retrieve", d: "When a question arrives, embed it too, and fetch the k chunks whose vectors are most similar." },
+    { t: "Augment", d: "Paste those chunks into the prompt, with instructions to answer only from them and cite which one it used." },
+    { t: "Generate", d: "The model writes an answer. Now it's reading from the book rather than recalling from memory." },
+  ]}
+/>
+
+Here's the whole thing working on a tiny knowledge base: a hostel's FAQ, eight chunks long. Try each question, and toggle retrieval off to see what the model does without the book.
+
+<RagPipeline />
+
+Now go to **Q2**, "Is there Wi-Fi in my room?", and set k to 1.
+
+The library chunk mentions "Wi-Fi" twice, so it scores highest. The chunk that actually answers the question, about Wi-Fi *in rooms*, comes second. With only one chunk retrieved, the model gives an answer that is accurate, properly cited, grounded in the source, and completely useless. Every individual step worked. The system failed anyway.
+
+This is the most important thing to understand about RAG: **the generator can only be as good as what you retrieve.** Most RAG failures are retrieval failures in disguise. (I went deeper on this in [RAG Fails at Retrieval, Not Generation](/blog/rag-retrieval-is-the-bottleneck).)
+
+## Chunking: the boring step that decides everything
+
+How you cut documents up matters more than which model you pick.
+
+- **Too small** (single sentences): chunks lose context. "It closes at 10:30" means nothing if "it" was defined in the sentence before.
+- **Too large** (whole pages): one chunk contains five topics, its embedding becomes a muddy average of all of them, and it matches everything a little and nothing well.
+- **A common starting point**: 200–500 words per chunk with some overlap (say, 50 words) so ideas that straddle a boundary appear whole in at least one chunk.
+
+Better still, split along the document's own structure: headings, sections, list items. A chunk that starts at "## Refund policy" and ends before the next heading is far more useful than one cut at word 400 halfway through a sentence.
+
+<Callout title="Cheap trick that works">
+Prepend the document title and section heading to each chunk before embedding it: "Hostel FAQ › Internet › Rooms have Wi-Fi..." It gives every chunk context it would otherwise lose, and it costs nothing.
+</Callout>
+
+## The prompt that ties it together
+
+The "augment" step is just string formatting, but the wording does real work:
+
+```text
+You are answering questions about the hostel using ONLY the context below.
+If the context doesn't contain the answer, say "I don't know" and suggest
+asking the warden. Cite the chunk ID for every claim, like [c3].
+
+Context:
+[c3] The main gate closes at 10:30 PM. Late entry needs a gate pass...
+[c6] Visitors are allowed in the common room between 4 PM and 7 PM...
+
+Question: What time does the gate close?
+```
+
+Three instructions are doing the heavy lifting:
+
+1. **"ONLY the context below"** stops the model from mixing in half-remembered general knowledge.
+2. **"Say I don't know"** gives it permission to fail gracefully. Without an explicit way out, models tend to make something up.
+3. **"Cite the chunk ID"** makes answers checkable, and makes it obvious when the model wanders off-script.
+
+## Making retrieval better
+
+Once the basic version works, these are the upgrades that usually pay off, roughly in order:
+
+<Compare
+  cols={[
+    { h: "Hybrid search", items: ["combine vector search with keyword (BM25) search", "catches exact names, codes, IDs", "merge the two ranked lists", "almost always a win"] },
+    { h: "Reranking", items: ["retrieve 20–50 candidates cheaply", "score each with a cross-encoder", "keep the best 3–5", "fixes the Q2 problem above"] },
+    { h: "Query rewriting", items: ["users ask vague questions", "have an LLM rewrite or expand them", "or split one question into several", "helps multi-part questions"] },
+  ]}
+/>
+
+A **reranker** is the direct fix for our Wi-Fi problem. Embedding similarity scores the question and each chunk *separately*, then compares the vectors. A reranker reads the question and a candidate *together*, so it can notice that "in my room" matters and the library chunk doesn't address it. It's slower, which is why you only run it on a shortlist.
+
+## Measure it, or you're guessing
+
+The single most useful thing you can build for a RAG system is a small test set: 50 to 100 real questions, each with the chunk(s) that contain the answer. Then measure two things separately:
+
+- **Retrieval**: for each question, is the right chunk in the top k? (This is called *recall@k*.)
+- **Generation**: given the right chunk, does the model answer correctly and cite it?
+
+If retrieval recall is 60%, no prompt engineering will save you; the answer simply isn't on the page you handed over. Splitting the two tells you which half to fix. There's more on building these in [Your LLM App Needs Evals](/blog/evals-for-llm-systems).
+
+## When RAG is the wrong tool
+
+RAG is brilliant for "answer questions using these documents." It's the wrong tool when:
+
+- you need the model to change **how** it writes or behaves (tone, format, a specialised skill): that's fine-tuning or prompting territory,
+- the answer needs **every** document at once ("summarise all 10,000 support tickets"): retrieval only fetches a few,
+- your data is tables and numbers: often better to let the model write a SQL query than to embed spreadsheet rows.
+
+## TL;DR
+
+- RAG = find relevant passages, paste them into the prompt, ask the model to answer from them.
+- Chunking quality and retrieval quality decide most outcomes.
+- Tell the model to use only the context, allow "I don't know," and require citations.
+- Add hybrid search and a reranker before reaching for a bigger model.
+- Measure retrieval and generation separately.
+
+An open-book exam is only easy if you've bookmarked the right pages. RAG works the same way. Most of the work is the bookmarking.

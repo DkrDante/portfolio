@@ -1,0 +1,53 @@
+---
+title: "Abstain: An Eval Harness for RAG Systems That Should Say 'I Don't Know' (In Progress)"
+publishedAt: "2026-11-27"
+summary: "In progress: an evaluation harness that scores RAG pipelines on retrieval quality, faithfulness and calibrated abstention, with LLM judges validated against human labels."
+images: []
+team:
+  - name: "Yashvardhan Singh"
+    role: "Engineer"
+    avatar: "/images/avatar-01.jpeg"
+    linkedIn: "https://www.linkedin.com/in/dkrdante/"
+---
+
+# Abstain: An Eval Harness for RAG Systems That Should Say "I Don't Know"
+
+> **Status: in progress.** This page describes the design and the plan. Results get added here once they exist.
+
+## 1. Why
+
+A RAG system has three ways to fail: it [retrieves the wrong thing](/blog/rag-retrieval-is-the-bottleneck), it makes up an answer the context doesn't support, or it answers confidently when it [should have abstained](/blog/calibration-and-model-confidence). Most eval setups only measure the final answer, so all three failures look the same.
+
+Abstain scores each stage separately, so a regression points to the component that caused it.
+
+## 2. Design
+
+### Dataset
+- Question sets with gold supporting passages.
+- **Unanswerable questions** on purpose: the corpus doesn't contain the answer, and the correct output is to abstain.
+- A held-out split that is never used for tuning prompts.
+
+### Metrics
+- **Retrieval:** recall@k and MRR against the gold passages.
+- **Faithfulness:** whether each claim in the answer is supported by the retrieved context.
+- **Calibration:** expected calibration error of the system's confidence, and risk-coverage curves that show accuracy against abstention rate.
+
+### LLM judges, checked
+Judges are only trusted after their agreement with a human-labelled subset is measured, as argued in [Your LLM App Needs Evals](/blog/evals-for-llm-systems). Agreement gets reported next to every judged metric.
+
+### Comparisons
+- Dense vs hybrid (BM25 + dense) retrieval, with and without a reranker.
+- A single-pass pipeline vs a [multi-agent pipeline with a verifier](/blog/multi-agent-rag-chatbot-hallucination-guardrails).
+
+## 3. Plan
+
+- Dataset format and loaders, including unanswerable questions
+- Retrieval metrics and the hybrid/reranker comparison
+- Claim-level faithfulness judge with a human-agreement check
+- Confidence extraction, ECE and risk-coverage curves
+- CI mode that fails a pull request when a metric regresses
+- Write-up with the first comparison results
+
+## 4. Stack
+
+Python, pytest, sentence-transformers, BM25 (rank-bm25), a cross-encoder reranker, local models via vLLM or Ollama.

@@ -63,8 +63,8 @@ const home = {
     <>
       I'm Yashvardhan, an AI/ML engineer working across <strong>LLM applications</strong>,{" "}
       <strong>MLOps and automated validation</strong>, <strong>brain-signal ML</strong> and{" "}
-      <strong>robotics</strong>. Currently building conversational AI at CRIS and ML test
-      infrastructure at Satorix.
+      <strong>robotics</strong>. Currently a Software Development Engineer at{" "}
+      <strong>Parsewave</strong>.
     </>
   ),
   availability: "Open to collaborations on AI tooling, BCI and real-time systems",
@@ -150,7 +150,7 @@ const about = {
           What ties these together is one habit: <strong>measure before you believe</strong>. Models get evals, not vibes. Brain-signal classifiers get subject-level splits, not shuffled windows. Services get load until they break, not a single happy-path request. I write about these lessons in the <a href="/blog">blog</a>.
         </p>
         <p>
-          I'm currently an AI/Software Development Intern at CRIS and an MLOps & Automation Engineer intern at Satorix. I study Computer Science (AI & Robotics) at VIT Chennai.
+          I'm currently a Software Development Engineer (SDE) at <strong>Parsewave</strong>. Before that I was an AI/Software Development Intern at CRIS and an MLOps & Automation Engineer intern at Satorix. I study Computer Science (AI & Robotics) at VIT Chennai.
         </p>
         <p>
           Previously I shipped full-stack products as a freelance engineer, led engineering as a Tech Lead Intern at a startup, and won hackathons along the way. I'm happiest when a vague idea turns into something that runs, gets measured and survives contact with real users.
@@ -164,8 +164,15 @@ const about = {
     title: "Work Experience",
     experiences: [
       {
+        company: "Parsewave",
+        timeframe: "Nov 2026 - Present",
+        role: "Software Development Engineer (SDE)",
+        achievements: [],
+        images: [],
+      },
+      {
         company: "CRIS (Centre for Railway Information Systems)",
-        timeframe: "May 2026 - Present",
+        timeframe: "May 2026 - Nov 2026",
         role: "AI / Software Development Intern, New Delhi",
         achievements: [
           <>
@@ -189,7 +196,7 @@ const about = {
       },
       {
         company: "Satorix",
-        timeframe: "Apr 2026 - Present",
+        timeframe: "Apr 2026 - Nov 2026",
         role: "MLOps & Automation Engineer (Intern), Hybrid, Chennai",
         achievements: [
           <>
