@@ -13,6 +13,7 @@ import { CardStack, Card } from "@/components/stack/CardStack";
 import { baseURL, routes } from "@/app/resources";
 import { home, person, newsletter, social } from "@/app/resources/content";
 import styles from "./home.module.scss";
+import { ContactTerminal } from "@/components/home/ContactTerminal";
 
 export async function generateMetadata() {
   const title = home.title;
@@ -281,17 +282,7 @@ export default function Home() {
             Building evals, RL environments, or an AI system that has to work on
             the first real user? I'd like to hear about it.
           </p>
-          <div className={styles.ctas}>
-            {email && (
-              <a href={email} className="t-btn t-btn--lime">
-                <Scramble text="Send an email" />{" "}
-                <span className="t-arr">→</span>
-              </a>
-            )}
-            <Link href="/about" className="t-btn t-btn--ghost">
-              <Scramble text="About me" /> <span className="t-arr">→</span>
-            </Link>
-          </div>
+          <ContactTerminal fallbackEmail={email} />
         </Card>
       </CardStack>
 
