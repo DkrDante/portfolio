@@ -1,0 +1,150 @@
+---
+title: "Kubernetes Is a Very Patient Thermostat"
+publishedAt: "2025-01-21"
+summary: "Forget the 400 YAML fields for a minute. Kubernetes is one idea repeated everywhere: you write down what you want, and a loop keeps nudging reality until it matches."
+tag: "Full Stack"
+---
+
+# Kubernetes Is a Very Patient Thermostat
+
+The first time I opened a Kubernetes manifest, I closed it again and made chai. When I came back, it was still there, still 140 lines long, still saying `apiVersion: apps/v1` like I was supposed to know what that meant.
+
+Here's the thing nobody told me at the start: you don't need to understand the 400 fields. You need to understand **one idea**, because Kubernetes is that one idea copy-pasted into every corner of itself.
+
+The idea is a thermostat.
+
+## You don't turn the heater on. You set a temperature.
+
+A thermostat doesn't take orders like "heat for 20 minutes." You tell it *what you want the room to be*, say 24°C, and it handles the rest. It measures the room, compares that to 24, and switches the heater on or off to close the gap. Forever. It doesn't get bored. It doesn't ask if you're sure.
+
+Kubernetes works the same way. You never say "start three copies of my app." You say:
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 4
+  template:
+    spec:
+      containers:
+        - name: web
+          image: myapp:1.4.2
+```
+
+That's not a command. It's a **wish written in a file**. "I would like four copies of `myapp:1.4.2` running, please." Kubernetes stores that wish, and then a piece of software called a *controller* sits in a loop doing this:
+
+1. Look at what I was asked for (4 pods).
+2. Look at what actually exists right now (maybe 3, because one crashed at 3 AM).
+3. Do the smallest thing that closes the gap (start one more).
+4. Go back to step 1.
+
+This is called the **reconcile loop**, and once you see it, you see it everywhere. Try it:
+
+<ReconcileLoop />
+
+Kill a pod. Take a node down. Slam the replicas slider to zero and back. Hit the snap button and watch half your fleet vanish. The controller doesn't panic and it doesn't hold a grudge. It notices the difference and fixes it, with the energy of someone who could do this all day.
+
+## Why "declarative" is the whole trick
+
+The fancy word for "write down what you want, not how to get there" is *declarative*. The opposite is *imperative*: a script that says "SSH into server 2, run `docker run`, then do the same on server 3."
+
+Imperative scripts are fine right up until something goes wrong halfway through. Server 3 was down when the script ran. Now what? You have two copies instead of three, and the script has no idea, because it finished and exited with a cheerful `0`. It's the deployment equivalent of "message sent" with one grey tick.
+
+A declarative system can't get into that state, or rather, it can, but only briefly. The loop keeps running after the deploy. If reality drifts from the wish for *any* reason (a crash, a kernel panic, an intern, a cosmic ray), the loop drags it back.
+
+<Callout title="The mental model">
+Every Kubernetes object is a pair: **spec** (what you want) and **status** (what's true right now). Every controller's job is to make status look like spec. That's it. That's the system.
+</Callout>
+
+## The cast of characters
+
+Once the loop makes sense, the vocabulary stops being scary. Each word is just a different thing with a spec and a controller.
+
+<Steps
+  items={[
+    { t: "Pod", d: "The smallest unit. One or more containers that share a network address and live and die together. Pods are cattle, not pets: they get replaced, not repaired." },
+    { t: "Node", d: "A machine (a VM, usually) that runs pods. A small agent on each node, the kubelet, reconciles 'pods assigned to me' against 'containers actually running here'." },
+    { t: "Deployment", d: "A wish about pods: this image, this many copies. It manages ReplicaSets, which manage pods. Yes, it's loops all the way down." },
+    { t: "Service", d: "A stable name and IP in front of a changing set of pods. Pods come and go with new IPs; the Service is the landline number that never changes." },
+    { t: "Scheduler", d: "Decides which node a new pod lands on, based on free CPU, memory, and any rules you gave it. It doesn't run pods, it just assigns seats." },
+  ]}
+/>
+
+Notice that no single component "runs your app." The Deployment controller creates pod objects. The scheduler assigns them to nodes. The kubelet on that node starts the containers. Each one only watches its own little slice of the world and reconciles it. Nobody is in charge, and that's exactly why it survives when things break: there's no central script that can die halfway through.
+
+## Rolling updates, or: changing the engine mid-flight
+
+Change `image: myapp:1.4.2` to `1.4.3` and apply it. You haven't said *how* to upgrade, so how does Kubernetes do it without downtime?
+
+The Deployment controller sees its wish changed, creates a *new* ReplicaSet for 1.4.3, and then plays a slow game of musical chairs:
+
+- start one new pod,
+- wait until it reports **ready**,
+- remove one old pod,
+- repeat.
+
+Two settings control the pace: `maxSurge` (how many extra pods are allowed during the swap) and `maxUnavailable` (how many can be missing). Set them to `1` and `0` and you'll never drop below full capacity, at the cost of needing a little spare room on your nodes.
+
+The important word above is **ready**. Kubernetes only knows your pod is ready if you tell it how to check:
+
+```yaml
+readinessProbe:
+  httpGet:
+    path: /healthz
+    port: 8080
+  periodSeconds: 5
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: 8080
+  initialDelaySeconds: 20
+```
+
+**Readiness** means "send me traffic." **Liveness** means "I'm not stuck; don't restart me." Mixing these up is a rite of passage. Make your liveness probe check the database, the database has a slow minute, and Kubernetes helpfully restarts every pod you have, all at once. Now you have no app *and* a slow database. Most people do this exactly once.
+
+<Callout kind="warn" title="Liveness probes are a loaded weapon">
+A liveness probe should only fail when restarting the process would actually fix it (a deadlock, a wedged event loop). Never make it depend on things outside the pod. A dependency being down is a readiness problem, not a liveness one.
+</Callout>
+
+## Requests and limits: the part everyone skips
+
+Every container can declare **requests** (what it needs to be scheduled) and **limits** (the most it's allowed to use).
+
+```yaml
+resources:
+  requests:
+    cpu: "250m"
+    memory: "256Mi"
+  limits:
+    memory: "512Mi"
+```
+
+`250m` means 250 millicores, a quarter of one CPU. The scheduler uses *requests* to decide where pods fit, like packing a suitcase by the size printed on each box. If you skip requests, every box says "0," the scheduler stuffs fifteen pods on one node, and they all fight for the same CPU like a family on the last day of a holiday sale.
+
+Limits behave differently for CPU and memory, which trips everyone up:
+
+- go over your **CPU** limit and you get *throttled*: slowed down, but alive.
+- go over your **memory** limit and you get *OOMKilled*: the kernel ends the process, no appeal.
+
+A lot of teams set a memory limit and leave CPU limits off entirely, because CPU throttling causes mysterious latency spikes that are miserable to debug. Measure your actual usage first, then set requests near the typical value and the memory limit with some headroom.
+
+## Do you actually need it?
+
+Honest answer: maybe not yet. If you have one app and one database, a single VM with Docker Compose, or a platform like Render or Fly, will take you a long way with far fewer moving parts. Kubernetes earns its complexity when you have many services, many teams, uneven load, and a strong need for things to fix themselves at 3 AM without anyone's phone ringing.
+
+<Compare
+  cols={[
+    { h: "Reach for Kubernetes when", items: ["you run many services that scale independently", "you need self-healing without a human on call", "several teams deploy to shared infrastructure", "you want the same setup across clouds"] },
+    { h: "Probably skip it when", items: ["it's one app and one database", "nobody on the team wants to own the cluster", "a managed platform already does the job", "you're still finding product-market fit"] },
+  ]}
+/>
+
+If you do adopt it, use a managed control plane (EKS, GKE, AKS). Running your own etcd cluster is a hobby, the way restoring a vintage car is a hobby. Rewarding, sure, but you didn't sign up to be a mechanic.
+
+## The one-sentence version
+
+Kubernetes is a database of wishes plus a crowd of tiny, stubborn loops that each make one kind of wish come true. Learn to write good wishes (sensible replicas, honest probes, real resource requests) and the loops do the rest.
+
+The YAML is still 140 lines, mind you. That part never gets better. You just stop being scared of it.

@@ -11,6 +11,8 @@ tag: "Technology"
 
 A classifier says "93% sure." What should that mean? If the model is **calibrated**, then among all predictions it labels 93%, about 93% are correct. In practice, modern neural networks are frequently overconfident: the number printed is not the frequency of being right.
 
+Think of the friend who says "trust me, I know a shortcut" with total certainty, every time, including the times you end up in a different district. The confidence is real. It just isn't connected to anything. Most classifiers are that friend.
+
 This matters the moment you do anything with confidence: set thresholds, route to a human, trigger a fallback, or show a score to a user.
 
 ### Accuracy and Calibration Are Different Properties
@@ -19,7 +21,10 @@ A model can be highly accurate and badly calibrated, or the reverse. Accuracy as
 
 ### Measuring It
 
-- **Reliability diagram:** bin predictions by confidence, plot average confidence against actual accuracy per bin. A calibrated model hugs the diagonal; overconfident models fall below it.
+- **Reliability diagram:** bin predictions by confidence, plot average confidence against actual accuracy per bin. A calibrated model hugs the diagonal; overconfident models fall below it. Here's one, and the fix, in a single figure:
+
+<ReliabilityDiagram />
+
 - **Expected Calibration Error (ECE):** the weighted average gap between confidence and accuracy across bins. Handy but sensitive to binning, so look at the diagram too.
 - **Proper scoring rules** such as negative log-likelihood and the Brier score, which reward honest probabilities.
 
@@ -29,11 +34,11 @@ Always compute these on **held-out data**, never the set used for fitting the ca
 
 Post-hoc calibration is often enough:
 
-- **Temperature scaling:** divide logits by a single learned scalar T before the softmax, fit on a validation set. It does not change the predicted class, only the confidence, and is surprisingly effective for neural nets.
+- **Temperature scaling:** divide logits by a single learned scalar T before the softmax, fit on a validation set. It does not change the predicted class, only the confidence, and is surprisingly effective for neural nets. One number, fit in seconds. It's the rare fix in ML that's as cheap as it sounds.
 - **Platt scaling / isotonic regression:** fit a small mapping from scores to probabilities; isotonic is more flexible but needs more data.
 - **Training-side:** label smoothing, ensembles and regularization reduce overconfidence at the source.
 
-Re-check calibration after any change in data distribution, since a calibrator fit on yesterday's data may not hold today.
+Re-check calibration after any change in data distribution, since a calibrator fit on yesterday's data may not hold today. Calibration has a shelf life, like the milk in the fridge.
 
 ### Distribution Shift Breaks Everything
 
@@ -41,7 +46,7 @@ Calibration measured in-distribution says little about inputs the model has neve
 
 ### Confidence in LLM Systems
 
-The same question applies to language models, with extra wrinkles. A model's fluent tone is not a probability. Options for useful signals:
+The same question applies to language models, with extra wrinkles. A model's fluent tone is not a probability. An LLM will tell you the wrong year a film came out in exactly the same calm, well-formatted voice it uses for the right one. Options for useful signals:
 
 - **Token log-probabilities** over the answer or a constrained choice, which are informative though not guaranteed to be calibrated.
 - **Self-consistency:** sample several answers and measure agreement.
@@ -55,4 +60,4 @@ The real value is **selective prediction**: answer when confident, abstain or es
 
 ### Takeaway
 
-Do not ship a number you have not checked. Measure calibration, fix it with a small post-hoc step, monitor it under drift, and let it drive explicit abstain-or-answer policies.
+Do not ship a number you have not checked. A model that says "I'm not sure" at the right moments is worth far more than one that's always sure. Measure calibration, fix it with a small post-hoc step, monitor it under drift, and let it drive explicit abstain-or-answer policies.

@@ -1,6 +1,6 @@
 ---
 title: "Reasoning Traces: Keep the Dead Ends"
-publishedAt: "2026-11-20"
+publishedAt: "2026-08-30"
 summary: "A clean, linear solution teaches a model what the answer is. A trace that shows the wrong turns teaches it how to find answers. What makes expert reasoning traces valuable training data, and how to write them."
 tag: "Frontier AI"
 ---
@@ -11,16 +11,16 @@ When experts write up a solution, they edit it. The false starts disappear, the 
 
 ## Why dead ends are the valuable part
 
-Hard problems aren't solved linearly by anyone. An expert debugging a production issue forms a hypothesis, tests it, finds it doesn't explain the evidence, and moves on. The skill isn't knowing the answer up front. It's:
+Hard problems aren't solved linearly by anyone. Not detectives, not doctors, and definitely not anyone trying to work out why the Wi-Fi only drops when the microwave is on. An expert debugging a production issue forms a hypothesis, tests it, finds it doesn't explain the evidence, and moves on. The skill isn't knowing the answer up front. It's:
 
 - generating plausible hypotheses,
 - choosing a cheap test that tells them apart,
 - noticing when evidence contradicts the current theory,
 - abandoning a theory *without* abandoning what was learned from it.
 
-A polished solution contains none of this. Train on polished solutions and you get a model that writes confidently in a straight line, which works on easy problems and fails quietly on hard ones. When its first idea is wrong, it has no examples of what to do next.
+A polished solution contains none of this. Train on polished solutions and you get a model that writes confidently in a straight line, which works on easy problems and fails quietly on hard ones. When its first idea is wrong, it has no examples of what to do next. It's like learning to cook only from photos of finished dishes: lovely, and no help at all the moment the dal starts sticking to the pan.
 
-Traces that keep the wrong turns give the model examples of **self-correction**: the moment of "that doesn't fit, let me reconsider". That behavior is what separates models that recover from mistakes from models that just double down.
+Traces that keep the wrong turns give the model examples of **self-correction**: the moment of "that doesn't fit, let me reconsider". That behavior is what separates models that recover from mistakes from models that just double down. Every good detective story has the scene where the obvious suspect turns out to be innocent. That scene is the whole point. Cut it and you've just got an arrest.
 
 ## Anatomy of a good trace
 
@@ -55,7 +55,7 @@ Look at what steps 1 and 2 do. They aren't failures, they're **eliminations**, a
 
 ## Rules for writing traces
 
-**Don't fake dead ends.** Inventing wrong turns after the fact produces strawmen: obviously silly hypotheses nobody would consider. Models learn from that too, and what they learn is useless. Record the paths you, or a skilled colleague, actually considered. If you went straight to the answer, the task may be too easy for a trace.
+**Don't fake dead ends.** Inventing wrong turns after the fact produces strawmen: obviously silly hypotheses nobody would consider. ("Hypothesis: the latency spike is caused by the moon." Thank you, very helpful.) Models learn from that too, and what they learn is useless. Record the paths you, or a skilled colleague, actually considered. If you went straight to the answer, the task may be too easy for a trace.
 
 **Every abandoned path needs a reason.** "That didn't work" teaches nothing. "p50 is flat, so it isn't a per-request cost" teaches a reusable inference pattern.
 
@@ -65,7 +65,7 @@ Look at what steps 1 and 2 do. They aren't failures, they're **eliminations**, a
 
 **End with verification, not assertion.** The final step should check the answer independently, not just restate it. "Revert on canary, observe recovery" is verification. "So the answer is the cache key" is assertion.
 
-**Keep the granularity consistent.** Too coarse ("I investigated and found the bug") skips the reasoning. Too fine ("I opened the terminal, I typed ls") buries it. Aim for one step per decision.
+**Keep the granularity consistent.** Too coarse ("I investigated and found the bug") skips the reasoning. Too fine ("I opened the terminal, I typed ls") buries it, like directions that mention every single speed breaker on the way. Aim for one step per decision.
 
 ## Checking trace quality
 
@@ -80,7 +80,7 @@ Traces need QA like any other training data. A practical review pass:
 [ ] the answer matches the ground truth
 ```
 
-The fourth check catches a subtle and common bug: **hindsight leakage**. Because the author knows the answer, they may write a step that only makes sense if you already know where you're going ("let me check the cache key format"). The model learns that good reasoners jump to correct conclusions without evidence, which is exactly the wrong lesson.
+The fourth check catches a subtle and common bug: **hindsight leakage**. Because the author knows the answer, they may write a step that only makes sense if you already know where you're going ("let me check the cache key format"). The model learns that good reasoners jump to correct conclusions without evidence, which is exactly the wrong lesson. Real reasoning doesn't have a time-travelling sorcerer who's already seen fourteen million futures and knows which one works.
 
 ## Where these traces get used
 

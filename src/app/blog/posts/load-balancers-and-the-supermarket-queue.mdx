@@ -1,0 +1,98 @@
+---
+title: "Load Balancers and the Supermarket Queue Problem"
+publishedAt: "2025-06-10"
+summary: "Round robin is fair. Fair is not the same as fast. How load balancers pick a server, why one slow box ruins your p95, and what health checks are actually checking."
+tag: "Full Stack"
+---
+
+# Load Balancers and the Supermarket Queue Problem
+
+You're at the supermarket with a basket. There are three checkout counters. Which queue do you join?
+
+If you're a **round-robin** load balancer, you join counter 1, the next person joins counter 2, the next joins counter 3, then back to 1. Very fair. Very orderly. And completely oblivious to the fact that counter 3 is being run by a trainee whose barcode scanner only works when you hold the item at a specific angle and hum.
+
+Everyone has joined the wrong queue at least once. Load balancers do it thousands of times a second, unless you tell them to look.
+
+## What a load balancer actually does
+
+A load balancer sits in front of a group of identical servers and decides, for each incoming request, which one gets it. That sounds small, but it buys you three big things:
+
+1. **Scale.** Need more capacity? Add a server behind the balancer. Clients never know.
+2. **Survival.** A server dies, the balancer stops sending it traffic. Clients still never know.
+3. **Deploys without downtime.** Drain one server, update it, put it back, repeat.
+
+The whole job comes down to one question asked very fast: *who's next?*
+
+## The strategies, and the slow box
+
+Here's the setup in the simulation below. Servers 1 and 2 are fast. Server 3 is an old machine that takes more than three times as long per request, the one someone promised to retire last quarter. Each server also gets a bit slower the more requests it's juggling at once, like real servers do.
+
+<LoadBalancerSim />
+
+Run each strategy for a few seconds and watch the **p95 latency** (the time that 95% of requests beat).
+
+- **Round robin** sends exactly a third of traffic to the slow box, whatever happens. Work piles up there, those requests get slower and slower, and your p95 is set by the worst queue. Fair, and slow.
+- **Random** is round robin with extra chaos. Over time it's still about a third each, plus bad luck streaks.
+- **Least connections** sends each new request to whichever server has the fewest requests in progress. The slow server holds onto its requests longer, so it *looks* busy, so it gets less new work. Without measuring speed at all, it routes around the slow box.
+
+That last point is the elegant bit. Least-connections never needs to know server 3 is slow. Slowness *shows up* as open connections, and the strategy reacts to that. The supermarket version is "join the shortest queue," which sounds obvious only because humans can see the queues.
+
+<Callout title="Why p95 and not average?">
+Averages hide the people having a bad day. If 1 in 20 requests takes 6 seconds, the average can still look fine. But a page that makes 20 API calls will hit that slow one almost every time. Users feel your tail latency, not your mean.
+</Callout>
+
+## A few more strategies worth knowing
+
+<Compare
+  cols={[
+    { h: "Weighted round robin", items: ["give bigger servers a bigger share", "a 2× box gets 2× the turns", "great when hardware is mixed", "still blind to live load"] },
+    { h: "Power of two choices", items: ["pick 2 servers at random", "send to the less busy one", "nearly as good as least-conn", "needs no global view: scales beautifully"] },
+    { h: "Consistent hashing", items: ["same user → same server", "useful for caches and sessions", "adding a server only moves ~1/N keys", "can create hot spots"] },
+  ]}
+/>
+
+**Power of two choices** deserves a moment, because it feels like a magic trick. Checking *every* server's load is expensive when you have hundreds of servers and many balancers. Checking just two random ones, and picking the better, gets you most of the benefit. The maths behind it shows that going from one random choice to two cuts the worst-case pile-up dramatically, while going from two to three barely helps. Two is the sweet spot. It's the "ask two friends for directions" strategy.
+
+## Layer 4 vs layer 7
+
+You'll hear load balancers described by "layer," which refers to how much of the request they read:
+
+- **Layer 4 (transport)** looks only at IP addresses and ports. It forwards TCP connections without opening them. Very fast, very dumb, like a postman who only reads the pin code.
+- **Layer 7 (application)** reads the actual HTTP request: path, headers, cookies. It can send `/api/*` to one group of servers and `/images/*` to another, terminate TLS, retry failed requests, and add headers. Smarter, a little slower, and where most web traffic is balanced today.
+
+AWS's NLB is layer 4; its ALB is layer 7. Nginx, HAProxy, and Envoy can do both.
+
+## Health checks: is it actually alive?
+
+A balancer is only as good as its knowledge of which servers are healthy. So every few seconds it pokes each one, usually with an HTTP request to something like `/healthz`, and pulls servers that fail a few checks in a row.
+
+```nginx
+upstream api {
+    least_conn;
+    server 10.0.0.11:8080 max_fails=3 fail_timeout=10s;
+    server 10.0.0.12:8080 max_fails=3 fail_timeout=10s;
+    server 10.0.0.13:8080 max_fails=3 fail_timeout=10s;
+}
+```
+
+The tricky part is deciding what "healthy" means. A health endpoint that just returns `200 OK` tells you the process is running, not that it can do its job. One that checks the database too will, during a database blip, mark *every* server unhealthy at once, and now the balancer has nowhere to send traffic. Like Kubernetes probes, the safe rule is: check what this server controls, not what it shares with everyone else.
+
+<Callout kind="warn" title="Sticky sessions are a crutch">
+"Sticky sessions" pin a user to one server, usually so in-memory session data keeps working. It also means that server's death logs those users out, and load can't rebalance. Store sessions in Redis or a signed cookie instead, and let any server handle any request.
+</Callout>
+
+## Connection draining, a.k.a. the polite exit
+
+When you remove a server for a deploy, you don't want to cut off the requests it's halfway through. **Draining** tells the balancer to stop sending *new* requests to that server, while letting in-flight ones finish, usually with a timeout of 30 to 300 seconds. It's the shopkeeper flipping the sign to "closed" but still serving the people already in the queue.
+
+Your app has a part to play here, too: when it gets a shutdown signal (`SIGTERM`), it should stop accepting new connections, finish the current ones, and then exit. Most frameworks support this, but you usually have to turn it on.
+
+## TL;DR
+
+- A load balancer answers "who's next?" for every request.
+- Round robin is fair, not smart; one slow server drags your p95 down with it.
+- Least-connections and power-of-two-choices route around slowness without measuring it.
+- Make health checks check the server itself, not its shared dependencies.
+- Avoid sticky sessions, and drain servers before removing them.
+
+Next time you're at the supermarket, look at the queues for a second before joining one. You're running least-connections in your head. Your load balancer should be doing the same.

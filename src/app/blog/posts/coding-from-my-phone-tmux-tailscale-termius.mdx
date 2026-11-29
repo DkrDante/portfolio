@@ -1,0 +1,215 @@
+---
+title: "Coding From My Phone in Bed: tmux, Tailscale, Termius and a Too-Long .zshrc"
+publishedAt: "2026-11-29"
+summary: "The 2026 setup update. My laptop stays home running tmux, Tailscale makes it reachable from anywhere, Termius turns my phone into a terminal, and my .zshrc has gotten out of hand."
+images:
+  - "/images/blogs/blog-01.png"
+tag: "Larp"
+---
+
+# Coding From My Phone in Bed: tmux, Tailscale, Termius and a Too-Long .zshrc
+
+A while back I wrote [a whole post](/blog/terminal-config) about configuring my terminal. Since then the setup has kept growing. It now covers more than one device, and I can reach my dev environment from the toilet.
+
+Here's the idea: **the Mac is the server, tmux holds the state, Tailscale is the network, and every other device is just a screen.**
+
+## The Mental Model
+
+```
+ phone (Termius) ─┐
+                  ├── Tailscale (WireGuard mesh) ──► MacBook ──► tmux ──► nvim / lazygit / agents / dev server
+ other laptop ────┘
+```
+
+Nothing important runs on the phone. It's a remote control for a tmux session that has been running since I last restarted the laptop, which was who knows when.
+
+## tmux: The Part That Actually Holds Everything
+
+The rule is simple: **I never run anything important outside tmux.** If my terminal crashes, my Wi-Fi drops or my phone dies, the session keeps running and I reattach later.
+
+### Prefix on Ctrl-s
+
+`Ctrl-b` is an awkward stretch, so I use `Ctrl-s`. Yes, that's the old "freeze terminal" key. No, I don't miss it.
+
+```sh
+unbind C-b
+set -g prefix C-s
+bind C-s send-prefix
+```
+
+### The Settings That Matter
+
+```sh
+set -g mouse on
+set -g escape-time 0          # without this, Esc in nvim feels laggy
+set -g history-limit 100000
+set -g base-index 1           # window 0 is on the wrong side of the keyboard
+set -g renumber-windows on
+setw -g mode-keys vi
+
+bind | split-window -h -c "#{pane_current_path}"
+bind - split-window -v -c "#{pane_current_path}"
+```
+
+Splits open in the current directory. Without that, every new pane would start in `~`.
+
+### One Command, Whole Workspace
+
+This is the part I like most. `dev` opens a tmux session named after the project, with every window set up already:
+
+```sh
+#!/bin/sh
+dir="${1:-$(pwd)}"
+session="$(basename "$dir" | tr '.:' '-')"
+
+if tmux has-session -t "$session" 2>/dev/null; then
+    exec tmux attach-session -t "$session"
+fi
+
+tmux new-session -s "$session" -n "nvim" -c "$dir" -d
+tmux send-keys -t "$session:nvim" "nvim ." Enter
+tmux new-window -t "$session" -n "opencode" -c "$dir"
+tmux new-window -t "$session" -n "git" -c "$dir"
+tmux send-keys -t "$session:git" "lazygit" Enter
+tmux new-window -t "$session" -n "server" -c "$dir"
+tmux new-window -t "$session" -n "scratch" -c "$dir"
+
+tmux select-window -t "$session:nvim"
+exec tmux attach-session -t "$session"
+```
+
+If the session already exists, it just reattaches, so running `dev` twice never gives you two copies.
+
+There's also `prefix + S`, which opens a fuzzy project picker (fzf over `~/Desktop`) in a popup and creates or switches to that project's session. `prefix + g` opens lazygit in a popup. Without leaving the terminal, I can jump to a project and stage a commit in about four keystrokes.
+
+### Sessions That Survive Reboots
+
+```sh
+set -g @plugin 'tmux-plugins/tmux-resurrect'
+set -g @plugin 'tmux-plugins/tmux-continuum'
+set -g @resurrect-strategy-nvim 'session'
+set -g @continuum-restore 'on'
+```
+
+Continuum saves every 15 minutes and resurrect restores everything on the next start, including nvim sessions. When the Mac restarts for an update at 3am, my workspace comes back on its own.
+
+The status bar uses the Dracula theme and shows the weather in Chennai, so I know exactly how hot it is outside the room I'm not leaving.
+
+## Tailscale: SSH Without Port Forwarding
+
+The old way to reach your machine from outside: port-forward 22 on your router, set up dynamic DNS, watch bots try `root/123456` all day, and then find out your ISP has you behind CGNAT anyway.
+
+The Tailscale way: install it on the Mac and the phone and log in on both. That's it. Each device gets a stable private IP and a name on a WireGuard mesh, and nothing is exposed to the public internet.
+
+```sh
+# from any device on the tailnet
+ssh yashvardhan@macbook
+```
+
+It works through hotel Wi-Fi, college Wi-Fi and mobile hotspots. No ports are open.
+
+Two things I set up on the Mac side:
+- **Remote Login** turned on (System Settings → General → Sharing), so there's an SSH server to connect to.
+- **Key-only auth.** Password login is turned off. Tailscale is the outer wall and SSH keys are the inner door.
+
+I also installed **mosh**, which keeps the connection alive when the phone switches between Wi-Fi and mobile data. Plain SSH just freezes when that happens.
+
+## Termius: The Phone Is a Terminal Now
+
+**Termius** on my phone stores the host, the key and a few shortcuts. I tap the host, run `tmux attach`, and I'm in the session I left on the laptop: same panes, same nvim buffers, same dev server logs scrolling.
+
+What I actually do from my phone:
+- Check whether a long training run or a build has died.
+- Restart a dev server that crashed while I was out.
+- Watch an agent work in its tmux window and approve things.
+- `git pull` and `git push`, nervously.
+
+What I don't do is write serious code. It's possible, but a phone keyboard plus vim motions plus autocorrect is a fight I lose. The point isn't to code on the phone. It's that **my work no longer depends on where I am.**
+
+One thing I added for this: fastfetch only runs on a wide local terminal, not over SSH, so the phone doesn't get a screen full of ASCII art every time I connect.
+
+```sh
+[[ -z $SSH_CONNECTION && $COLUMNS -ge 120 ]] && fastfetch
+```
+
+## The .zshrc, Updated
+
+Since the last post, Powerlevel10k is out. The prompt is **Pure** now: minimal, fast and asynchronous. I got tired of a prompt that showed my CPU temperature.
+
+### Plugins: antidote
+
+```sh
+source ~/.antidote/antidote.zsh
+antidote load < ~/.zsh_plugins.txt
+```
+
+```txt
+zsh-users/zsh-autosuggestions
+zdharma-continuum/fast-syntax-highlighting
+```
+
+Two plugins. That's restraint, by my standards.
+
+### The Tools
+
+```sh
+eval "$(zoxide init zsh)"     # smarter cd
+eval "$(fzf --zsh)"           # Ctrl-R / Ctrl-T fuzzy everything
+eval "$(atuin init zsh)"      # shell history in a searchable SQLite db
+eval "$(thefuck --alias)"     # for when I typo `git psuh`
+set -o vi                     # vim keys in the shell too
+```
+
+**atuin** is the best change I made this year. Your shell history becomes a searchable database with the directory, exit code and duration for every command. "What was that ffmpeg command I ran in March?" now takes about two seconds.
+
+### Auto-Activate Virtualenvs
+
+This one saves me the most time:
+
+```sh
+chpwd() {
+  eza --tree --icons --level=1
+  if [[ -d .venv ]]; then
+    source .venv/bin/activate
+  elif [[ -d venv ]]; then
+    source venv/bin/activate
+  elif [[ -n "$VIRTUAL_ENV" ]]; then
+    deactivate
+  fi
+}
+```
+
+When I `cd` into a project, the venv activates and I get a listing of the folder. When I `cd` out, it deactivates. I haven't run `pip install` into the system Python since I added this.
+
+### Aliases I Actually Use
+
+```sh
+alias cd='z'
+alias ls="eza --tree --icons --level=1"
+alias gs="git status"
+alias glog="git log --oneline --graph --decorate --all"
+alias lgit="lazygit"
+alias commit="git add . && git commit"   # I know. I know.
+alias run="npm run dev"
+
+alias personal="gh auth switch --user DkrDante"
+alias work="gh auth switch --user <work-account>"   # one laptop, two GitHub identities
+```
+
+`personal` and `work` exist because I pushed to the wrong account once. Once was enough.
+
+### Small Utilities
+
+```sh
+hash -d dev=~/Desktop/devka14/   # cd ~dev
+
+ports() { lsof -nP -iTCP -sTCP:LISTEN; }   # what is squatting on port 3000
+```
+
+Named directories (`~dev`) are a zsh feature nobody talks about, and they're great.
+
+## Conclusion
+
+The full loop: **I start a `dev` session on the Mac, leave the house, open Termius, connect over Tailscale, `tmux attach`, and carry on where I stopped.** The laptop does the work. Every other device is just a window into it.
+
+Is any of this needed? No. Did setting it up take longer than the time it will ever save me? Almost certainly. But the first time I fixed a crashed server from a bus with my phone, it felt like I had made it.

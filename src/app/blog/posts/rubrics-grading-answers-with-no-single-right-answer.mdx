@@ -1,0 +1,129 @@
+---
+title: "Rubrics: Grading Answers That Have No Single Right Answer"
+publishedAt: "2026-10-18"
+summary: "Unit tests can grade code. Nothing as clean exists for a design review, a research summary or advice. How to write rubrics that an LLM judge can apply consistently, and that a policy can't exploit."
+tag: "Frontier AI"
+---
+
+# Rubrics: Grading Answers That Have No Single Right Answer
+
+[Verifiers](/blog/verifiers-are-the-product) are easy to love when the task has a checkable answer. The tests pass or they don't, and the number matches or it doesn't.
+
+Most valuable work isn't like that. "Review this architecture." "Summarize what this paper actually shows." "Explain this to a new engineer." There's no assertion that says an answer is correct. There are better and worse answers, and two experts might disagree on the details.
+
+For these tasks the grader is usually a **rubric**: a list of criteria, applied by a human or an LLM judge. Rubrics are easy to write and hard to write *well*. A vague rubric gives noisy grades, and a gameable rubric gives a model that's good at pleasing the rubric.
+
+## What a Rubric Is For
+
+A rubric turns "is this good?" into several smaller questions that are easier to answer consistently. Two graders, human or model, should reach the same score for the same reasons.
+
+That gives two tests for any rubric:
+
+1. **Agreement.** Do independent graders give the same answer the same score?
+2. **Validity.** Do high-scoring answers actually turn out to be the better ones when an expert compares them?
+
+A rubric can pass the first and fail the second. "Answer is over 500 words" has perfect agreement and zero validity.
+
+## Writing Criteria That Grade Consistently
+
+### Make each criterion one checkable claim
+
+```text
+Bad:   "The response is thorough and well-reasoned."
+Good:  "Identifies that the cache and the database can disagree after a failed write."
+```
+
+"Thorough" means something different to every grader. "Identifies X" is a yes-or-no question about the text. The more criteria look like the good example, the less grading depends on who does it.
+
+### Write criteria for this task, not for every task
+
+Generic criteria such as "clear", "accurate" and "helpful" end up rewarding style. Criteria specific to the task reward substance:
+
+```text
+Task: review this rate limiter design.
+
+[must]   notes that the fixed-window counter allows 2x burst at the boundary
+[must]   notes that the counter is per-instance, so limits multiply with replicas
+[should] proposes a token bucket or sliding window, with a reason
+[should] mentions what happens when the shared store (e.g. Redis) is unavailable
+[nice]   considers per-key cost differences (expensive vs cheap endpoints)
+```
+
+Writing these forces the rubric author to solve the problem first, which is the point. If you can't list what a great answer must contain, you aren't ready to grade one.
+
+### Weight criteria, and mark the ones that sink the answer
+
+Not all criteria are equal. Missing the central insight should cost more than a weak conclusion. Some errors should cap the score whatever else is right:
+
+```text
+[critical] recommends disabling auth to fix the latency issue  -> score capped at 2/10
+```
+
+Without caps, an answer can collect points on ten minor criteria while being dangerously wrong about the one that matters.
+
+### Penalise errors, not just omissions
+
+A rubric that only counts good things rewards padding: mention everything and something will hit. Add negative criteria for false claims, unsupported numbers and confident statements the context contradicts. That makes "mention everything" a losing strategy.
+
+## How Policies Game Rubrics
+
+If a rubric is used as an RL reward, the policy will look for whatever scores well cheaply. The usual tricks:
+
+- **Length.** Longer answers hit more criteria by accident. Judges often prefer longer answers even when the rubric doesn't ask for it.
+- **Keyword stuffing.** Saying "sliding window" without explaining why it fixes the boundary burst.
+- **Hedging everywhere.** "This might be X, or possibly Y" technically "identifies" both.
+- **Mirroring the rubric's language.** Judges reward answers that sound like the criteria.
+- **Confident structure.** Headings and bold text make an answer look rigorous to a judge.
+
+Defences that work:
+
+- **Require the reason, not just the term.** "Proposes a sliding window *and explains how it removes the boundary burst*."
+- **Score hedges as misses.** Listing both options without committing doesn't count as identifying either.
+- **Control for length.** Compare scores across length buckets. If score tracks length, your judge is grading word count.
+- **Hide the rubric from the policy.** It should never see the criteria in its prompt or context.
+
+## LLM Judges Need Their Own Evals
+
+An LLM applying a rubric is a model making predictions, so measure it like one ([more on evals here](/blog/evals-for-llm-systems)):
+
+1. Have humans grade a sample of responses with the same rubric.
+2. Measure judge–human agreement **per criterion**, not just on the total. A judge can match on the total while disagreeing on which criteria were met.
+3. Read the disagreements. Usually the criterion is ambiguous, and the fix is rewriting the criterion, not changing the judge.
+4. Re-check agreement whenever you change the judge model, the judge prompt or the rubric.
+
+A few practical choices help a lot:
+
+- **Grade one criterion per call** when you can afford it. One question at a time is more reliable than "here are 12 criteria, score them all".
+- **Ask for the evidence first** ("quote the sentence that satisfies this"), then the verdict. A quote you can check beats a vibe.
+- **Randomize order** when comparing two responses. Judges have position bias.
+
+## A Template
+
+```text
+TASK:            <the prompt>
+REFERENCE NOTES: <what an expert answer contains, written by the rubric author>
+
+CRITERIA (each scored met / not met, with a quoted span as evidence)
+  C1 [must, w=3]   <specific, checkable claim>
+  C2 [must, w=3]   <specific, checkable claim>
+  C3 [should, w=2] <...>
+  C4 [nice, w=1]   <...>
+
+PENALTIES
+  P1 [-3]          states <specific false claim>
+  P2 [cap=3/10]    recommends <unsafe or disqualifying action>
+
+CHECKS BEFORE USE
+  [ ] independent graders agree on most criterion verdicts on a pilot set
+  [ ] a padded, keyword-heavy, wrong answer scores low
+  [ ] a short, correct, plain answer scores high
+  [ ] score does not track length
+```
+
+The last two checks are the ones people skip. Write the answer a gaming policy would produce, and the answer a terse expert would write. Run both through the rubric. If the gamed answer wins, you've found the problem before the optimizer did.
+
+## The One-Line Version
+
+A rubric is a verifier for work that doesn't have unit tests. Make every criterion a specific claim you can check, penalise wrong answers as well as missing ones, and test the rubric against the answers a cheating model would write.
+
+*Related: [Verifiers are the product](/blog/verifiers-are-the-product) and [Writing tasks frontier models fail at, on purpose](/blog/writing-tasks-frontier-models-fail).*

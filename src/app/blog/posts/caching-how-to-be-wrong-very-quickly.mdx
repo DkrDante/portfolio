@@ -1,0 +1,126 @@
+---
+title: "Caching, or How to Be Wrong Very Quickly"
+publishedAt: "2025-04-15"
+summary: "Caches make slow things fast by remembering answers. The hard part is knowing when the answer has changed. Hit ratios, eviction, TTLs, and the stampede that takes down your database at midnight."
+tag: "Full Stack"
+---
+
+# Caching, or How to Be Wrong Very Quickly
+
+There's an old joke that there are only two hard things in computer science: cache invalidation, naming things, and off-by-one errors.
+
+This post is about the first one. It's also, quietly, about the fridge.
+
+## The fridge model
+
+Your kitchen has a fridge and there's a supermarket ten minutes away. You *could* go to the supermarket every time you want milk. You'd always get fresh milk, and you'd spend your whole life walking to the supermarket.
+
+So you keep some milk in the fridge. Most of the time, that's a **hit**: open the door, milk's right there, two seconds. Sometimes it's a **miss**: no milk, so you walk to the store, buy some, and put a carton in the fridge for next time. And occasionally you pour it and discover the milk went off last Tuesday. That's a **stale read**, and it's the whole reason this topic has a reputation.
+
+A cache is the fridge. The database (or the slow API, or the expensive computation) is the supermarket. Everything else is details. Important details, though.
+
+<StatRow
+  items={[
+    { v: "~0.1 ms", l: "a read from Redis in the same data centre" },
+    { v: "5–50 ms", l: "a typical indexed database query under real load" },
+    { v: "1–3 s", l: "an LLM call you'd rather not make twice" },
+  ]}
+/>
+
+## Why a tiny cache does so much
+
+Traffic is never spread evenly. On most sites a handful of pages get most of the visits, and a long tail of pages gets almost nothing. Your homepage is hot. The "about the founders" page is visited by the founders and their parents.
+
+That skew is why caches work at all. You don't need to remember *everything*. You need to remember the popular things. Try it, and watch how few slots it takes to catch most of the traffic:
+
+<CacheSim />
+
+Two things to notice. First, with three slots out of eight pages you can already get a hit ratio well above half, because the hot keys dominate. Second, switch between LRU and FIFO with the same slot count. **LRU** (Least Recently Used) evicts whatever hasn't been touched for the longest time, so hot keys keep getting "refreshed" and stay in. **FIFO** evicts whatever arrived first, even if it's your most popular page, which is a bit like throwing out the milk because it was the first thing you bought.
+
+The number that matters is the **hit ratio**. Average latency is roughly:
+
+```text
+avg = hit_ratio × cache_time + (1 − hit_ratio) × db_time
+```
+
+At 2 ms for a hit and 90 ms for a miss, going from 80% hits to 95% hits cuts average latency nearly in half. The last few percent are worth chasing.
+
+## The pattern you'll actually write: cache-aside
+
+The most common setup is called **cache-aside** (or lazy loading). The application checks the cache, falls back to the database on a miss, and fills the cache on the way out:
+
+```python
+def get_user(user_id):
+    key = f"user:{user_id}"
+    cached = redis.get(key)
+    if cached:
+        return json.loads(cached)          # hit
+
+    user = db.query("SELECT ... WHERE id = %s", user_id)   # miss
+    redis.set(key, json.dumps(user), ex=300)               # remember for 5 min
+    return user
+```
+
+Simple, and it only caches things somebody actually asked for. The `ex=300` is the **TTL** (time to live): after 300 seconds, the entry expires and the next read goes back to the database.
+
+Other patterns exist. **Write-through** updates the cache every time you write to the database, so reads are always warm. **Write-behind** writes to the cache first and flushes to the database later, which is fast and slightly terrifying. Start with cache-aside. It's the one that's hardest to get badly wrong.
+
+## Now the hard part: invalidation
+
+Here's where you get wrong very quickly. A user changes their display name. The database has the new name. The cache still has the old one, and will keep serving it for up to five minutes.
+
+You have roughly three tools, and real systems mix them:
+
+<Steps
+  items={[
+    { t: "Let it expire (TTL)", d: "Accept being stale for up to N seconds. Perfect for things where 'a bit out of date' is fine: view counts, recommendations, the weather." },
+    { t: "Delete on write", d: "When you update the user, also delete user:42 from the cache. The next read misses and fetches fresh data. Delete, don't update: it avoids races where two writers leave the older value behind." },
+    { t: "Version the key", d: "Put a version in the key (user:42:v7). Bump the version on change and old entries become unreachable, then expire on their own. Great for assets and config." },
+  ]}
+/>
+
+<Callout kind="warn" title="Delete, then write? Or write, then delete?">
+Update the database **first**, then delete the cache key. If you delete first, a reader can sneak in between, miss, read the *old* row, and put it back in the cache, where it'll sit, wrong, until the TTL runs out.
+</Callout>
+
+The honest truth: you won't get perfect consistency from a cache without paying for it somewhere. The useful question is "how stale is acceptable for *this* piece of data?" A bank balance: zero. A list of trending posts: a minute is fine, nobody will notice. Decide per type of data, not once for the whole app.
+
+## The midnight stampede
+
+Here's a failure that looks impossible until it happens to you. Your homepage query is cached with a TTL of exactly one hour. Ten thousand users a minute hit it, all cache hits, database blissfully idle.
+
+At the top of the hour, the key expires. In the next 50 milliseconds, two hundred requests arrive, all miss, and all two hundred go to the database at once to run the same expensive query. The database slows down, so more requests pile up behind them, so they all miss too. This is a **cache stampede** (also called thundering herd, or dog-piling), and it looks exactly like the database falling over for no reason at the same minute every hour.
+
+Fixes, from simplest to fanciest:
+
+- **Jitter your TTLs.** Use 3600 ± a random few minutes, so keys don't all expire at the same moment. One line of code, and it prevents the worst of it.
+- **Single-flight / request coalescing.** On a miss, the first request takes a short lock and recomputes; everyone else waits for that result instead of piling onto the database.
+- **Refresh early.** Recompute a popular key a little *before* it expires, in the background, so users never see a miss at all.
+
+## Layers of fridges
+
+Real systems stack caches, each closer to the user and smaller than the last:
+
+<Compare
+  cols={[
+    { h: "Browser / CDN", items: ["closest to the user", "static assets, public pages", "controlled with Cache-Control headers", "hardest to invalidate quickly"] },
+    { h: "App memory", items: ["a dictionary in your process", "nanoseconds, zero network", "not shared between servers", "lost on every deploy"] },
+    { h: "Redis / Memcached", items: ["shared by all app servers", "sub-millisecond over the network", "TTLs and eviction built in", "the usual 'the cache'"] },
+  ]}
+/>
+
+The CDN layer deserves special respect, because once you've told a browser `Cache-Control: max-age=31536000`, it will keep that file for a year and you can't call it back. This is why build tools put a hash in asset filenames (`app.3f9c2a.js`): you never invalidate the old file, you just ship a new name. It's versioned keys again, wearing a different hat.
+
+## When not to cache
+
+Caching is a performance fix, and like every performance fix it adds a place for bugs to hide. Don't cache:
+
+- things that are already fast (an indexed primary-key lookup is often under a millisecond; caching it adds a network hop and a consistency problem for nothing),
+- things that must be exactly right every time (balances, inventory at checkout, permissions),
+- before you've measured. Profile first. The slow thing is usually not what you think.
+
+## TL;DR
+
+A cache is a fridge with a timer. It's only worth having because traffic is lopsided, so a small cache catches most requests. Use cache-aside, pick TTLs per kind of data, delete keys after writing to the database, and add jitter so your keys don't all expire at the same moment.
+
+And check the expiry date before you pour. Every time.

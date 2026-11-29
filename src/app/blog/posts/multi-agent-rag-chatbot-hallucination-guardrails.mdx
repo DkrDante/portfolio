@@ -9,11 +9,13 @@ tag: "Technology"
 
 # A Multi-Agent RAG Chatbot That Admits When It Doesn't Know
 
-Retrieval-augmented generation fixes the "model has never seen your data" problem and then introduces a subtler one: the model now sounds *more* authoritative while still being capable of making things up. A confident wrong answer with a citation-shaped aura is worse than an honest "I'm not sure."
+Retrieval-augmented generation fixes the "model has never seen your data" problem and then introduces a subtler one: the model now sounds *more* authoritative while still being capable of making things up. A confident wrong answer with a citation-shaped aura is worse than an honest "I'm not sure." It's the uncle at the dinner table who starts with "I read somewhere that..." The citation makes it sound researched. It isn't.
 
 This project, built with **Python, LangChain, FastAPI and a vector database**, is about making a chatbot that knows the difference.
 
 ### The Core Idea: Don't Let One Model Grade Its Own Homework
+
+(If RAG itself is new to you, [RAG From Scratch](/blog/rag-from-scratch-an-open-book-exam) walks through the basic pipeline with a live demo first.)
 
 A basic RAG bot has one model doing everything: interpret the question, use the retrieved text, write the answer. If it hallucinates, nothing is positioned to notice.
 
@@ -23,7 +25,7 @@ So the pipeline is split into three roles:
 2. **Generator agent:** writes an answer using only the retrieved passages as its evidence.
 3. **Verifier agent:** a separate pass that cross-checks every claim in the draft answer against the retrieved passages **before anything reaches the user.**
 
-The verifier is the important part. It has a narrow job (is this statement supported by this text?) and no incentive to be fluent or helpful. Narrow, adversarial jobs are exactly what models are better at than open-ended ones.
+The verifier is the important part. It has a narrow job (is this statement supported by this text?) and no incentive to be fluent or helpful. Narrow, adversarial jobs are exactly what models are better at than open-ended ones. The generator is the enthusiastic one in the group project. The verifier is the friend who reads your essay and asks, "Where does it actually say that?"
 
 ### Confidence Scoring and the Fallback Path
 
@@ -39,11 +41,11 @@ This turns a failure mode (a confident wrong answer) into a conversation (a clar
 
 - **FastAPI** exposes the pipeline as a service, with each agent as a clearly separated step so it can be tested on its own.
 - **Retrieval quality is the ceiling.** If the right passage is not retrieved, no verifier can save the answer. Chunking strategy and retrieval testing deserve more time than prompt tweaking.
-- **Test the verifier like a unit.** Feed it supported and unsupported claim pairs and check that it separates them. A guardrail you have not tested is a guess.
+- **Test the verifier like a unit.** Feed it supported and unsupported claim pairs and check that it separates them. A guardrail you have not tested is a guess wearing a high-visibility jacket.
 - **Make "I don't know" a first-class output**, not an error path.
 
 ### Trade-offs
 
-Extra agents mean extra latency and cost per query. That is a real cost, and worth paying only where wrong answers matter. For casual chat, a single pass is fine. For answers people may act on, the verifier earns its keep.
+Extra agents mean extra latency and cost per query. That is a real cost, and worth paying only where wrong answers matter. For casual chat, a single pass is fine; nobody needs three agents to agree on a biryani recipe. For answers people may act on, the verifier earns its keep.
 
 The takeaway I keep returning to: reliability in LLM systems comes less from a smarter model and more from **architecture that makes the model check its work.**

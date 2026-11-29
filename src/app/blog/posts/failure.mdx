@@ -17,7 +17,7 @@ Here's the thing though: that wasn't the failure. The freeze was fine. What woul
 
 ### The Fantasy of the Failure-Free System
 
-Every roadmap I've ever seen has a slide somewhere that implicitly promises zero failures — as if enough testing, enough sensors, enough redundant redundancy eventually gets you to a system that never breaks. It doesn't. It can't. The moment a system touches the physical world, it inherits the physical world's problems: stress, noise, wear, a toddler pulling on a cable, a Wi-Fi router having a bad day.
+Every roadmap I've ever seen has a slide somewhere that implicitly promises zero failures — as if enough testing, enough sensors, enough redundant redundancy eventually gets you to a system that never breaks. It doesn't. It can't. The moment a system touches the physical world, it inherits the physical world's problems: stress, noise, wear, a toddler pulling on a cable, a Wi-Fi router having a bad day, the one power socket in the room that only works if the plug is wiggled just so.
 
 Failure is not an exception in physical systems.
 It is not rare.
@@ -43,11 +43,23 @@ A system that fails predictably preserves trust.
 
 ### Disaster Story, Because There's Always One
 
-Early on we had a fallback routine that was *supposed* to be our safety net — the thing that kicks in when the primary control loop can't make sense of its inputs. Great in theory. In practice, the fallback itself had a bug, and every time the primary loop got confused, the fallback would confidently do the wrong thing with total conviction. We had built a failure mode for our failure mode. That's the kind of humbling afternoon that teaches you to test your safety nets as aggressively as you test the thing they're supposed to catch.
+Early on we had a fallback routine that was *supposed* to be our safety net — the thing that kicks in when the primary control loop can't make sense of its inputs. Great in theory. In practice, the fallback itself had a bug, and every time the primary loop got confused, the fallback would confidently do the wrong thing with total conviction. We had built a failure mode for our failure mode. A backup generator that, when the power goes out, sets the curtains on fire. That's the kind of humbling afternoon that teaches you to test your safety nets as aggressively as you test the thing they're supposed to catch.
+
+### Cascades Are Usually Self-Inflicted
+
+"Bounded" deserves its own section, because the most common way a small failure becomes a big one is the system's own reaction to it. A dependency hiccups for one second. Every client notices at the same moment, and every client retries at the same moment. The dependency, which was just about to recover, now gets hit by a wall of retries and falls over properly.
+
+This happens in software as much as in robots. Here's two dozen clients and one flaky service:
+
+<BackoffViz />
+
+Instant retries turn a blip into an outage. Exponential backoff helps, but clients that failed together still retry in lockstep. Adding **jitter**, a random wait on top of the backoff, is what actually breaks up the herd. It's one line of code, and it's the difference between "a second of errors" and "an incident with a post-mortem and a meeting about the post-mortem."
+
+A bounded failure stays the size it started. An unbounded one recruits everything around it.
 
 ### Why the Stakes Change Indoors
 
-When systems enter lived spaces — homes, workplaces, public infrastructure — the tolerance for uncertainty drops sharply. "It usually works" is a fine pitch for a weather app. It is not a safety guarantee for anything sharing a room with a person.
+When systems enter lived spaces — homes, workplaces, public infrastructure — the tolerance for uncertainty drops sharply. "It usually works" is a fine pitch for a weather app, or a TV remote, or the office printer. It is not a safety guarantee for anything sharing a room with a person.
 
 Reliability is an engineering target — a number you can measure and improve.
 Safety is a design discipline — a set of decisions you make before the number even exists.

@@ -1,0 +1,139 @@
+---
+title: "Database Indexes: From 4 Seconds to 4 Milliseconds"
+publishedAt: "2025-07-22"
+summary: "Why one line of SQL can make a query a thousand times faster, what a B-tree is actually doing, and the column order rule that quietly decides whether your index gets used at all."
+tag: "Full Stack"
+---
+
+# Database Indexes: From 4 Seconds to 4 Milliseconds
+
+Every Indian household has a person who knows where everything is. You ask, "Where's the scissors?" and without looking up they say, "Second drawer, under the takeaway menus, behind the rubber bands." Without that person, finding the scissors means opening every drawer in the house, one by one.
+
+A database without an index is a house without that person. It opens every drawer.
+
+## The query that got slow
+
+You build an app. It has a `users` table. Login looks up a user by email:
+
+```sql
+SELECT id, name FROM users WHERE email = 'tony@starkindustries.com';
+```
+
+With 500 users in testing, this is instant. A year later you have 8 million users and login takes four seconds. Nothing in the code changed. The table just got bigger, and the database is doing what's called a **sequential scan** (or full table scan): reading every row, checking each email, hoping.
+
+Then someone adds one line:
+
+```sql
+CREATE INDEX idx_users_email ON users (email);
+```
+
+Login drops to a few milliseconds. Same query, same data, a thousand times faster. What happened?
+
+## What an index actually is
+
+An index is a separate, sorted structure that maps values (emails) to where the full rows live. Think of the index at the back of a textbook: you look up "photosynthesis," it says "page 214," and you go straight there instead of reading the book from the start.
+
+Most databases use a **B-tree** for this. Despite the name, it doesn't look much like a tree from your garden. It's short and very, very wide:
+
+- The **root** page holds a few hundred keys that split the whole range. "Emails starting a–c go left, d–f next, ..."
+- Each **branch** page splits its range again, a few hundred ways.
+- The **leaf** pages hold the actual sorted emails with pointers to the rows.
+
+Because each page fans out hundreds of ways, you need surprisingly few levels. Drag the slider and watch the depth:
+
+<IndexDepth />
+
+At a thousand rows, the tree is two levels deep. At ten *billion* rows, it's still only five. Each extra level multiplies capacity by a few hundred, so depth grows like the logarithm of the table size. The full scan, meanwhile, grows in a straight line with every row you add. That gap is the whole story: one approach reads a handful of pages, the other reads all of them.
+
+<Callout title="Pages, not rows">
+Databases read and write in fixed-size pages (8 KB in Postgres, 16 KB in MySQL's InnoDB). The real cost of a query is mostly "how many pages did I have to touch?" Indexes win by touching very few.
+</Callout>
+
+## Ask the database, don't guess
+
+Before adding any index, ask the database what it's planning to do. In Postgres:
+
+```sql
+EXPLAIN ANALYZE
+SELECT id, name FROM users WHERE email = 'tony@starkindustries.com';
+```
+
+Without the index you'll see something like:
+
+```text
+Seq Scan on users  (cost=0.00..189000.00 rows=1 width=40)
+  Filter: (email = 'tony@starkindustries.com')
+  Rows Removed by Filter: 7999999
+Execution Time: 3912.118 ms
+```
+
+"Rows Removed by Filter: 7999999" is the database telling you, very politely, that it read eight million rows to return one. After the index:
+
+```text
+Index Scan using idx_users_email on users  (cost=0.43..8.45 rows=1 width=40)
+  Index Cond: (email = 'tony@starkindustries.com')
+Execution Time: 0.061 ms
+```
+
+Learn to read these. `Seq Scan` on a big table in a hot query is usually your culprit. `Index Scan` or `Index Only Scan` is usually what you want.
+
+## The column order rule
+
+Real queries filter on more than one column. Say you show a user's orders, newest first:
+
+```sql
+SELECT * FROM orders
+WHERE user_id = 42 AND status = 'shipped'
+ORDER BY created_at DESC
+LIMIT 20;
+```
+
+You can create a **composite index** on several columns at once. But the order of columns matters enormously, and it trips up almost everyone.
+
+A composite index on `(user_id, status, created_at)` is sorted like a phone book: first by user, then by status within each user, then by date within each status. That means it can help with:
+
+- `WHERE user_id = 42` ✓ (the first column)
+- `WHERE user_id = 42 AND status = 'shipped'` ✓ (first two columns)
+- `WHERE user_id = 42 AND status = 'shipped' ORDER BY created_at` ✓ (all three, and the sort is free)
+
+But it **can't** efficiently help with `WHERE status = 'shipped'` alone, because status isn't sorted globally, only within each user. It's like looking up everyone named "Priya" in a phone book sorted by surname. The book is sorted, just not by the thing you're looking for.
+
+<Steps
+  items={[
+    { t: "Equality filters first", d: "Columns you compare with = go at the front (user_id, status)." },
+    { t: "Then the sort or range column", d: "The column you ORDER BY or filter with > / < goes after them (created_at)." },
+    { t: "Check with EXPLAIN", d: "Confirm the planner actually uses it. It will happily ignore an index it thinks won't help." },
+  ]}
+/>
+
+## Indexes aren't free
+
+If indexes make reads faster, why not index every column? Because every index is a copy of some data, kept sorted, that must be updated on every write.
+
+<Compare
+  cols={[
+    { h: "What you gain", items: ["lookups in a few page reads", "free sorting for ORDER BY", "fast joins on foreign keys", "uniqueness enforcement"] },
+    { h: "What you pay", items: ["every INSERT/UPDATE updates every index", "disk space, sometimes more than the table", "more memory pressure on the cache", "unused indexes still cost on every write"] },
+  ]}
+/>
+
+A table with twelve indexes takes twelve extra writes for every insert. For a write-heavy table, like an event log, that can hurt more than the slow reads did. Postgres's `pg_stat_user_indexes` view shows how often each index is actually used; an index with zero scans after a month is costing you something every day while doing nothing at all.
+
+## Little things that silently skip your index
+
+A few patterns where you *have* an index and the database still can't use it:
+
+- **Functions on the column.** `WHERE LOWER(email) = '...'` can't use an index on `email`. Index the expression instead: `CREATE INDEX ON users (LOWER(email))`.
+- **Leading wildcards.** `LIKE '%stark%'` can't use a B-tree, because the index is sorted by the *start* of the string. `LIKE 'tony%'` can. For real text search, use full-text indexes.
+- **Type mismatches.** Comparing a text column to a number can force a conversion on every row, and the index goes unused.
+- **Low selectivity.** An index on `is_active` where 98% of rows are `true` won't help find the active ones; scanning is cheaper. (A *partial index* on the rare value can, though.)
+
+## TL;DR
+
+- No index means reading every row. That's fine at 500 rows and painful at 8 million.
+- B-trees are short and wide, so lookups stay a handful of page reads even on billions of rows.
+- Use `EXPLAIN ANALYZE` before and after. Trust it more than your intuition.
+- In composite indexes, equality columns go first, then sort or range columns.
+- Every index slows down writes. Index what your queries need, and drop what nobody uses.
+
+Be the person who knows where the scissors are. Just don't label every single drawer in the house, or you'll spend all your time updating labels.

@@ -9,11 +9,11 @@ tag: "Technology"
 
 # RAG Fails at Retrieval, Not Generation
 
-When a RAG system gives a bad answer, the instinct is to fiddle with the prompt or upgrade the model. In my experience, the answer is usually wrong *before* the model ever sees the question: the right passage was never retrieved. The generator can only be as good as its context.
+When a RAG system gives a bad answer, the instinct is to fiddle with the prompt or upgrade the model. In my experience, the answer is usually wrong *before* the model ever sees the question: the right passage was never retrieved. The generator can only be as good as its context. You can't blame the chef for the dish when someone handed them the wrong groceries.
 
 ### Chunking Decides What Can Be Found
 
-Embedding a document means choosing the unit of meaning. Chunks that are too small lose context ("it increased by 12%": what increased?). Chunks that are too large dilute the embedding, so one vector represents five topics and matches none well.
+Embedding a document means choosing the unit of meaning. Chunks that are too small lose context ("it increased by 12%": what increased?). Chunks that are too large dilute the embedding, so one vector represents five topics and matches none well, like a mixtape where every song is from a different genre and the label just says "vibes."
 
 Practical guidance:
 
@@ -24,7 +24,7 @@ Practical guidance:
 
 ### Dense Search Alone Misses Things
 
-Embeddings capture semantic similarity and are poor at exact tokens: error codes, product names, IDs, rare acronyms. Keyword search (BM25) has the opposite profile. **Hybrid retrieval** runs both and merges the rankings, commonly with reciprocal rank fusion. For domain-specific corpora full of identifiers, this is often the single biggest cheap improvement.
+Embeddings capture semantic similarity and are poor at exact tokens: error codes, product names, IDs, rare acronyms. Keyword search (BM25) has the opposite profile. It's the old-school librarian who doesn't understand what you *mean*, but will find the exact error code you typed faster than anyone. **Hybrid retrieval** runs both and merges the rankings, commonly with reciprocal rank fusion. For domain-specific corpora full of identifiers, this is often the single biggest cheap improvement.
 
 ### Retrieve Wide, Then Rerank
 
@@ -38,11 +38,11 @@ Reranking costs latency, but it lets the generator see fewer, better passages, w
 
 ### The Query Is Part of the Problem
 
-Users do not write good search queries. "What about the second one?" has no meaning outside the conversation. Rewrite follow-ups into standalone questions using chat history. For complex questions, decompose into sub-queries and retrieve for each. Some systems generate a hypothetical answer first and embed that (HyDE), which can bridge the vocabulary gap between question and document.
+Users do not write good search queries. "What about the second one?" has no meaning outside the conversation. Neither does "you know, that thing from before," which is also how most of us ask for things at home. Rewrite follow-ups into standalone questions using chat history. For complex questions, decompose into sub-queries and retrieve for each. Some systems generate a hypothetical answer first and embed that (HyDE), which can bridge the vocabulary gap between question and document.
 
 ### More Context Is Not Free
 
-Stuffing the context window feels safe but has costs: higher latency and spend, and models can under-use information buried in the middle of long inputs. Ranking quality matters more than quantity. Measure the effect of k directly rather than assuming bigger is better.
+Stuffing the context window feels safe but has costs: higher latency and spend, and models can under-use information buried in the middle of long inputs. Ranking quality matters more than quantity. Measure the effect of k directly rather than assuming bigger is better. Handing the model twenty passages when it needs one is like answering "where are my keys?" with a guided tour of the entire house.
 
 ### Measure Retrieval on Its Own
 
@@ -50,4 +50,4 @@ Build a small set of questions with known source passages and compute **recall@k
 
 ### Takeaway
 
-Treat RAG as a search system with a language model at the end, not a language model with search bolted on. Fix what the model sees first.
+Treat RAG as a search system with a language model at the end, not a language model with search bolted on. Fix what the model sees first. The model's been ready the whole time. It was just reading the wrong page.

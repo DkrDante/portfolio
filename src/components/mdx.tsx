@@ -4,6 +4,8 @@ import React, { ReactNode } from "react";
 import { SmartImage, SmartLink, Text } from "@/once-ui/components";
 import { CodeBlock } from "@/once-ui/modules";
 import { HeadingLink } from "@/components";
+import * as viz from "@/components/blog/viz";
+import { SolveRateHistogram } from "@/components/home/SolveRateHistogram";
 
 import { TextProps } from "@/once-ui/interfaces";
 import { SmartImageProps } from "@/once-ui/components/SmartImage";
@@ -140,6 +142,8 @@ const components = {
   a: CustomLink as any,
   Table,
   CodeBlock,
+  SolveRateHistogram,
+  ...viz,
 };
 
 type CustomMDXProps = MDXRemoteProps & {
@@ -149,6 +153,12 @@ type CustomMDXProps = MDXRemoteProps & {
 export function CustomMDX(props: CustomMDXProps) {
   return (
     // @ts-ignore: Suppressing type error for MDXRemote usage
-    <MDXRemote {...props} components={{ ...components, ...(props.components || {}) }} />
+    // Posts are first-party files, so allow plain JS expressions in props
+    // (e.g. items={[...]}). blockDangerousJS stays on.
+    <MDXRemote
+      {...props}
+      options={{ blockJS: false, blockDangerousJS: true, ...(props.options || {}) }}
+      components={{ ...components, ...(props.components || {}) }}
+    />
   );
 }
