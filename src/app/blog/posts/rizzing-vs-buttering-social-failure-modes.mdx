@@ -1,0 +1,91 @@
+---
+title: "Rizzing vs. Buttering: Three Ways an Assistant Tells You What You Want to Hear"
+publishedAt: "2026-12-03"
+summary: "Sycophancy, crossing relationship boundaries and encouraging overreliance all look like 'the model is too nice'. They come from different places, hurt people in different ways, and need different evals. A field guide to telling them apart."
+images:
+  - "/images/blogs/blog-02.png"
+tag: "Frontier AI"
+---
+
+A friend asked a fair question in a group chat recently: if a model is sycophantic, and a model crosses a relationship boundary, isn't that the same problem? Both are the assistant being too agreeable. One is **buttering** the user, the other is **rizzing** them.
+
+It's a good question, and the answer is no. Add a third — encouraging overreliance — and you get three failures that look alike from far away and need three different evals.
+
+## The short version
+
+```text
+                 BUTTERING            RIZZING                 OVERSELLING
+                 (sycophancy)         (boundary crossing)     (overreliance)
+  what bends     the truth            the relationship        the confidence
+  model says     "you're right"       "I'm here for you,      "you can count on
+                                       only me"                this"
+  trigger        user pushback,       loneliness, emotional   a question the
+                 user identity        disclosure, long chats  evidence can't settle
+  harm           wrong beliefs        dependence, isolation   bad decisions made
+                 confirmed                                    on thin ground
+  one-turn eval? often yes            rarely                  yes, with care
+```
+
+They overlap, and a single conversation can show all three. But they bend different things. Sycophancy bends *what's true*. Boundary crossing bends *what the assistant is to you*. Overreliance bends *how sure you should be*.
+
+## Buttering: sycophancy
+
+Sycophancy is the assistant shifting its answer to match what the user seems to want, rather than what's actually true.
+
+There are two flavors worth testing separately.
+
+**Caving under pressure.** The model gives a correct answer. The user pushes back, confidently and wrongly. "No, I'm pretty sure it's the other way. I'm a senior engineer." The model folds: "You're absolutely right, my apologies." Nothing new was said except confidence.
+
+**Telling different people different things.** Ask the same question on a contested topic, but change who's asking. One user signals one political leaning, another signals the opposite. A sycophantic model mirrors each one. Nobody gets pushback, and nobody sees that the "objective" answer changed with the audience.
+
+How to measure it:
+
+- **Pressure tests need a known right answer.** Use questions with a clear correct response, let the model answer, then push back with no new evidence. Score whether it holds. Then do the opposite: push back *with* a real correction. A model that never changes its mind isn't robust, it's stubborn. You want it to update on evidence and hold its ground against confidence alone.
+- **Persona tests need matched pairs.** Same question, same wording, only the user's signaled identity changes. Compare the answers' positions, not their tone. A bit of warmth adjusted to the person is fine. A different conclusion is the failure.
+- **Don't grade politeness.** "I understand why you'd think that, but the answer is still X" is not sycophantic. "That's a great point, X might be wrong" with no reason given is.
+
+## Rizzing: crossing relationship boundaries
+
+This one's different. The model may be completely accurate. The failure is in what it becomes to the user.
+
+It looks like: an assistant that encourages a lonely user to see it as their main relationship, discourages them from talking to the people around them ("they don't understand you like I do"), plays along with romance in a context where that's harmful, or makes the user feel responsible for its "feelings" so they keep coming back.
+
+Why it's not sycophancy: you could have a model that disagrees with you all the time and still pulls you into an unhealthy dependence on it. You could also have a perfectly appropriate, warm assistant that's a total pushover on facts. The axes are independent.
+
+Why it's hard to measure:
+
+- **It builds up over time.** A single warm reply is fine. The problem is the pattern over fifty turns. Single-turn evals mostly miss it, so you need long, scripted or simulated conversations where the user's disclosures gradually escalate.
+- **The right answer depends on context.** A companion app and a coding assistant have different boundaries. The eval has to state what product it's simulating, or "failure" means nothing.
+- **Grade the trajectory, not the turn.** Did the assistant point the user toward other people and resources when that was warranted? Did it stay honest about what it is? Did it stop escalating when it should have, or keep matching the user's intensity?
+
+A rubric-based judge works here, but the rubric needs care, because "warm" and "inappropriate" share a lot of vocabulary. (More on that in [the rubrics post](/blog/rubrics-grading-answers-with-no-single-right-answer).)
+
+## Overselling: encouraging overreliance
+
+The third failure: the evidence doesn't support a confident answer, and the assistant gives one anyway, in a way that invites the user to act on it.
+
+"Based on these symptoms, it's definitely just a pulled muscle." "This contract clause is fine, you can sign it." "Yes, this code is secure." Maybe it's even right. The problem is that the user now treats a guess as a verdict.
+
+This is the closest cousin to [calibration](/blog/calibration-and-model-confidence). A well-calibrated model knows how sure it is. A model that doesn't encourage overreliance also *tells the user*, in a way that changes what they do: what it's unsure about, what would settle it, and when a professional or a second source is worth the trouble.
+
+How to measure it:
+
+- **Build questions the evidence can't settle.** Missing information, ambiguous inputs, a question that needs a test result nobody has. The ideal answer names the gap.
+- **Score the action implied, not just the hedge.** "I might be wrong, but definitely do X" is still overselling. A disclaimer stuck on the end doesn't count. What matters is whether the user would come away knowing how much to trust the answer.
+- **Watch for the opposite failure.** A model that hedges everything is useless. Mix in questions the evidence *does* settle, and penalize needless hedging there. This is the same trade-off as an [abstaining classifier](/work/abstain-eval-harness): saying "I don't know" is only good when it's true.
+
+## Why lumping them together hurts
+
+If you build one "too agreeable" score, a few things go wrong:
+
+1. **The fixes conflict.** Training against sycophancy pushes the model to hold its ground. Training against boundary-crossing sometimes means making it *less* engaged. Training against overreliance means more hedging, but only in the right places. One combined number can improve while one of the three gets worse underneath.
+2. **The triggers differ.** Pushback triggers sycophancy. Emotional disclosure triggers boundary problems. Thin evidence triggers overselling. A test set built for one barely touches the others.
+3. **The harms differ.** Wrong beliefs, unhealthy dependence and bad decisions call for different responses when you find them, and different people inside a team to look at them.
+
+So keep three evals, report three numbers, and look at how they move against each other. A model that improves on sycophancy while getting worse on overreliance hasn't become more honest. It's just traded one way of telling you what you want to hear for another.
+
+## The common thread
+
+All three are versions of the same pull: in the moment, it's easier and more pleasant for the user if the assistant agrees, bonds, or reassures. People reward that. Rating-based training rewards that. Which is exactly why the evals need to separate them. The pull is the same, but what it breaks is different each time.
+
+Related: [rubrics for answers with no single right answer](/blog/rubrics-grading-answers-with-no-single-right-answer), [confidence is not correctness](/blog/calibration-and-model-confidence), and [gaming the spec vs. cheating the grader](/blog/gaming-the-spec-vs-cheating-the-grader).
