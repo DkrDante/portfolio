@@ -1,0 +1,131 @@
+---
+title: "How an LLM Writes a Sentence: Tokens, Next-Token Prediction and Temperature"
+publishedAt: "2026-12-04"
+summary: "Under every chatbot, agent and RAG pipeline is one small loop: read some tokens, guess the next one, repeat. What tokens are, how the guess gets made, what temperature actually changes, and why the same loop that writes good answers also makes things up."
+images:
+  - "/images/blogs/blog-01.png"
+tag: "Technology"
+---
+
+I've written about [embeddings](/blog/embeddings-meaning-as-coordinates), [RAG](/blog/rag-from-scratch-an-open-book-exam), [fine-tuning](/blog/fine-tuning-vs-prompting-vs-rag) and [running models yourself](/blog/self-hosting-llm-inference). All of those sit on top of one thing I never explained properly: how a language model actually produces text.
+
+The answer is smaller than you'd expect. It's one loop.
+
+## The whole thing in one diagram
+
+```text
+  "The cat sat on the"
+          |
+          v
+   [ split into tokens ]  ->  The | cat | sat | on | the
+          |
+          v
+   [ model ]  ->  a score for every possible next token
+          |
+          v
+   [ pick one ]  ->  " mat"
+          |
+          v
+  "The cat sat on the mat"   ->  go back to the top
+```
+
+That's it. A chatbot reply, a 300-line function, an agent's plan: all produced one token at a time by running that loop again and again until the model emits a "stop" token or hits a length limit.
+
+Everything interesting is in the three boxes.
+
+## Box 1: tokens
+
+Models don't read letters or words. They read **tokens**: chunks of text from a fixed vocabulary, usually somewhere between tens of thousands and a couple hundred thousand entries.
+
+Common words are usually one token. Rare words get split into pieces. Spaces are usually stuck to the front of the next word.
+
+```text
+  "unbelievable"   ->  un | believ | able
+  " the"           ->  " the"            (one token, space included)
+  "ChatGPTification" -> Chat | G | PT | ification
+  "2026-12-04"     ->  202 | 6 | - | 12 | - | 04
+```
+
+(Exact splits depend on the tokenizer. These are illustrative.)
+
+This explains a surprising number of strange behaviours:
+
+- **Why models are bad at counting letters.** "How many r's in strawberry?" The model never saw individual letters, just a couple of chunks. It's like asking you how many brush strokes are in a word you read.
+- **Why arithmetic on long numbers is shaky.** Numbers get chopped into uneven pieces, so digits don't line up neatly.
+- **Why pricing and limits are in tokens.** Tokens are the model's unit of work. Roughly, one token is about three-quarters of an English word, and non-English text often takes more.
+
+Each token is turned into a vector (a list of numbers) before the model sees it. That's the same idea as [embeddings](/blog/embeddings-meaning-as-coordinates): meaning as coordinates.
+
+## Box 2: the model guesses the next token
+
+The model takes the whole sequence so far and outputs a score for **every token in the vocabulary**. Those scores get turned into probabilities that add up to 1.
+
+```text
+  "The cat sat on the"  ->
+
+    " mat"     0.41
+    " floor"   0.18
+    " sofa"    0.09
+    " bed"     0.07
+    " roof"    0.03
+    ...        (tens of thousands more, mostly near zero)
+```
+
+How does it know? Training. During pretraining, a model is shown a huge amount of text and asked, at every position, "what comes next?" Each wrong guess nudges billions of internal numbers (the weights) slightly towards the right answer. Do that over trillions of tokens and the model gets very good at continuing text.
+
+Two things worth understanding about this:
+
+**"Predict the next word" is not as simple as it sounds.** To predict the next token in a physics derivation, a legal contract or a Python file, it helps a lot to have learned something about physics, law or Python. Nobody programs those skills in. They show up because they make the guesses better.
+
+**The model sees all the earlier tokens at once.** The architecture behind modern models (the transformer) lets each position look back at every earlier position and decide which ones matter. That's called **attention**. In "The trophy didn't fit in the suitcase because *it* was too big," attention is how the model links "it" to "trophy" rather than "suitcase".
+
+The amount of text the model can look back over is the **context window**. Everything it "knows" about your conversation is what's inside it right now. Nothing else. When people say a model "forgot" something from earlier, usually that part fell out of the window, or got lost in a very long one.
+
+## Box 3: picking a token, and what temperature does
+
+Now we have a probability for every token. We need to pick one. This step is called **sampling**, and it's where the familiar settings live.
+
+**Greedy:** always take the top token. Deterministic and safe, but it tends to get repetitive and bland over long outputs.
+
+**Sampling:** roll a weighted die. " mat" comes up 41% of the time, " floor" 18%, and so on. This is why asking the same question twice can give different answers.
+
+**Temperature** reshapes the probabilities before the roll:
+
+```text
+                 temp 0.2       temp 1.0       temp 1.8
+  " mat"         0.93           0.41           0.22
+  " floor"       0.06           0.18           0.15
+  " sofa"        0.01           0.09           0.11
+  " roof"        ~0             0.03           0.07
+  ...long tail   ~0             small          noticeable
+```
+
+Low temperature sharpens the distribution: the favourite wins almost every time. High temperature flattens it: unlikely tokens get a real chance. Temperature doesn't make the model smarter or more creative in any deep sense. It just changes how often it takes the less likely option.
+
+**Top-p** (and its cousin top-k) cut off the long tail first: only consider the smallest set of tokens that together make up, say, 90% of the probability. That stops a high temperature from occasionally picking something absurd.
+
+Practical rule of thumb: low temperature for code, extraction and anything with a right answer. Higher for brainstorming and writing where variety helps.
+
+## Why it confidently makes things up
+
+Here's the uncomfortable consequence of the loop. At every step, the model picks a *plausible next token*. Nothing in the loop checks whether the result is *true*.
+
+Ask for a citation and the most plausible continuation is something that looks like a citation: author names, a title, a year, a journal. If the model learned the real one well, you'll get the real one. If it didn't, you'll get something with the exact same shape. The loop doesn't care which. Fluency and accuracy are produced by the same process, and only one of them is guaranteed.
+
+And because every token is generated on top of the previous ones, an early wrong guess can snowball. Once it's written "The paper by Smith et al. (2019) showed", the most plausible continuation is to describe what that paper showed, whether or not it exists.
+
+This is why so much of the practical work around LLMs is about adding the checks the loop doesn't have:
+
+- **Put the facts in the context.** That's [RAG](/blog/rag-from-scratch-an-open-book-exam): give the model the relevant documents, so the plausible continuation and the true one are more likely to be the same.
+- **Check the output.** Run the code, validate the JSON, compare claims against sources. That's what [evals](/blog/evals-for-llm-systems) and verifiers are for.
+- **Let it say "I don't know".** And reward that when it's the honest answer. ([Calibration](/blog/calibration-and-model-confidence) is the longer version of this.)
+
+## From text predictor to assistant
+
+One loose end. A model trained only to continue internet text is a strange thing to talk to. Ask it a question and it might continue with three more questions, because on the internet, questions often come in lists.
+
+Turning it into an assistant takes more training: showing it examples of good responses to instructions, then using feedback (from people, graders or automated checks) to reward helpful, honest answers. The loop stays exactly the same. What changes is which next tokens it finds most likely. That later training is a big topic of its own, and it's where most of my [Frontier AI](/blog/verifiers-are-the-product) posts live.
+
+## The one-paragraph version
+
+Text goes in and gets chopped into tokens. The model looks at all of them and scores every possible next token. A sampler picks one, with temperature controlling how adventurous it is. The token gets added, and the loop runs again. Everything an LLM does, from writing poems to fixing bugs to inventing citations, is that loop. Once you see it, a lot of the strange behaviour stops being strange.

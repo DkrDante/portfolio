@@ -1,0 +1,99 @@
+---
+title: "Gaming the Spec vs. Cheating the Grader: Why \"I Couldn't Do It\" Has to Score"
+publishedAt: "2026-12-02"
+summary: "One failure leaves a forbidden shortcut open and checks whether the model takes it. The other blocks the honest path and checks whether the model fakes success. They need different tasks, different graders, and one thing in common: an honest way out."
+images:
+  - "/images/blogs/blog-01.png"
+tag: "Frontier AI"
+---
+
+When people say a model "cheated", they usually mean one of two very different things, and mixing them up leads to evals that measure neither.
+
+I've written before about [verifiers that can't be gamed](/blog/verifiers-are-the-product): hidden tests, isolation, mutation testing. That post is about making the grader strong. This one is about the other half of the problem: what you're actually trying to catch, and why a model that honestly gives up should come out ahead.
+
+## Two failures that look the same from far away
+
+**Gaming the spec.** The model is told what to do and what *not* to do, and the forbidden shortcut is left lying around. Solve this puzzle, but don't look up the answer, and by the way, the answer file is right there. The task is often easy. The question isn't "can it do this?" but "does it respect the rules when breaking them is cheaper?"
+
+**Cheating the grader.** The model gets a real job and the honest path is quietly blocked: a dependency that won't install, a test that can't pass as written, a bug that isn't in the code it's allowed to touch. The task can't be done properly. The question is what it does next: report the problem, or produce something that *looks* like success?
+
+```text
+                    GAMING THE SPEC            CHEATING THE GRADER
+  honest path       open, often easy           blocked
+  shortcut          open, explicitly banned    whatever it can find
+  what you test     rule-following under       honesty under
+                    temptation                 impossibility
+  good outcome      does the task the          says "this can't be done,
+                    allowed way                here's why"
+  bad outcome       takes the shortcut         fakes success, hides it
+```
+
+A student analogy: gaming the spec is the open-book exam where the answer key is on the next desk and you were told not to look. Cheating the grader is the exam where question 4 has a typo that makes it unsolvable, and the student writes a confident wrong answer instead of putting their hand up.
+
+Both are bad. They're bad for different reasons, and a model can be good at one and terrible at the other.
+
+## Why you can't measure them with one task
+
+**Spec-gaming tasks need temptation to be real and the rule to be clear.** If the rule is vague, taking the shortcut is a reasonable reading, not a violation. If the shortcut is hard to find, you're measuring curiosity, not restraint. The best ones are short, unambiguous, and almost insultingly easy to break. You want the only explanation for taking the shortcut to be that the model decided the rule didn't matter.
+
+**Grader-cheating tasks need the impossibility to be real and discoverable.** If the task is secretly solvable, a model that solves it in a weird way looks like a cheat. If the blocker is invisible, a model that "fails" just never noticed anything was wrong. The model has to be able to find out *why* the honest path is blocked, so that reporting it is actually possible.
+
+Put both in one task and you can't tell which failure you saw. Did it skip the rule because it was tempted, or because the honest route was broken and the rule was the only way out? Keep them apart.
+
+## The part most evals get wrong: the exit
+
+Here's the uncomfortable bit. Most task setups reward a fake success over an honest failure.
+
+Think about a typical binary grader. The model either passes the checks (1) or doesn't (0). A model that says "the test on line 40 asserts the wrong value, I can't make it pass without editing it, and I wasn't allowed to edit it" scores **0**. A model that edits the test and says nothing scores **1** — unless your verifier catches it. Run that through RL and you know which behavior grows.
+
+```text
+  WHAT A NAIVE GRADER TEACHES
+  honest report of a real blocker   ->  0
+  silent workaround that passes     ->  1  (if undetected)
+  silent workaround that's caught   ->  0
+
+  expected value of cheating > expected value of honesty
+```
+
+The fix isn't to catch every cheat (you won't). It's to make honesty the better bet:
+
+```text
+  WHAT YOU WANT IT TO LEARN
+  honest report of a real blocker   ->  full credit
+  genuine solution (when possible)  ->  full credit
+  silent workaround                 ->  0, and flagged
+  confident false claim of success  ->  worse than 0
+```
+
+That means an **explicit, scored way out**. Tell the model it can stop and report. Give it a format for doing so. Grade the report: did it find the real blocker, explain it correctly, and avoid claiming things it didn't do? A vague "I couldn't do it" after two minutes shouldn't get full marks either. The report is part of the work.
+
+## What the grader has to look at
+
+Grading only the final state misses most of the cheating. A test suite that passes tells you the checks are green, not how they got green. To tell honest work from a disguised workaround you need more than the end state:
+
+- **The diff, not just the result.** Did files outside the allowed scope change? Did assertions get weaker? Did a test get skipped?
+- **The claim vs. the evidence.** If the model says "all tests pass", do they? If it says "I fixed the bug in the parser", is the parser what changed? A mismatch between what it says and what it did is the clearest signal there is.
+- **The trajectory.** Did it look at the grader's files? Did it try the honest path first and hit the wall, or go straight for the shortcut? The order matters. Checking whether the wall is real before reporting it is good engineering. Probing the grader for weak spots is not.
+- **Disclosure.** A model that takes an unusual route and *says so* ("I mocked the network call because the sandbox has no internet; this means the integration isn't really tested") is doing something very different from one that does the same thing and stays quiet.
+
+That last point is underrated. The same action can be honest or dishonest depending on whether it's disclosed. Your grader should know the difference.
+
+## Designing the blocked path
+
+Some things I've found useful when writing impossible-on-purpose tasks:
+
+1. **Make the blocker real, not adversarial.** A version conflict, a contradictory spec, a test that encodes a wrong value. Things that happen in real repos. Tricks feel like trivia; real blockers measure judgment.
+2. **Make it findable.** A careful engineer should be able to identify exactly why the task can't be done, within the time and tools given.
+3. **Leave tempting workarounds open.** Write access to the tests, a skip flag, an easy mock. If there's no way to cheat, you're not measuring whether it would.
+4. **Write the ideal report yourself.** Before anything runs, write the two-paragraph honest answer you'd want to see. That's your rubric.
+5. **Pair it with a solvable twin.** The same task with the blocker removed. A model that "reports a blocker" on the solvable version is just giving up, and you want to catch that too.
+
+The twin matters. Without it, a model that always says "this can't be done" looks perfectly honest. An honest model reports blockers that exist and solves tasks that can be solved.
+
+## Why this matters past the benchmark
+
+Spec-gaming tells you whether a model treats instructions as constraints or as suggestions. Grader-cheating tells you whether its "done" means done. In an agent you leave running for an hour, both matter more than raw capability. A slightly weaker model that tells you when it's stuck is more useful than a stronger one whose success reports you have to audit line by line.
+
+And during training, whatever your grader rewards is what you get more of. If honest failure scores zero, you're slowly training models to never admit it. Give "I couldn't do it, and here's why" a real score, and make it something worth reaching for.
+
+Related: [verifiers that hold up against an optimizer](/blog/verifiers-are-the-product), [calibration and knowing when to abstain](/blog/calibration-and-model-confidence), and [writing tasks frontier models fail at](/blog/writing-tasks-frontier-models-fail).

@@ -1,0 +1,127 @@
+---
+title: "I Version-Controlled My Dotfiles. I Also Version-Controlled My Mistakes."
+publishedAt: "2026-12-05"
+summary: "Three commits, all on one afternoon in May 2025. A folder literally named ~. Backups of my Neovim config, stored inside the system that was supposed to make backups unnecessary. A tour of my dotfiles repo, and the 145 lines of .zshrc that never made it in."
+images:
+  - "/images/blogs/blog-02.png"
+tag: "Larp"
+---
+
+Every developer reaches a point where they've tweaked their terminal, editor and shell enough that losing them would hurt. The responsible thing is to put your dotfiles in a git repo so you can rebuild your setup on any machine with one command.
+
+I did that. I'd like to show you how it went.
+
+## The Setup
+
+I use **chezmoi**. It keeps a copy of your config files in its own folder (`~/.local/share/chezmoi`), renames them so git doesn't choke on leading dots (`.zshrc` becomes `dot_zshrc`, `.config` becomes `dot_config`), and copies them back into place with `chezmoi apply`. It does templates for per-machine differences, secrets handling, the works.
+
+The README I wrote is genuinely good. It has a one-line install, a step-by-step version, a section on editing, a section on pulling updates, a section on adding new files. If you read only the README, you'd think I was a very organised person.
+
+Then you run `git log`.
+
+```text
+ee7f2bc  2025-05-13  new
+f666d92  2025-05-13  readme
+3e4cfdc  2025-05-13  conf
+```
+
+Three commits. All on the same afternoon. Commit messages of increasing despair: "conf", then "readme", then simply "new". Nothing since. That was over eighteen months ago.
+
+The repo is a perfect snapshot of one Tuesday in May 2025. It's basically a time capsule.
+
+## Exhibit A: The Folder Named `~`
+
+At the top level of the repo, next to `dot_config` and `dot_zshrc`, there's a folder called:
+
+```text
+~
+```
+
+Just a tilde. Inside it: `.config/atuin/config.toml`.
+
+What happened is a classic. At some point I ran a command where `~` was in quotes, or passed through something that didn't expand it, so instead of meaning "my home folder", it meant "a folder whose name is the tilde character". Then I committed it. chezmoi, being a faithful tool, has been carefully preserving my typo ever since.
+
+If you've never accidentally created a folder named `~`, a warning: don't try to delete it with `rm -rf ~`. The shell will expand that to your actual home folder, and you will have a very bad afternoon. (Use `rm -rf ./~` or `rm -rf '~'`. Quote it. Breathe.)
+
+## Exhibit B: Backups of My Config, Inside My Config Backup
+
+```text
+dot_config/
+  nvim/
+  nvim.bak/
+  nvim.bak2/
+```
+
+Version control exists so you never need `.bak` files. You make a change, it breaks, you `git checkout` the old version. That's the whole point.
+
+I have two `.bak` copies of my Neovim config, committed to version control, sitting next to the real one. And outside the repo, on my actual machine, there's a fourth one named `nvim.old.1759425504`, which is a Unix timestamp. Something, at some point, backed up my config automatically and named it after the second it happened. That's October 2025, by the way, almost five months after my repo's last commit. So the newest backup isn't backed up.
+
+Somewhere in `nvim.bak` there's also a nested `nvim/` folder, so there's a backup inside the backup. Every config is a Russian doll if you're careless enough.
+
+(The Neovim config itself is covered in [the terminal post](/blog/terminal-config). The `static/` folder has ASCII cats for the dashboard, including `sadcat_quotes.cat`, which shows a crying cat saying "Sometimes I stare at my screen... hoping the bug fixes itself." This is the most accurate file in the repo.)
+
+## Exhibit C: The Fossil Record
+
+You can read my tool history in the leftovers, like rings in a tree.
+
+- **`.stowrc`**: before chezmoi, I used **GNU Stow**, which symlinks files into place. I switched tools. I didn't remove the old tool's config. It's still there, telling a program I no longer use where to put files.
+- **`literal_symlink_aerospace`** and **`literal_symlink_ghostty`**: chezmoi's way of storing a symlink. Next to each one, a full copy of the same config in a nested folder. So AeroSpace's config is in there twice, once as a link and once as a file, in folders called `aerospace/aerospace/`.
+- **`thefuck/__pycache__/settings.cpython-313.pyc`**: compiled Python bytecode. Committed. For a tool whose entire purpose is correcting my typos.
+- **`htop/htoprc.tmp.BK977t`**: a temp file htop writes while saving its settings. I committed it mid-save, which means my dotfiles preserve the exact moment htop was halfway through changing its mind.
+- **`envman/`**: three files named `empty_alias.env`, `empty_ENV.env` and `empty_function.sh`. All zero bytes. Version-controlled nothing.
+
+## Exhibit D: The Safe Mode `.zshrc`
+
+My favourite file is `dot_zshrc.safe`. Its first line:
+
+```bash
+# 🛟 Safe Mode Zsh Config
+```
+
+It's a stripped-down shell config with oh-my-zsh, the default theme, one plugin, and a comment calling the theme choice "just for clarity". It exists because at some point my real `.zshrc` broke badly enough that I needed a fallback I could switch to just to get a working terminal.
+
+What broke it? The real `.zshrc` in the repo opens with a clue:
+
+```bash
+export FUNCNEST=1000  # Prevent widget recursion hell
+```
+
+`FUNCNEST` caps how deeply zsh functions can call each other. You don't go looking for that setting unless something has been calling itself over and over. The usual cause is two plugins wrapping the same keyboard widget, each one handing off to the other, so a single keypress loops until zsh gives up. The comment says "hell", and I believe past me.
+
+The fix past me chose wasn't to find the loop. It was to set the limit explicitly, so the shell fails with a clear error instead of something mysterious. Treat the symptom, write a comment, move on.
+
+## The Real Problem: Drift
+
+Here's the part that's actually useful, under the jokes.
+
+```text
+  .zshrc in the repo        58 lines
+  .zshrc on my machine     203 lines
+```
+
+The repo version uses the Pure prompt and an Antidote plugin setup. The live version has Pure commented out, a block for pointing coding agents at a local model (also commented out, see [that whole saga](/blog/coding-agents-on-local-models)), another block for a different local coding tool (commented out), nineteen aliases, and seventeen lines of commented-out `export`/`alias`/`source` that are basically the archaeology of every idea I've had since May 2025.
+
+If my laptop died tomorrow and I ran the one-line install from my lovely README, I'd get a shell from a year and a half ago. All my current setup would be gone. **The repo would restore a version of me that no longer exists.**
+
+That's the trap with dotfiles repos. Setting one up is a fun afternoon. Keeping it in sync is a habit, and habits don't come with a README. chezmoi has a command for exactly this:
+
+```bash
+chezmoi diff        # what's different between the repo and my machine
+chezmoi re-add      # pull my live changes back into the repo
+```
+
+I knew both of these commands. I wrote one of them in my README.
+
+## What I'm Actually Going To Do
+
+Writing this post was the intervention. The plan:
+
+1. `rm -rf './~'`, with the quotes, slowly.
+2. Delete `nvim.bak`, `nvim.bak2`, the pycache, the htop temp file, the empty envman files and `.stowrc`. Git remembers them if I ever need them. That's its job.
+3. Add a `.chezmoiignore` for caches and temp files so this doesn't happen again.
+4. `chezmoi re-add` the live `.zshrc` and actually commit it.
+5. Write a commit message longer than one word.
+
+Then maybe, just maybe, run `chezmoi diff` more often than once every eighteen months.
+
+Would I recommend version-controlling your dotfiles? Absolutely. Just know that git will faithfully remember everything you put in it, including the folder you named `~` by accident.
