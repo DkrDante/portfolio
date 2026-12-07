@@ -370,7 +370,176 @@ svg.svg {
   }
 }
 
+/* ── definition rows (label / value) ── */
+.defs {
+  margin: 0;
+  display: grid;
+  border-top: 1px solid var(--hair);
+  > div {
+    display: grid;
+    grid-template-columns: minmax(110px, 160px) 1fr;
+    gap: 12px;
+    padding: 9px 2px;
+    border-bottom: 1px solid var(--hair);
+  }
+  dt {
+    font: 400 11px/1.5 var(--t-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--bone50);
+  }
+  dd {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--bone);
+  }
+}
+
+/* ── chat bubbles ── */
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.msgUser,
+.msgBot {
+  max-width: 82%;
+  padding: 9px 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  border: 1px solid var(--hair2);
+}
+.msgUser {
+  align-self: flex-end;
+  background: var(--panel2);
+  color: var(--bone);
+}
+.msgBot {
+  align-self: flex-start;
+  background: var(--night);
+  color: var(--bone72);
+  border-left: 2px solid var(--lime);
+}
+.verdict {
+  padding: 10px 12px;
+  border: 1px solid var(--hair2);
+  font-size: 15px;
+  line-height: 1.45;
+  span {
+    display: block;
+    margin-bottom: 4px;
+    font: 400 10px/1.2 var(--t-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--bone50);
+  }
+}
+
+/* ── token chips ── */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 30px;
+}
+.chip {
+  padding: 4px 7px;
+  font: 400 13px/1.3 var(--t-mono);
+  white-space: pre;
+  background: rgba(182, 242, 58, 0.08);
+  border: 1px solid rgba(182, 242, 58, 0.28);
+  color: var(--bone);
+}
+.chipAlt {
+  background: rgba(94, 200, 242, 0.08);
+  border-color: rgba(94, 200, 242, 0.32);
+}
+.chipNew {
+  background: var(--lime);
+  color: var(--ink);
+  border-color: var(--lime);
+}
+.chipStop {
+  color: var(--bone50);
+  border-style: dashed;
+  background: transparent;
+}
+.textIn {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px 12px;
+  background: var(--night);
+  border: 1px solid var(--hair2);
+  font: 400 14px/1.4 var(--t-mono);
+  color: var(--bone);
+  &:focus-visible {
+    border-color: var(--lime);
+  }
+}
+
+/* ── horizontal probability bars ── */
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.barsHead {
+  font: 400 11px/1.2 var(--t-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--bone50);
+  margin-bottom: 2px;
+}
+.barRow {
+  display: grid;
+  grid-template-columns: 96px 1fr 52px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  transition: opacity 0.2s;
+  b {
+    text-align: right;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+}
+.barCut {
+  opacity: 0.32;
+}
+.barTrack {
+  position: relative;
+  height: 16px;
+  background: var(--night);
+  border: 1px solid var(--hair);
+}
+.barFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--bone32);
+  transition: width 0.25s;
+}
+.barPick {
+  background: var(--lime);
+}
+.barTally {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 3px;
+  background: #ff7a59;
+  transition: width 0.25s;
+}
+
 @media (max-width: 640px) {
+  .defs > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .barRow {
+    grid-template-columns: 74px 1fr 44px;
+  }
   .body {
     padding: 14px 12px;
   }

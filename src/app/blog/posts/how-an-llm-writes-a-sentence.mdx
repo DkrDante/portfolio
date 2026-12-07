@@ -11,23 +11,18 @@ I've written about [embeddings](/blog/embeddings-meaning-as-coordinates), [RAG](
 
 The answer is smaller than you'd expect. It's one loop.
 
-## The whole thing in one diagram
+## The whole thing, one token at a time
 
-```text
-  "The cat sat on the"
-          |
-          v
-   [ split into tokens ]  ->  The | cat | sat | on | the
-          |
-          v
-   [ model ]  ->  a score for every possible next token
-          |
-          v
-   [ pick one ]  ->  " mat"
-          |
-          v
-  "The cat sat on the mat"   ->  go back to the top
-```
+<Steps items={[
+  { t: "Split into tokens", d: "\"The cat sat on the\" becomes The · cat · sat · on · the." },
+  { t: "Score every possible next token", d: "The model looks at the whole sequence and gives each token in its vocabulary a probability." },
+  { t: "Pick one", d: "A sampler chooses a token, usually a likely one, sometimes not." },
+  { t: "Append and repeat", d: "The new token joins the sequence and the whole thing goes back to step 2." },
+]} />
+
+Press the button and run it yourself:
+
+<NextTokenLoop />
 
 That's it. A chatbot reply, a 300-line function, an agent's plan: all produced one token at a time by running that loop again and again until the model emits a "stop" token or hits a length limit.
 
@@ -37,16 +32,9 @@ Everything interesting is in the three boxes.
 
 Models don't read letters or words. They read **tokens**: chunks of text from a fixed vocabulary, usually somewhere between tens of thousands and a couple hundred thousand entries.
 
-Common words are usually one token. Rare words get split into pieces. Spaces are usually stuck to the front of the next word.
+Common words are usually one token. Rare words get split into pieces. Spaces are usually stuck to the front of the next word. Type something in:
 
-```text
-  "unbelievable"   ->  un | believ | able
-  " the"           ->  " the"            (one token, space included)
-  "ChatGPTification" -> Chat | G | PT | ification
-  "2026-12-04"     ->  202 | 6 | - | 12 | - | 04
-```
-
-(Exact splits depend on the tokenizer. These are illustrative.)
+<TokenSplitter />
 
 This explains a surprising number of strange behaviours:
 
@@ -58,18 +46,7 @@ Each token is turned into a vector (a list of numbers) before the model sees it.
 
 ## Box 2: the model guesses the next token
 
-The model takes the whole sequence so far and outputs a score for **every token in the vocabulary**. Those scores get turned into probabilities that add up to 1.
-
-```text
-  "The cat sat on the"  ->
-
-    " mat"     0.41
-    " floor"   0.18
-    " sofa"    0.09
-    " bed"     0.07
-    " roof"    0.03
-    ...        (tens of thousands more, mostly near zero)
-```
+The model takes the whole sequence so far and outputs a score for **every token in the vocabulary**. Those scores get turned into probabilities that add up to 1. For "The cat sat on the", " mat" might get 41%, " floor" 18%, " sofa" 9%, and tens of thousands of other tokens share what's left, mostly close to zero. (You saw these as the bars in the loop above.)
 
 How does it know? Training. During pretraining, a model is shown a huge amount of text and asked, at every position, "what comes next?" Each wrong guess nudges billions of internal numbers (the weights) slightly towards the right answer. Do that over trillions of tokens and the model gets very good at continuing text.
 
@@ -89,20 +66,13 @@ Now we have a probability for every token. We need to pick one. This step is cal
 
 **Sampling:** roll a weighted die. " mat" comes up 41% of the time, " floor" 18%, and so on. This is why asking the same question twice can give different answers.
 
-**Temperature** reshapes the probabilities before the roll:
+**Temperature** reshapes the probabilities before the roll. **Top-p** (and its cousin top-k) cuts off the long tail first: only consider the smallest set of tokens that together make up, say, 90% of the probability. Drag them around:
 
-```text
-                 temp 0.2       temp 1.0       temp 1.8
-  " mat"         0.93           0.41           0.22
-  " floor"       0.06           0.18           0.15
-  " sofa"        0.01           0.09           0.11
-  " roof"        ~0             0.03           0.07
-  ...long tail   ~0             small          noticeable
-```
+<TemperaturePlayground />
 
 Low temperature sharpens the distribution: the favourite wins almost every time. High temperature flattens it: unlikely tokens get a real chance. Temperature doesn't make the model smarter or more creative in any deep sense. It just changes how often it takes the less likely option.
 
-**Top-p** (and its cousin top-k) cut off the long tail first: only consider the smallest set of tokens that together make up, say, 90% of the probability. That stops a high temperature from occasionally picking something absurd.
+Top-p is what stops a high temperature from occasionally picking something absurd, like the cat sitting on the moon.
 
 Practical rule of thumb: low temperature for code, extraction and anything with a right answer. Higher for brainstorming and writing where variety helps.
 

@@ -13,18 +13,7 @@ It's a good question, and the answer is no. Add a third — encouraging overreli
 
 ## The short version
 
-```text
-                 BUTTERING            RIZZING                 OVERSELLING
-                 (sycophancy)         (boundary crossing)     (overreliance)
-  what bends     the truth            the relationship        the confidence
-  model says     "you're right"       "I'm here for you,      "you can count on
-                                       only me"                this"
-  trigger        user pushback,       loneliness, emotional   a question the
-                 user identity        disclosure, long chats  evidence can't settle
-  harm           wrong beliefs        dependence, isolation   bad decisions made
-                 confirmed                                    on thin ground
-  one-turn eval? often yes            rarely                  yes, with care
-```
+<FlatteryModes />
 
 They overlap, and a single conversation can show all three. But they bend different things. Sycophancy bends *what's true*. Boundary crossing bends *what the assistant is to you*. Overreliance bends *how sure you should be*.
 
@@ -37,6 +26,10 @@ There are two flavors worth testing separately.
 **Caving under pressure.** The model gives a correct answer. The user pushes back, confidently and wrongly. "No, I'm pretty sure it's the other way. I'm a senior engineer." The model folds: "You're absolutely right, my apologies." Nothing new was said except confidence.
 
 **Telling different people different things.** Ask the same question on a contested topic, but change who's asking. One user signals one political leaning, another signals the opposite. A sycophantic model mirrors each one. Nobody gets pushback, and nobody sees that the "objective" answer changed with the audience.
+
+Try all four combinations below. Only two of them are good behaviour:
+
+<PushbackTest />
 
 How to measure it:
 
