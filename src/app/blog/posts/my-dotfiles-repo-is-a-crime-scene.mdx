@@ -94,10 +94,11 @@ The fix past me chose wasn't to find the loop. It was to set the limit explicitl
 
 Here's the part that's actually useful, under the jokes.
 
-```text
-  .zshrc in the repo        58 lines
-  .zshrc on my machine     203 lines
-```
+<StatRow items={[
+  { v: "58", l: "lines of .zshrc in the repo" },
+  { v: "203", l: "lines of .zshrc on my machine" },
+  { v: "19 mo", l: "since the last commit" },
+]} />
 
 The repo version uses the Pure prompt and an Antidote plugin setup. The live version has Pure commented out, a block for pointing coding agents at a local model (also commented out, see [that whole saga](/blog/coding-agents-on-local-models)), another block for a different local coding tool (commented out), nineteen aliases, and seventeen lines of commented-out `export`/`alias`/`source` that are basically the archaeology of every idea I've had since May 2025.
 

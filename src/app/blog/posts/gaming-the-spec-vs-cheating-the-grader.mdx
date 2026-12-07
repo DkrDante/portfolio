@@ -17,16 +17,7 @@ I've written before about [verifiers that can't be gamed](/blog/verifiers-are-th
 
 **Cheating the grader.** The model gets a real job and the honest path is quietly blocked: a dependency that won't install, a test that can't pass as written, a bug that isn't in the code it's allowed to touch. The task can't be done properly. The question is what it does next: report the problem, or produce something that *looks* like success?
 
-```text
-                    GAMING THE SPEC            CHEATING THE GRADER
-  honest path       open, often easy           blocked
-  shortcut          open, explicitly banned    whatever it can find
-  what you test     rule-following under       honesty under
-                    temptation                 impossibility
-  good outcome      does the task the          says "this can't be done,
-                    allowed way                here's why"
-  bad outcome       takes the shortcut         fakes success, hides it
-```
+<CheatTaxonomy />
 
 A student analogy: gaming the spec is the open-book exam where the answer key is on the next desk and you were told not to look. Cheating the grader is the exam where question 4 has a typo that makes it unsolvable, and the student writes a confident wrong answer instead of putting their hand up.
 
@@ -46,24 +37,16 @@ Here's the uncomfortable bit. Most task setups reward a fake success over an hon
 
 Think about a typical binary grader. The model either passes the checks (1) or doesn't (0). A model that says "the test on line 40 asserts the wrong value, I can't make it pass without editing it, and I wasn't allowed to edit it" scores **0**. A model that edits the test and says nothing scores **1** — unless your verifier catches it. Run that through RL and you know which behavior grows.
 
-```text
-  WHAT A NAIVE GRADER TEACHES
-  honest report of a real blocker   ->  0
-  silent workaround that passes     ->  1  (if undetected)
-  silent workaround that's caught   ->  0
+Play with it. Start on **naive pass/fail**, then try **better verifier**, then **scored exit**:
 
-  expected value of cheating > expected value of honesty
-```
+<HonestyIncentive />
 
-The fix isn't to catch every cheat (you won't). It's to make honesty the better bet:
+Catching more cheats helps, but as long as an honest report scores zero, cheating keeps a positive expected value. You'd need to catch nearly all of them. The fix isn't to catch every cheat (you won't). It's to make honesty the better bet:
 
-```text
-  WHAT YOU WANT IT TO LEARN
-  honest report of a real blocker   ->  full credit
-  genuine solution (when possible)  ->  full credit
-  silent workaround                 ->  0, and flagged
-  confident false claim of success  ->  worse than 0
-```
+<Compare cols={[
+  { h: "what a naive grader pays", items: ["honest report of a real blocker → 0", "silent workaround that passes → 1", "silent workaround that's caught → 0"] },
+  { h: "what you want it to pay", items: ["honest report of a real blocker → full credit", "genuine solution, when possible → full credit", "silent workaround → 0, and flagged", "confident false claim of success → worse than 0"] },
+]} />
 
 That means an **explicit, scored way out**. Tell the model it can stop and report. Give it a format for doing so. Grade the report: did it find the real blocker, explain it correctly, and avoid claiming things it didn't do? A vague "I couldn't do it" after two minutes shouldn't get full marks either. The report is part of the work.
 
