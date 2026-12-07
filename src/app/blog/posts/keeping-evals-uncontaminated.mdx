@@ -31,11 +31,7 @@ No single test is conclusive, so use several.
 
 **Perturbation drops.** Make the task semantically identical but superficially different: rename variables, change numbers, reorder clauses, swap the domain. A model that actually reasons should score about the same. A large drop on perturbed versions points to memorization of the original. It's the student who aced the textbook problem and then froze when the exam changed the trains to ferries.
 
-```text
-original:   "A train leaves station A at 3pm going 60 km/h..."   -> 94% correct
-perturbed:  "A ferry leaves port Q at 11am going 45 km/h..."     -> 61% correct
-            same structure, new surface        -> the gap is the warning sign
-```
+<PerturbationGap />
 
 **Time-split evaluation.** Compare performance on problems created *before* the model's training cutoff against problems created *after*. Contest-based coding benchmarks that keep adding new problems use this approach. A sharp drop on post-cutoff problems is hard to explain any other way.
 
@@ -69,13 +65,13 @@ Contamination isn't only a pretraining problem. If you fine-tune on data that wa
 
 An eval you can trust usually has:
 
-```text
-[ ] items authored after the target model's training cutoff, or never public
-[ ] no large perturbation drop: renamed / re-numbered variants score similarly
-[ ] no verbatim completion when probed with item prefixes
-[ ] a private scored set, a public sample for documentation only
-[ ] a rotation plan, and a log of when each item was added
-```
+<Checklist title="clean eval" done="An eval you can trust." items={[
+  "Items authored after the target model's training cutoff, or never public",
+  "No large perturbation drop: renamed and re-numbered variants score similarly",
+  "No verbatim completion when probed with item prefixes",
+  "A private scored set, with a public sample for documentation only",
+  "A rotation plan, and a log of when each item was added",
+]} />
 
 ## Why this matters more every year
 

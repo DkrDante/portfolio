@@ -22,6 +22,10 @@ Practical guidance:
 - **Attach context to each chunk**: document title, section path, date. A chunk reading "Refunds take 5-7 days" is far more useful when it knows which product line it belongs to.
 - **Store the parent.** Retrieve small chunks for precision, then hand the model the surrounding section for context.
 
+See it on a tiny pricing page:
+
+<ChunkingDemo />
+
 ### Dense Search Alone Misses Things
 
 Embeddings capture semantic similarity and are poor at exact tokens: error codes, product names, IDs, rare acronyms. Keyword search (BM25) has the opposite profile. It's the old-school librarian who doesn't understand what you *mean*, but will find the exact error code you typed faster than anyone. **Hybrid retrieval** runs both and merges the rankings, commonly with reciprocal rank fusion. For domain-specific corpora full of identifiers, this is often the single biggest cheap improvement.

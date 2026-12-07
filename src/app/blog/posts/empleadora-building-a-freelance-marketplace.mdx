@@ -37,6 +37,10 @@ What worked for us:
 - **The order status is derived from verified payment events**, never from what the browser claims after redirect.
 - **Signature verification on every webhook**, with no exceptions for "internal" calls.
 
+Try breaking it:
+
+<PaymentWebhooks />
+
 ### Emails That Actually Arrive
 
 Order confirmations, payment receipts, and delivery notices are not nice-to-haves on a marketplace. They are the product. If a client pays and gets no receipt, the first thing they think is not "the email provider is slow." It's "this website just ate my money." We used **AWS SES** for transactional email, and kept sending logic behind a single notification interface so templates and triggers lived in one place instead of being scattered through route handlers.

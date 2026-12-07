@@ -37,6 +37,10 @@ The most interesting piece is the controller. Instead of a human choosing load l
 
 It is the same idea as a thermostat or a congestion-control algorithm: measure, compare to a target, adjust. The result is that the breaking point **surfaces automatically, without manual tuning.**
 
+Here's a toy version of that loop against a simulated service. It doesn't know the capacity, and it finds it anyway:
+
+<BreakpointController />
+
 ### Things That Bite
 
 - **Control-loop stability.** Reacting too hard to one noisy window makes the rate oscillate. Smoothing and sensible step sizes matter.

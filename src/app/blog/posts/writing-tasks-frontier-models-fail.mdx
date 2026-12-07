@@ -49,6 +49,10 @@ The model must check its own work to succeed. Examples are numerical code where 
 
 Public tutorials cover the happy path. Real systems have legacy behavior, undocumented flags, and code that contradicts its own comments. Every real codebase has a function called something like `doStuffV2_final_REAL` that nobody is allowed to touch. A task set in a realistic codebase, with realistic mess, is harder than any textbook problem. It's also closer to what the model will face in deployment.
 
+Quick check before moving on. Sort these:
+
+<RealOrFake />
+
 ## A workflow for authoring
 
 This is the loop that keeps quality high.
@@ -79,6 +83,16 @@ If any failures are the task's or the environment's fault, fix them and re-run. 
 
 ## Before you call it done
 
-A few questions worth asking of any hard task. Does the reference solution pass reliably in a clean environment? Does a trivial or empty solution fail? Could another person solve it from the spec alone? Is the solve rate based on enough samples to trust? When you read the failures, are they the model's fault? Is the answer hidden from what the model can see? And is the task original, rather than lifted from a public repo, tutorial or benchmark?
+A few questions worth asking of any hard task:
+
+<Checklist title="before you call it done" done="Ready for a solve-rate run." items={[
+  "The reference solution passes reliably in a clean environment",
+  "A trivial or empty solution fails",
+  "Another person could solve it from the spec alone",
+  "The solve rate is based on enough samples to trust",
+  "When you read the failures, they're the model's fault, not the task's",
+  "The answer is hidden from everything the model can see",
+  "The task is original, not lifted from a public repo, tutorial or benchmark",
+]} />
 
 That last question matters more every year. Frontier models have read most of the public internet. If your task exists online, the model may be recalling the answer, not solving the problem. It's not cheating exactly. It's more like how everyone knows the answer to "what's the password" in a film they've watched ten times. That's a topic of its own: [keeping evals uncontaminated](/blog/keeping-evals-uncontaminated).

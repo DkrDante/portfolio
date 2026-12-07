@@ -26,30 +26,7 @@ Traces that keep the wrong turns give the model examples of **self-correction**:
 
 A good trace reads like a careful expert thinking aloud. Each step has a purpose, and abandoned paths are marked as abandoned, with the reason.
 
-```text
-TASK  API p99 latency jumped from 120ms to 900ms after Tuesday's deploy.
-
-[1] hypothesis  the deploy added a slow DB query.
-    test        compare query logs before / after.
-    result      ✗ query count and durations unchanged.
-    learned     the slowdown isn't in the DB layer.
-
-[2] hypothesis  a new dependency added startup cost to each request.
-    test        p50 vs p99 split.
-    result      ✗ p50 is flat. only the tail moved, so it's not per-request cost.
-    learned     something intermittent. GC? contention? a cache?
-
-[3] hypothesis  cache hit rate dropped.
-    test        hit-rate dashboard.
-    result      ✓ hit rate 94% -> 61% at deploy time.
-    next        why? the cache key format changed in the deploy diff:
-                keys now include a request-id field -> every key is unique.
-
-[4] verify      revert the key change on one canary host.
-    result      ✓ hit rate recovers, p99 back to ~125ms on canary.
-
-ANSWER  cache key includes a per-request field; remove it from the key.
-```
+<TraceExplorer />
 
 Look at what steps 1 and 2 do. They aren't failures, they're **eliminations**, and each one narrows the search. The "learned" line is the most valuable line in the trace. It shows how a dead end feeds the next hypothesis.
 
@@ -71,14 +48,14 @@ Look at what steps 1 and 2 do. They aren't failures, they're **eliminations**, a
 
 Traces need QA like any other training data. A practical review pass:
 
-```text
-[ ] every step follows from the previous evidence
-[ ] each abandoned path has a stated reason and a "learned"
-[ ] dead ends are plausible: a skilled human might try them
-[ ] no step uses information not yet available at that point
-[ ] the final answer is verified, not just asserted
-[ ] the answer matches the ground truth
-```
+<Checklist title="trace review" done="Ship it." items={[
+  "Every step follows from the previous evidence",
+  "Each abandoned path has a stated reason and a \"learned\"",
+  "Dead ends are plausible: a skilled human might try them",
+  "No step uses information not yet available at that point",
+  "The final answer is verified, not just asserted",
+  "The answer matches the ground truth",
+]} />
 
 The fourth check catches a subtle and common bug: **hindsight leakage**. Because the author knows the answer, they may write a step that only makes sense if you already know where you're going ("let me check the cache key format"). The model learns that good reasoners jump to correct conclusions without evidence, which is exactly the wrong lesson. Real reasoning doesn't have a time-travelling sorcerer who's already seen fourteen million futures and knows which one works.
 

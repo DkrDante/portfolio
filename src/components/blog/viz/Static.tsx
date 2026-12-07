@@ -48,6 +48,16 @@ export function Steps({ items }: { items: { t: string; d: string }[] }) {
   );
 }
 
+/** A formula on its own line, with an optional note under it. */
+export function Formula({ children, note }: { children: React.ReactNode; note?: string }) {
+  return (
+    <div className={s.formula}>
+      <code>{children}</code>
+      {note && <span>{note}</span>}
+    </div>
+  );
+}
+
 /** Side-by-side columns of bullet points. */
 export function Compare({ cols }: { cols: { h: string; items: string[] }[] }) {
   return (
