@@ -28,36 +28,24 @@ A rubric can pass the first and fail the second. "Answer is over 500 words" has 
 
 ### Make each criterion one checkable claim
 
-```text
-Bad:   "The response is thorough and well-reasoned."
-Good:  "Identifies that the cache and the database can disagree after a failed write."
-```
+<Compare cols={[
+  { h: "vague: every grader reads it differently", items: ["\"The response is thorough and well-reasoned.\""] },
+  { h: "checkable: a yes-or-no question about the text", items: ["\"Identifies that the cache and the database can disagree after a failed write.\""] },
+]} />
 
 "Thorough" means something different to every grader. "Identifies X" is a yes-or-no question about the text. The more criteria look like the good example, the less grading depends on who does it.
 
 ### Write criteria for this task, not for every task
 
-Generic criteria such as "clear", "accurate" and "helpful" end up rewarding style. Criteria specific to the task reward substance:
+Generic criteria such as "clear", "accurate" and "helpful" end up rewarding style. Criteria specific to the task reward substance. Here's a rubric for "review this rate limiter design", applied to three real-looking answers:
 
-```text
-Task: review this rate limiter design.
+<RubricGrader />
 
-[must]   notes that the fixed-window counter allows 2x burst at the boundary
-[must]   notes that the counter is per-instance, so limits multiply with replicas
-[should] proposes a token bucket or sliding window, with a reason
-[should] mentions what happens when the shared store (e.g. Redis) is unavailable
-[nice]   considers per-key cost differences (expensive vs cheap endpoints)
-```
-
-Writing these forces the rubric author to solve the problem first, which is the point. If you can't list what a great answer must contain, you aren't ready to grade one.
+Writing criteria like these forces the rubric author to solve the problem first, which is the point. If you can't list what a great answer must contain, you aren't ready to grade one.
 
 ### Weight criteria, and mark the ones that sink the answer
 
-Not all criteria are equal. Missing the central insight should cost more than a weak conclusion. Some errors should cap the score whatever else is right:
-
-```text
-[critical] recommends disabling auth to fix the latency issue  -> score capped at 2/10
-```
+Not all criteria are equal. Missing the central insight should cost more than a weak conclusion. Some errors should cap the score whatever else is right. In the figure above, the "dangerous" answer hits four criteria and then recommends disabling auth to fix latency. With the cap, it scores 2/10. Without it, it's the best answer on the board.
 
 Without caps, an answer can collect points on ten minor criteria while being dangerously wrong about the one that matters.
 

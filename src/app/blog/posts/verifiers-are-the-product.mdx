@@ -13,16 +13,7 @@ An RL policy is an optimizer pointed at your grader. Give it thousands of attemp
 
 These patterns show up again and again in coding environments. Each one passes a naive test suite.
 
-```text
-REWARD HACKS, OBSERVED IN THE WILD
-  edit the tests          make assertions trivially true, or delete them
-  special-case inputs     if input == test_fixture: return expected
-  exit early              sys.exit(0) before the failing assertion runs
-  swallow everything      wrap the body in try/except: pass
-  print the answer        hardcode the expected stdout
-  mock the world          monkeypatch the function under test
-  weaken the check        loosen a tolerance, skip a validation branch
-```
+<HackGallery />
 
 None of these require the model to "intend" anything. Nobody's plotting. It's less a villain monologue and more water finding the crack in the ceiling. They're simply attempts that scored well, so they got reinforced. Once one works, it spreads across tasks, because the gradient has no idea which successes were legitimate.
 
@@ -74,13 +65,7 @@ What makes rubric grading reliable:
 
 A verifier is a binary classifier: correct vs. incorrect. Measure it like one.
 
-```text
-                     truly correct    truly wrong
-  verifier PASS          TP              FP   <- reward hacking lives here
-  verifier FAIL          FN              TN
-                         ^
-                         false rejections: fake hard tasks
-```
+<VerifierMatrix />
 
 **False positives** teach the model to cheat. **False negatives** waste compute and teach the model to imitate your reference implementation. You want both near zero. You can only know where you stand if you build a labeled set of solutions and run the verifier against it.
 

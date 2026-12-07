@@ -25,9 +25,7 @@ Click around. "Chai" sits right next to "coffee." "Thor" is near "hammer" (of co
 
 You might expect "near" to mean straight-line distance. Usually it doesn't. The standard measure is **cosine similarity**, which only looks at the *angle* between two arrows from the origin, not their length.
 
-```text
-cosine(a, b) = (a · b) / (|a| × |b|)
-```
+<Formula note="The dot product, divided by both lengths, so only the angle is left.">cosine(a, b) = (a · b) / (|a| × |b|)</Formula>
 
 - **1.0** means the arrows point the same way (same meaning, roughly).
 - **0** means they're at right angles (unrelated).

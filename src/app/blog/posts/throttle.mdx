@@ -27,6 +27,8 @@ We had to choose between minimizing latency and minimizing variance — speed ve
 
 Erratic speed feels unsafe, even when it's technically fast on average. A companion that reacts instantly most of the time but hesitates occasionally doesn't read as "impressive with the occasional hiccup." It reads as broken, because humans are extremely good at pattern-matching on rhythm and extremely bad at forgiving broken rhythm. A companion that reacts slightly slower but *always the same* reads as reliable, even though the raw numbers say it's "worse."
 
+<JitterStrip />
+
 So we deliberately deprioritize raw execution speed in favor of deterministic behavior. Concretely, that meant:
 
 - Capping how fast certain response paths are *allowed* to be, so the fast case and the slow case converge to roughly the same felt timing.

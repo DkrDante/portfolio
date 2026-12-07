@@ -83,6 +83,10 @@ alias skill-explain="aider --message-file ~/.aider/skills/explain.md"
 - **It confidently "fixes" the wrong thing.** It changes the line next to the stack trace instead of finding the real cause.
 - **Speed.** Generation was fine, but an agent re-reads a lot of context on every step. Prompt processing on a laptop is slower than you'd expect. ([Here's why](/blog/self-hosting-llm-inference): it comes down to memory bandwidth.)
 
+That last one surprised me most, so here's the rough arithmetic:
+
+<PrefillWait />
+
 The result: a task the cloud model finished in one go took me three or four tries on the local model, plus cleaning up after it. My time is the expensive part, so "free" turned out to cost a lot.
 
 ## Where I Landed
