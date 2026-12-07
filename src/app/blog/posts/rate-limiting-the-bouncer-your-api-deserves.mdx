@@ -71,9 +71,7 @@ Accurate, but it stores one entry per request. At 1,000 requests per minute per 
 
 The common compromise is the **sliding window counter**: keep just two counters (this window and the previous one) and estimate. If you're 30% of the way into the current window, assume 70% of the previous window's traffic still "counts":
 
-```text
-estimate = current_count + previous_count × (1 − elapsed_fraction)
-```
+<Formula note="30% into the window: count everything so far, plus 70% of the previous window.">estimate = current_count + previous_count × (1 − elapsed_fraction)</Formula>
 
 It's an approximation, but a good one, and it costs two integers per client. Cloudflare has written about using essentially this approach at very large scale, which is a decent endorsement.
 

@@ -39,11 +39,9 @@ Two things to notice. First, with three slots out of eight pages you can already
 
 The number that matters is the **hit ratio**. Average latency is roughly:
 
-```text
-avg = hit_ratio × cache_time + (1 − hit_ratio) × db_time
-```
+<Formula>avg = hit_ratio × cache_time + (1 − hit_ratio) × db_time</Formula>
 
-At 2 ms for a hit and 90 ms for a miss, going from 80% hits to 95% hits cuts average latency nearly in half. The last few percent are worth chasing.
+At 2 ms for a hit and 90 ms for a miss, going from 80% hits to 95% hits cuts average latency by about two-thirds, from 19.6 ms to 6.4 ms. The last few percent are worth chasing.
 
 ## The pattern you'll actually write: cache-aside
 

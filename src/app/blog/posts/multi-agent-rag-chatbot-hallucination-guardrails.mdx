@@ -35,6 +35,10 @@ Verification produces a signal, and the system uses it:
 - **Weakly supported or partially supported answers** are not shipped as-is.
 - **Low-confidence responses are routed to a clarification prompt** instead. Rather than guess, the bot asks something like "Do you mean X or Y?" or says plainly that it could not find support in its sources.
 
+Where you put the threshold is the whole design decision:
+
+<ConfidenceGate />
+
 This turns a failure mode (a confident wrong answer) into a conversation (a clarifying question). In domain-specific queries, where a plausible-sounding guess is most dangerous, that trade is the whole point: fewer unsupported answers, at the cost of occasionally asking the user for one more detail.
 
 ### Engineering Notes

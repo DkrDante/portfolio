@@ -76,9 +76,7 @@ Full fine-tuning updates every weight. For a 7-billion-parameter model, that mea
 
 **LoRA** (Low-Rank Adaptation) is the trick that made fine-tuning practical for normal people. Instead of changing a big weight matrix W directly, you freeze it and learn a small *correction* made of two skinny matrices, A and B, whose product has the same shape as W:
 
-```text
-W_new = W_frozen + B × A        (B is d×r, A is r×d, r is tiny: 8, 16, 64)
-```
+<Formula note="B is d×r and A is r×d, where the rank r is tiny: 8, 16 or 64.">W_new = W_frozen + B × A</Formula>
 
 The bet is that the change you need is simple, even though the model is complicated. That bet tends to pay off. See how much it saves:
 

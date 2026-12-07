@@ -42,6 +42,10 @@ This project is way more complex: physics simulations for jumps, momentum for gl
 - Game loops and frame updates are crucial — you want your character movements smooth and responsive, or players will rage quit fast.
 - Coyote time — if you understand this, we’re going to be friends. It’s basically a brief time period where you can still jump after running off a platform. It allows players a bigger window of opportunity and makes the experience more forgiving and fun.
 
+Here it is, so we can be friends:
+
+<CoyoteTime />
+
 **Disaster story:**  
 Turns out the thrusters should have a cooldown period, or else you can just spam them and fly around like a caffeinated squirrel. I had to implement a fuel system to limit the thruster usage. And jump needs to be limited to a certain height or else you can just jump to godhood. Man, I don’t know how game dev works — I’m still figuring it out.
 

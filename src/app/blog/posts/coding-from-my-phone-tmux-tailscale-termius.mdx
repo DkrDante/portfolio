@@ -15,11 +15,7 @@ Here's the idea: **the Mac is the server, tmux holds the state, Tailscale is the
 
 ## The Mental Model
 
-```
- phone (Termius) ─┐
-                  ├── Tailscale (WireGuard mesh) ──► MacBook ──► tmux ──► nvim / lazygit / agents / dev server
- other laptop ────┘
-```
+<SessionSurvival />
 
 Nothing important runs on the phone. It's a remote control for a tmux session that has been running since I last restarted the laptop, which was who knows when.
 

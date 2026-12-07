@@ -15,6 +15,8 @@ An agent is a loop: the model decides, calls a tool, reads the result, decides a
 
 If each step is 95% reliable, a ten-step task succeeds only about 60% of the time (0.95^10). Long chains amplify small error rates. It's a game of telephone where every player is 95% reliable, and by the tenth person, "pick up milk" has become "pick a fight with Phil." This single fact drives most good design: **fewer steps, narrower steps, and checks between steps.**
 
+<ErrorCompounding />
+
 ### Prefer Workflows Until You Need Agents
 
 Not every task needs open-ended autonomy. If you know the sequence (extract, validate, enrich, write), encode it as a fixed pipeline with the model filling in individual steps. Reserve true agent loops for problems where the path genuinely cannot be known in advance. A deterministic skeleton is easier to test, cheaper and more predictable.

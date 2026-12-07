@@ -15,9 +15,7 @@ Most modern RL fine-tuning on reasoning and coding works the same way. The model
 
 GRPO-style methods make this explicit. For each task you sample a group of K rollouts and compute each rollout's advantage relative to the group:
 
-```text
-advantage_i = (reward_i - mean(rewards)) / std(rewards)
-```
+<Formula note="Each rollout is scored against the other rollouts for the same task.">advantage_i = (reward_i − mean(rewards)) / std(rewards)</Formula>
 
 Now look at the two extremes.
 
@@ -30,21 +28,11 @@ The task still costs K full rollouts of compute either way. It just teaches noth
 
 With binary rewards, a group of K attempts produces gradient only if it contains at least one success and at least one failure. If the model solves the task with probability p, that happens with probability:
 
-```text
-P(mixed group) = 1 - p^K - (1 - p)^K
-```
+<Formula note="One minus the chance that every attempt passes, minus the chance that every attempt fails.">P(mixed group) = 1 − p^K − (1 − p)^K</Formula>
 
-For example, with a group of K = 8:
+With K = 8, a task at 2% gives a useful group only 15% of the time; 85% of its groups are all-fail and wasted. Move the sliders:
 
-```text
-p = 0.02  ->  0.15    (85% of groups are all-fail: wasted)
-p = 0.10  ->  0.57
-p = 0.20  ->  0.83
-p = 0.30  ->  0.94
-p = 0.50  ->  0.99
-p = 0.90  ->  0.57
-p = 0.98  ->  0.15
-```
+<MixedGroupCalc />
 
 Bigger groups widen the safe range, and smaller groups narrow it. By this measure alone, a wide middle range looks fine. So why aim low?
 
@@ -70,13 +58,9 @@ So the band is a compromise: **frequent enough that most groups contain a succes
 
 The trap is that you estimate p from a handful of attempts. With n attempts and c successes, the naive estimate is c / n, and its standard error is large:
 
-```text
-SE ~ sqrt(p(1 - p) / n)
+<Formula note="At p = 0.2: about ±0.14 with 8 attempts, ±0.10 with 16, ±0.05 with 64.">SE ≈ √( p(1 − p) / n )</Formula>
 
-p = 0.2, n = 8   ->  SE ~ 0.14
-p = 0.2, n = 16  ->  SE ~ 0.10
-p = 0.2, n = 64  ->  SE ~ 0.05
-```
+<SolveRateNoise />
 
 At n = 8, a true 20% task can easily look like 0% or 45%. That's the statistical version of judging a restaurant from one visit on the night the chef was off sick. Classify a pool of 500 tasks this way and you'll throw out good ones and keep bad ones in large numbers.
 
