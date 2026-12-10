@@ -51,8 +51,8 @@ export function ReliabilityDiagram() {
         </text>
         {conf.map((c, i) => (
           <g key={i}>
-            <line x1={X(c)} x2={X(c)} y1={Y(c)} y2={Y(ACC[i])} stroke="#ff7a59" strokeOpacity={0.6} />
-            <circle cx={X(c)} cy={Y(ACC[i])} r={3 + COUNT[i] / 70} fill="var(--lime)" fillOpacity={0.85} style={{ transition: "cx .2s" }} />
+            <line x1={X(c)} x2={X(c)} y1={Y(c)} y2={Y(ACC[i])} stroke="#ff4f6d" strokeOpacity={0.6} />
+            <circle cx={X(c)} cy={Y(ACC[i])} r={3 + COUNT[i] / 70} fill="var(--amber)" fillOpacity={0.85} style={{ transition: "cx .2s" }} />
           </g>
         ))}
         <text x={S / 2 + 10} y={S - 2} fontSize={9} fill="var(--bone50)" textAnchor="middle">
@@ -111,7 +111,7 @@ export function PassAtK() {
             y={H - v * (H - 10)}
             width={Math.max(1, bw - 2)}
             height={v * (H - 10)}
-            fill={i + 1 === kk ? "var(--lime)" : "var(--bone32)"}
+            fill={i + 1 === kk ? "var(--amber)" : "var(--bone32)"}
           />
         ))}
         <text x={10} y={H + 13} fontSize={9} fill="var(--bone50)">
@@ -178,7 +178,7 @@ export function NgramOverlap() {
             <span
               key={i}
               style={{
-                background: res.hitWord[i] ? "rgba(255,122,89,.28)" : "transparent",
+                background: res.hitWord[i] ? "rgba(255, 79, 109,.28)" : "transparent",
                 color: res.hitWord[i] ? "var(--bone)" : "var(--bone72)",
                 padding: "1px 0",
               }}
@@ -222,7 +222,7 @@ export function NgramOverlap() {
 
 const SUBJ = 6;
 const WINS = 10;
-const SUBJ_COLORS = ["#b6f23a", "#7fd1ff", "#ffcf5a", "#ff8fb1", "#c9a4ff", "#8af0c9"];
+const SUBJ_COLORS = ["#ffb000", "#7fd1ff", "#9be36a", "#ff8fb1", "#c9a4ff", "#8af0c9"];
 
 export function LeakageSplit() {
   const [mode, setMode] = useState<"random" | "subject">("random");
@@ -335,7 +335,7 @@ export function BackoffViz() {
       />
       <svg className={s.svg} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="retry timeline">
         {attempts.map((row, ci) =>
-          row.map((t, ai) => <rect key={`${ci}-${ai}`} x={x(t)} y={ci * rowH} width={3} height={rowH - 1} fill="var(--lime)" fillOpacity={0.4 + ai * 0.08} />),
+          row.map((t, ai) => <rect key={`${ci}-${ai}`} x={x(t)} y={ci * rowH} width={3} height={rowH - 1} fill="var(--amber)" fillOpacity={0.4 + ai * 0.08} />),
         )}
         {perSec.map((v, sec) => (
           <rect
@@ -344,7 +344,7 @@ export function BackoffViz() {
             y={H - 18 - (v / Math.max(peak, 1)) * 40}
             width={(W - 20) / T - 2}
             height={(v / Math.max(peak, 1)) * 40}
-            fill={v > CLIENTS * 0.6 ? "#ff7a59" : "var(--bone32)"}
+            fill={v > CLIENTS * 0.6 ? "#ff4f6d" : "var(--bone32)"}
           />
         ))}
         {[0, 8, 16, 24, 32].map((t) => (
@@ -392,10 +392,10 @@ export function BatchThroughput() {
       </div>
       <div style={{ height: 22, display: "flex", border: "1px solid var(--hair2)", background: "var(--night)" }} aria-label="GPU memory">
         <span style={{ width: `${(MODEL / GPU) * 100}%`, background: "var(--bone32)" }} title="weights" />
-        <span style={{ width: `${Math.min(100 - (MODEL / GPU) * 100, (kv / GPU) * 100)}%`, background: oom ? "#ff7a59" : "var(--lime)", transition: "width .2s" }} title="kv cache" />
+        <span style={{ width: `${Math.min(100 - (MODEL / GPU) * 100, (kv / GPU) * 100)}%`, background: oom ? "#ff4f6d" : "var(--amber)", transition: "width .2s" }} title="kv cache" />
       </div>
       <span className={`${s.mono} ${s.dim}`} style={{ fontSize: 10 }}>
-        grey = weights {MODEL} GB · {oom ? "orange" : "lime"} = KV cache {kv.toFixed(1)} GB · max batch at {ctx}k ≈ {maxBatch}
+        grey = weights {MODEL} GB · {oom ? "red" : "amber"} = KV cache {kv.toFixed(1)} GB · max batch at {ctx}k ≈ {maxBatch}
       </span>
       <Stats
         items={[

@@ -16,7 +16,7 @@ export const Footer = () => {
       <div className={styles.inner}>
         <div className={`${styles.top} t-caps`}>
           <span className="t-idx">
-            <i>//</i>EOF
+            <i>§</i>EOF
           </span>
           <span className="t-rule t-rule--double" aria-hidden />
           <span className="t-dim">built, measured, shipped</span>

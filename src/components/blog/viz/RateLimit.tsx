@@ -77,7 +77,7 @@ export function TokenBucket() {
                 width: 22,
                 height: 22,
                 border: "1px solid var(--hair2)",
-                background: i < tokens ? "var(--lime)" : "transparent",
+                background: i < tokens ? "var(--amber)" : "transparent",
                 transition: "background .2s",
               }}
             />
@@ -85,7 +85,7 @@ export function TokenBucket() {
         </div>
 
         <div className={s.controls}>
-          <Btn lime onClick={() => fire(1)}>
+          <Btn amber onClick={() => fire(1)}>
             send 1
           </Btn>
           <Btn onClick={() => fire(10)}>burst ×10</Btn>
@@ -112,7 +112,7 @@ export function TokenBucket() {
               style={{
                 width: 8,
                 height: 14,
-                background: h.ok ? "var(--lime)" : "#ff7a59",
+                background: h.ok ? "var(--amber)" : "#ff4f6d",
                 opacity: h.ok ? 1 : 0.85,
               }}
             />
@@ -226,7 +226,7 @@ export function LimiterCompare() {
                 y={14}
                 width={x(WIN) - x(0)}
                 height={70}
-                fill={w % 2 ? "rgba(241,240,236,0.03)" : "transparent"}
+                fill={w % 2 ? "rgba(243, 234, 216,0.03)" : "transparent"}
               />
               <text x={x(w * WIN) + 4} y={26} fontSize={10} fill="var(--bone50)">
                 window {w + 1}
@@ -240,15 +240,15 @@ export function LimiterCompare() {
             width={x(11.4) - x(8.0)}
             height={78}
             fill="none"
-            stroke="#ff7a59"
+            stroke="#ff4f6d"
             strokeDasharray="3 3"
           />
         )}
         <line x1={x(0)} x2={x(40)} y1={84} y2={84} stroke="var(--hair2)" />
         {TIMES.map((t, i) => (
           <g key={t}>
-            <line x1={x(t)} x2={x(t)} y1={acc[i] ? 44 : 60} y2={84} stroke={acc[i] ? "var(--lime)" : "#ff7a59"} />
-            <circle cx={x(t)} cy={acc[i] ? 44 : 60} r={3.5} fill={acc[i] ? "var(--lime)" : "#ff7a59"} />
+            <line x1={x(t)} x2={x(t)} y1={acc[i] ? 44 : 60} y2={84} stroke={acc[i] ? "var(--amber)" : "#ff4f6d"} />
+            <circle cx={x(t)} cy={acc[i] ? 44 : 60} r={3.5} fill={acc[i] ? "var(--amber)" : "#ff4f6d"} />
           </g>
         ))}
         {[0, 10, 20, 30, 40].map((t) => (

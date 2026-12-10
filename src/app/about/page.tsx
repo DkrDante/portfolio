@@ -64,7 +64,7 @@ export default function About() {
         <Card tone="paper" label="About" className={styles.hero}>
           <div className={`${styles.heroTop} t-caps`}>
             <span className="t-idx">
-              <i>//</i>ABOUT
+              <i>§</i>ABOUT
             </span>
             <span className="t-rule" aria-hidden />
             <span>{person.location.replace("Asia/", "")} · {person.languages.join(" / ")}</span>
@@ -107,7 +107,7 @@ export default function About() {
         {/* ═══ INTRO ═══ */}
         {about.intro.display && (
           <Card label="Intro" className={styles.section}>
-            <SectionHeader idx="01" label={about.intro.title} meta="[ readme.md ]" />
+            <SectionHeader idx="01" label={about.intro.title} meta="readme.md" />
             <div className={styles.intro}>{about.intro.description}</div>
           </Card>
         )}
@@ -118,7 +118,7 @@ export default function About() {
             <SectionHeader
               idx="02"
               label={about.work.title}
-              meta={`[ ${about.work.experiences.length} roles ]`}
+              meta={`${about.work.experiences.length} roles`}
             />
             <ol className={styles.rows}>
               {about.work.experiences.map((experience, index) => (
@@ -179,7 +179,7 @@ export default function About() {
                     {about.awards.items.map((item, index) => (
                       <li key={`${item.title}-${index}`} className={styles.row}>
                         <h3 className={styles.rowTitle}>
-                          <span className="t-lime">■</span> {item.title}
+                          <span className="t-amber">●</span> {item.title}
                         </h3>
                         <p className={styles.rowText}>{item.description}</p>
                       </li>
@@ -197,13 +197,13 @@ export default function About() {
             <SectionHeader
               idx="05"
               label={about.technical.title}
-              meta={`[ ${about.technical.skills.length} areas ]`}
+              meta={`${about.technical.skills.length} areas`}
             />
             <div className={styles.skills}>
               {about.technical.skills.map((skill, index) => (
                 <article key={`${skill.title}-${index}`} className={styles.skill}>
                   <div className={`${styles.skillTop} t-caps`}>
-                    <span className="t-lime">{String.fromCharCode(65 + index)}</span>
+                    <span className="t-amber">{String.fromCharCode(65 + index)}</span>
                     <span className="t-rule" aria-hidden />
                   </div>
                   <h3 className={styles.rowTitle}>{skill.title}</h3>

@@ -104,7 +104,7 @@ export function ReconcileLoop() {
             <div
               key={n}
               style={{
-                border: `1px solid ${down[n] ? "#ff7a59" : "var(--hair2)"}`,
+                border: `1px solid ${down[n] ? "#ff4f6d" : "var(--hair2)"}`,
                 background: "var(--night)",
                 padding: 10,
                 minHeight: 150,
@@ -142,11 +142,11 @@ export function ReconcileLoop() {
                       color: p.phase === "running" ? "var(--ink)" : "var(--bone72)",
                       background:
                         p.phase === "running"
-                          ? "var(--lime)"
+                          ? "var(--amber)"
                           : p.phase === "pending"
                             ? "transparent"
-                            : "rgba(255,122,89,.2)",
-                      border: p.phase === "pending" ? "1px dashed var(--lime)" : "1px solid transparent",
+                            : "rgba(255, 79, 109,.2)",
+                      border: p.phase === "pending" ? "1px dashed var(--amber)" : "1px solid transparent",
                       textDecoration: p.phase === "terminating" ? "line-through" : "none",
                       overflow: "hidden",
                       textOverflow: "ellipsis",

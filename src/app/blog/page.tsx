@@ -79,7 +79,7 @@ export default function Blog() {
           <SectionHeader
             idx="BLOG"
             label="Engineering & research notes"
-            meta={`[ ${posts.length} posts ]`}
+            meta={`${posts.length} posts`}
             title={blog.title}
             sub="Frontier training data and hard tasks, evals, RAG, agents, MLOps, and the failures that taught me something."
           />
@@ -98,7 +98,7 @@ export default function Blog() {
         </Card>
         {tags.map(([tag, count], i) => (
           <Card key={tag} id={slug(tag)} label={tag} tone={i % 2 ? "panel" : "night"} className={styles.group}>
-            <SectionHeader idx={String(i + 1).padStart(2, "0")} label={tag} meta={`[ ${count} ${count === 1 ? "post" : "posts"} ]`} />
+            <SectionHeader idx={String(i + 1).padStart(2, "0")} label={tag} meta={`${count} ${count === 1 ? "post" : "posts"}`} />
             <PostList tag={tag} showSummary />
           </Card>
         ))}

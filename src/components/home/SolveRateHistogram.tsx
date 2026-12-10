@@ -36,7 +36,7 @@ export function SolveRateHistogram() {
     <figure className={styles.fig}>
       <div className={`${styles.head} t-caps`}>
         <span>
-          <span className="t-lime">●</span> calibration_run.log
+          <span className="t-amber">●</span> calibration_run.log
         </span>
         <span className="t-rule" aria-hidden />
         <span className="t-dim">illustrative · n={total}</span>
@@ -71,7 +71,7 @@ export function SolveRateHistogram() {
 
       <div className={`${styles.axis} t-mono`} aria-hidden>
         <span>0%</span>
-        <span className={styles.bandMark}>├■ sweet spot ■┤</span>
+        <span className={styles.bandMark}>( sweet spot )</span>
         <span>50%</span>
         <span>100%</span>
       </div>

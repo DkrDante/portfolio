@@ -61,7 +61,7 @@ export function ChunkingDemo() {
             { v: "structure", l: "by section" },
           ]}
         />
-        <Btn lime={titles} onClick={() => setTitles((v) => !v)}>
+        <Btn amber={titles} onClick={() => setTitles((v) => !v)}>
           {titles ? "✓" : "+"} attach section title
         </Btn>
       </div>
@@ -76,7 +76,7 @@ export function ChunkingDemo() {
               {titles && ` · ${[...new Set(c.map((x) => SECTIONS[x.si].title))].join(" + ")}`}
             </span>
             {c.map((x) => (
-              <span key={x.t} className={x.t === ANSWER ? s.lime : ""}>
+              <span key={x.t} className={x.t === ANSWER ? s.amber : ""}>
                 {x.t}{" "}
               </span>
             ))}
@@ -131,7 +131,7 @@ export function ConfidenceGate() {
                 <div className={`${s.barFill} ${ship ? (g.ok ? s.barPick : s.barWrong) : ""}`} style={{ width: `${g.support * 100}%` }} />
                 <div className={s.barMark} style={{ left: `${t * 100}%` }} />
               </div>
-              <b className={ship ? (g.ok ? s.lime : s.bad) : s.dim} style={{ fontSize: 11 }}>
+              <b className={ship ? (g.ok ? s.amber : s.bad) : s.dim} style={{ fontSize: 11 }}>
                 {ship ? (g.ok ? "ships ✓" : "ships ✗") : "asks"}
               </b>
             </div>
@@ -172,7 +172,7 @@ export function ErrorCompounding() {
     <Frame
       kicker="calc"
       title="errors compound"
-      caption="The chance that every step of a chain succeeds is the per-step reliability raised to the number of steps. The grey line is the raw chain; the lime line adds a check after each step that catches some errors and retries once. Fewer steps, more reliable steps, or checks between them: those are the only three levers."
+      caption="The chance that every step of a chain succeeds is the per-step reliability raised to the number of steps. The grey line is the raw chain; the amber line adds a check after each step that catches some errors and retries once. Fewer steps, more reliable steps, or checks between them: those are the only three levers."
     >
       <div className={s.controls}>
         <Slider label="per-step reliability" value={p} min={0.8} max={0.999} step={0.001} onChange={setP} format={(v) => `${(v * 100).toFixed(1)}%`} />
@@ -189,10 +189,10 @@ export function ErrorCompounding() {
           </g>
         ))}
         <polyline points={line(p)} fill="none" stroke="var(--bone32)" strokeWidth={2} />
-        {catchRate > 0 && <polyline points={line(eff)} fill="none" stroke="var(--lime)" strokeWidth={2.2} />}
-        <line x1={X(steps)} x2={X(steps)} y1={Y(0)} y2={Y(1)} stroke="#ff7a59" strokeDasharray="2 3" />
+        {catchRate > 0 && <polyline points={line(eff)} fill="none" stroke="var(--amber)" strokeWidth={2.2} />}
+        <line x1={X(steps)} x2={X(steps)} y1={Y(0)} y2={Y(1)} stroke="#ff4f6d" strokeDasharray="2 3" />
         <circle cx={X(steps)} cy={Y(raw)} r={4} fill="var(--bone)" />
-        {catchRate > 0 && <circle cx={X(steps)} cy={Y(checked)} r={4} fill="var(--lime)" />}
+        {catchRate > 0 && <circle cx={X(steps)} cy={Y(checked)} r={4} fill="var(--amber)" />}
         <text x={W - 10} y={H - 2} fontSize={9} fill="var(--bone50)" textAnchor="end">
           steps →
         </text>
@@ -245,7 +245,7 @@ export function RealOrFake() {
                   <Btn onClick={() => set(false)}>fake</Btn>
                 </div>
               ) : (
-                <span className={a === d.real ? s.lime : s.bad}>
+                <span className={a === d.real ? s.amber : s.bad}>
                   {a === d.real ? "✓ " : "✗ "}
                   {d.why}
                 </span>
@@ -313,7 +313,7 @@ export function BreakpointController() {
       caption="The controller doesn't know the service's capacity. It raises the request rate while p95 latency stays under the SLO, and when it overshoots it backs off and halves its step, like a thermostat or TCP congestion control. Change the SLO and run it again: a stricter target converges lower."
     >
       <div ref={ref} className={s.controls}>
-        <Btn lime onClick={() => (done ? (reset(), setRunning(true)) : setRunning((v) => !v))}>
+        <Btn amber onClick={() => (done ? (reset(), setRunning(true)) : setRunning((v) => !v))}>
           {running ? "pause" : done ? "run again" : "run controller"}
         </Btn>
         <Btn onClick={tick}>one step</Btn>
@@ -347,9 +347,9 @@ export function BreakpointController() {
           <polyline points={hist.map((h, i) => `${X(i)},${Y(h.r)}`).join(" ")} fill="none" stroke="var(--bone32)" strokeWidth={1.5} />
         )}
         {hist.map((h, i) => (
-          <circle key={i} cx={X(i)} cy={Y(h.r)} r={4} fill={h.ok ? "var(--lime)" : "#ff7a59"} />
+          <circle key={i} cx={X(i)} cy={Y(h.r)} r={4} fill={h.ok ? "var(--amber)" : "#ff4f6d"} />
         ))}
-        {done && <line x1={L} x2={W - 12} y1={Y(best)} y2={Y(best)} stroke="var(--lime)" strokeDasharray="4 3" />}
+        {done && <line x1={L} x2={W - 12} y1={Y(best)} y2={Y(best)} stroke="var(--amber)" strokeDasharray="4 3" />}
       </svg>
       <Stats
         items={[
@@ -402,8 +402,8 @@ export function JitterStrip() {
         ]}
       />
       <svg className={s.svg} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="reaction time per interaction">
-        <line x1={10} x2={W - 10} y1={Y(250)} y2={Y(250)} stroke="#ff7a59" strokeDasharray="3 3" strokeOpacity={0.7} />
-        <text x={W - 10} y={Y(250) - 4} fontSize={9} fill="#ff7a59" textAnchor="end">
+        <line x1={10} x2={W - 10} y1={Y(250)} y2={Y(250)} stroke="#ff4f6d" strokeDasharray="3 3" strokeOpacity={0.7} />
+        <text x={W - 10} y={Y(250) - 4} fontSize={9} fill="#ff4f6d" textAnchor="end">
           feels like a freeze
         </text>
         {xs.map((v, i) => (
@@ -413,7 +413,7 @@ export function JitterStrip() {
             y={Y(v)}
             width={bw - 2}
             height={H - 14 - Y(v)}
-            fill={v > 250 ? "#ff7a59" : "var(--lime)"}
+            fill={v > 250 ? "#ff4f6d" : "var(--amber)"}
             fillOpacity={0.85}
             style={{ transition: "y .3s, height .3s" }}
           />
@@ -469,7 +469,7 @@ export function LabToField() {
           <button
             key={c.k}
             type="button"
-            className={`${s.btn} ${on[c.k] ? s.btnLime : ""}`}
+            className={`${s.btn} ${on[c.k] ? s.btnAmber : ""}`}
             aria-pressed={!!on[c.k]}
             onClick={() => setOn((o) => ({ ...o, [c.k]: !o[c.k] }))}
           >
@@ -562,7 +562,7 @@ export function PaymentWebhooks() {
         <Btn onClick={() => lastCapture && deliver("captured", lastCapture)}>replay last capture</Btn>
         <Btn onClick={() => fire("refunded")}>refunded</Btn>
         <Btn onClick={() => fire("failed")}>failed</Btn>
-        <Btn lime={idem} onClick={() => setIdem((v) => !v)}>
+        <Btn amber={idem} onClick={() => setIdem((v) => !v)}>
           {idem ? "✓" : "+"} idempotent handler
         </Btn>
         <Btn onClick={reset}>reset</Btn>

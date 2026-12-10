@@ -45,7 +45,7 @@
 }
 
 .keep .cell {
-  background: var(--lime);
+  background: var(--amber);
 }
 .rewrite .cell {
   background: var(--dim);
@@ -63,10 +63,10 @@
   box-shadow: inset 0 0 0 1px var(--bone);
 }
 .on .empty {
-  background: rgba(241, 240, 236, 0.03);
+  background: rgba(243, 234, 216, 0.03);
 }
 .col:focus-visible {
-  outline: 1px solid var(--lime);
+  outline: 1px solid var(--amber);
   outline-offset: 2px;
 }
 
@@ -82,7 +82,7 @@
 }
 
 .bandMark {
-  color: var(--lime);
+  color: var(--amber);
   white-space: nowrap;
 }
 
@@ -115,7 +115,7 @@
   }
 }
 .lKeep {
-  background: var(--lime);
+  background: var(--amber);
 }
 .lRewrite {
   background: var(--dim);

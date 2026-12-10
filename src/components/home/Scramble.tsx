@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const RAMP = "░▒▓█";
+const RAMP = "0123456789abcdef";
 
 /**
- * Text that decodes through a block-glyph ramp when its parent is hovered
+ * Text that decodes through random hex digits when its parent is hovered
  * or focused. Renders the plain text on the server and for reduced motion.
  */
 export function Scramble({ text }: { text: string }) {

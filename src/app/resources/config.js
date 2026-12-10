@@ -54,9 +54,9 @@ const effects = {
     opacity: 100,
   },
   grid: {
-    display: true, // Enable grid for more visual interest
+    display: false, // scanlines in terminal.scss replace the grid
     color: "neutral-alpha-weak",
-    opacity: 20, // faint graph-paper grid
+    opacity: 20,
   },
 };
 

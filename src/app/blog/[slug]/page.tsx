@@ -105,7 +105,7 @@ export default function Blog({ params }: BlogParams) {
         {avatars.length > 0 && <AvatarGroup size="s" avatars={avatars} />}
         <span className="t-caps t-dim">
           {formatDate(post.metadata.publishedAt)} · {Math.max(1, Math.round(post.content.split(/\s+/).length / 220))} min read
-          {post.metadata.tag && <> · <span className="t-lime">{post.metadata.tag}</span></>}
+          {post.metadata.tag && <> · <span className="t-amber">{post.metadata.tag}</span></>}
         </span>
       </Row>
       <Column as="article" fillWidth>

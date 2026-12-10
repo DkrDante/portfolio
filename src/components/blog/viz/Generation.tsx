@@ -48,7 +48,7 @@ export function NextTokenLoop() {
       caption="Every press is one trip around the loop: the model scores every possible next token, one gets picked, it's appended, and the whole sequence goes back in. Watch step 4: the sampler took ' purred' even though ' was' was more likely. That's sampling, not a bug. The loop ends when the model picks a stop token."
     >
       <div ref={ref} className={s.controls}>
-        <Btn lime onClick={() => setI((v) => Math.min(v + 1, STEPS.length))}>
+        <Btn amber onClick={() => setI((v) => Math.min(v + 1, STEPS.length))}>
           next token
         </Btn>
         <Btn onClick={() => setAuto((a) => !a)}>{auto ? "pause" : "auto-play"}</Btn>
@@ -170,7 +170,7 @@ export function TokenSplitter() {
     >
       <div className={s.controls}>
         {PRESETS.map((p) => (
-          <button key={p.v} type="button" className={`${s.btn} ${text === p.v ? s.btnLime : ""}`} onClick={() => setText(p.v)}>
+          <button key={p.v} type="button" className={`${s.btn} ${text === p.v ? s.btnAmber : ""}`} onClick={() => setText(p.v)}>
             {p.l}
           </button>
         ))}
@@ -321,7 +321,7 @@ export function TemperaturePlayground() {
         ))}
       </div>
       <div className={s.controls}>
-        <Btn lime onClick={() => sample(1)}>
+        <Btn amber onClick={() => sample(1)}>
           sample 1
         </Btn>
         <Btn onClick={() => sample(50)}>sample 50</Btn>

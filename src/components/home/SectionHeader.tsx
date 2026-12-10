@@ -9,13 +9,13 @@ interface SectionHeaderProps {
   id?: string;
 }
 
-/** //NN LABEL ─────── meta, then an H2 on the left and subcopy on the right. */
+/** §NN label · · · meta, then an H2 on the left and subcopy on the right. */
 export function SectionHeader({ idx, label, meta, title, sub, id }: SectionHeaderProps) {
   return (
     <div className="t-sh" id={id}>
       <div className="t-sh-top t-caps">
         <span className="t-idx">
-          <i>//</i>
+          <i>§</i>
           {idx}
         </span>
         <span>{label}</span>

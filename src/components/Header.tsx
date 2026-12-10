@@ -54,9 +54,9 @@ export const Header = () => {
     <header className={styles.nav}>
       <Link href="/" className={styles.wm} aria-label={`${person.name}, home`}>
         <span className={styles.glyph} aria-hidden>
-          ▚
+          {">_"}
         </span>
-        <span>~/{person.firstName.toLowerCase()}</span>
+        <span><span className={styles.tilde}>~</span>/{person.firstName.toLowerCase()}</span>
       </Link>
       <span className={`t-rule ${styles.rule}`} aria-hidden />
       <nav className={styles.links} aria-label="Primary">

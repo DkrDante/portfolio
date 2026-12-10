@@ -64,7 +64,7 @@ export function CoyoteTime() {
     >
       <div ref={ref} className={s.controls}>
         <Btn onClick={start}>run</Btn>
-        <Btn lime onClick={jump}>
+        <Btn amber onClick={jump}>
           jump
         </Btn>
         <Slider label="coyote window" value={coyote} min={0} max={250} step={10} onChange={setCoyote} format={(v) => `${v} ms`} />
@@ -77,13 +77,13 @@ export function CoyoteTime() {
           y={84}
           width={(coyote / LOOP) * (W - 60)}
           height={4}
-          fill="var(--lime)"
+          fill="var(--amber)"
           fillOpacity={0.5}
         />
         <text x={edgeX + 4} y={100} fontSize={9} fill="var(--bone50)">
           coyote window
         </text>
-        <rect x={x} y={y} width={14} height={14} fill={result ? (result.ok ? "var(--lime)" : "#ff7a59") : "var(--bone)"} />
+        <rect x={x} y={y} width={14} height={14} fill={result ? (result.ok ? "var(--amber)" : "#ff4f6d") : "var(--bone)"} />
       </svg>
       <div className={`${s.verdict} ${result ? (result.ok ? s.good : s.bad) : ""}`}>
         <span>last attempt</span>
@@ -127,7 +127,7 @@ export function PrefillWait() {
             { v: "cloud", l: "cloud GPU" },
           ]}
         />
-        <Btn lime={cache} onClick={() => setCache((v) => !v)}>
+        <Btn amber={cache} onClick={() => setCache((v) => !v)}>
           {cache ? "✓" : "+"} prompt cache
         </Btn>
       </div>
@@ -193,10 +193,10 @@ export function SessionSurvival() {
         ))}
       </div>
       <div className={s.controls}>
-        <Btn lime={tmux} onClick={() => setTmux((v) => !v)}>
+        <Btn amber={tmux} onClick={() => setTmux((v) => !v)}>
           {tmux ? "✓" : "+"} tmux
         </Btn>
-        <Btn lime={resurrect} onClick={() => setResurrect((v) => !v)}>
+        <Btn amber={resurrect} onClick={() => setResurrect((v) => !v)}>
           {resurrect ? "✓" : "+"} resurrect + continuum
         </Btn>
       </div>
@@ -283,10 +283,10 @@ export function TilingDemo() {
         <Btn onClick={() => move(1)}>alt-l</Btn>
         <Btn onClick={() => swap(-1)}>alt-shift-h</Btn>
         <Btn onClick={() => swap(1)}>alt-shift-l</Btn>
-        <Btn lime={layout === "accordion"} onClick={() => setLayout((l) => (l === "tiles" ? "accordion" : "tiles"))}>
+        <Btn amber={layout === "accordion"} onClick={() => setLayout((l) => (l === "tiles" ? "accordion" : "tiles"))}>
           {layout === "tiles" ? "alt-comma → accordion" : "alt-slash → tiles"}
         </Btn>
-        <Btn lime={!!floating && floating === focusedName} onClick={() => focusedName && setFloating((fl) => (fl === focusedName ? null : focusedName))}>
+        <Btn amber={!!floating && floating === focusedName} onClick={() => focusedName && setFloating((fl) => (fl === focusedName ? null : focusedName))}>
           alt-shift-space float
         </Btn>
       </div>
@@ -308,12 +308,12 @@ export function TilingDemo() {
                 width={Math.max(r.w, 2)}
                 height={r.h}
                 fill="var(--panel)"
-                stroke={isF ? "var(--lime)" : "var(--hair2)"}
+                stroke={isF ? "var(--amber)" : "var(--hair2)"}
                 strokeWidth={isF ? 2 : 1}
                 style={{ transition: "all .25s" }}
               />
               {r.w > 60 && (
-                <text x={r.x + 10} y={r.y + 20} fontSize={11} fill={isF ? "var(--lime)" : "var(--bone72)"}>
+                <text x={r.x + 10} y={r.y + 20} fontSize={11} fill={isF ? "var(--amber)" : "var(--bone72)"}>
                   {name}
                   {name === floating ? " (floating)" : ""}
                 </text>
@@ -369,7 +369,7 @@ export function AliasTerminal() {
       </div>
       <ul className={s.log} style={{ height: 200 }}>
         {hist.map((l, i) => (
-          <li key={i} className={l.startsWith("  →") ? s.lime : l.startsWith("#") ? s.dim : ""}>
+          <li key={i} className={l.startsWith("  →") ? s.amber : l.startsWith("#") ? s.dim : ""}>
             {l}
           </li>
         ))}

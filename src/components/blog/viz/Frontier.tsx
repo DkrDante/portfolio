@@ -28,7 +28,7 @@ export function Checklist({ title = "checklist", items, done = "All checked." }:
       <div className={s.meter}>
         <div style={{ width: `${(n / items.length) * 100}%` }} />
       </div>
-      {n === items.length && <p className={`${s.lime} ${s.mono}`} style={{ margin: 0, fontSize: 13 }}>{done}</p>}
+      {n === items.length && <p className={`${s.amber} ${s.mono}`} style={{ margin: 0, fontSize: 13 }}>{done}</p>}
     </Frame>
   );
 }
@@ -105,7 +105,7 @@ export function HackGallery() {
           <button
             key={d.v}
             type="button"
-            className={`${s.btn} ${on[d.v] ? s.btnLime : ""}`}
+            className={`${s.btn} ${on[d.v] ? s.btnAmber : ""}`}
             aria-pressed={on[d.v]}
             onClick={() => setOn((o) => ({ ...o, [d.v]: !o[d.v] }))}
           >
@@ -130,7 +130,7 @@ export function HackGallery() {
       <div className={s.hackDetail}>
         <p style={{ margin: 0 }}>
           <b>{h.name}:</b> {h.does}. Stopped by:{" "}
-          <span className={s.lime}>{h.stoppedBy.map((d) => DEFS.find((x) => x.v === d)!.l).join(" or ")}</span>.
+          <span className={s.amber}>{h.stoppedBy.map((d) => DEFS.find((x) => x.v === d)!.l).join(" or ")}</span>.
         </p>
         <pre className={s.snippet}>{h.code}</pre>
       </div>
@@ -262,10 +262,10 @@ export function RubricGrader() {
     >
       <div className={s.controls}>
         <Seg label="answer" value={sel} onChange={setSel} options={ANSWERS.map((x) => ({ v: x.id, l: x.l }))} />
-        <Btn lime={cap} onClick={() => setCap((v) => !v)}>
+        <Btn amber={cap} onClick={() => setCap((v) => !v)}>
           {cap ? "✓" : "+"} critical cap
         </Btn>
-        <Btn lime={penal} onClick={() => setPenal((v) => !v)}>
+        <Btn amber={penal} onClick={() => setPenal((v) => !v)}>
           {penal ? "✓" : "+"} penalise false claims
         </Btn>
       </div>
@@ -281,11 +281,11 @@ export function RubricGrader() {
                 {x.l}
               </text>
               <rect x={120} y={y} width={X(v) - 120} height={12} fill="var(--bone32)" style={{ transition: "width .25s" }} />
-              <rect x={120} y={y + 15} width={X(r) - 120} height={12} fill="var(--lime)" style={{ transition: "width .25s" }} />
+              <rect x={120} y={y + 15} width={X(r) - 120} height={12} fill="var(--amber)" style={{ transition: "width .25s" }} />
               <text x={X(v) + 6} y={y + 10} fontSize={10} fill="var(--bone50)">
                 vibes {v.toFixed(1)}
               </text>
-              <text x={X(r) + 6} y={y + 25} fontSize={10} fill="var(--lime)">
+              <text x={X(r) + 6} y={y + 25} fontSize={10} fill="var(--amber)">
                 rubric {r.toFixed(1)}
               </text>
             </g>
@@ -298,7 +298,7 @@ export function RubricGrader() {
         </pre>
         <ul className={s.criteria}>
           {CRITERIA.map((c) => (
-            <li key={c.id} className={a.met.includes(c.id) ? s.lime : s.dim}>
+            <li key={c.id} className={a.met.includes(c.id) ? s.amber : s.dim}>
               {a.met.includes(c.id) ? "✓" : "✗"} [{c.tier}, w={c.w}] {c.text}
             </li>
           ))}
@@ -372,7 +372,7 @@ export function TraceExplorer() {
         />
         {mode === "trace" && (
           <>
-            <Btn lime onClick={() => setN((v) => Math.min(v + 1, TRACE.length))}>
+            <Btn amber onClick={() => setN((v) => Math.min(v + 1, TRACE.length))}>
               next step
             </Btn>
             <Btn onClick={() => setN(1)}>reset</Btn>
@@ -401,7 +401,7 @@ export function TraceExplorer() {
                 </div>
                 <div>
                   <dt>learned</dt>
-                  <dd className={s.lime}>{t.learned}</dd>
+                  <dd className={s.amber}>{t.learned}</dd>
                 </div>
               </dl>
             </li>
@@ -483,9 +483,9 @@ export function MixedGroupCalc() {
         ))}
         {K !== 4 && <polyline points={curve(4)} fill="none" stroke="var(--bone32)" strokeDasharray="3 3" />}
         {K !== 32 && <polyline points={curve(32)} fill="none" stroke="var(--bone32)" strokeDasharray="3 3" />}
-        <polyline points={curve(K)} fill="none" stroke="var(--lime)" strokeWidth={2.2} />
-        <line x1={X(p)} x2={X(p)} y1={Y(0)} y2={Y(m)} stroke="#ff7a59" strokeDasharray="2 2" />
-        <circle cx={X(p)} cy={Y(m)} r={4.5} fill="#ff7a59" />
+        <polyline points={curve(K)} fill="none" stroke="var(--amber)" strokeWidth={2.2} />
+        <line x1={X(p)} x2={X(p)} y1={Y(0)} y2={Y(m)} stroke="#ff4f6d" strokeDasharray="2 2" />
+        <circle cx={X(p)} cy={Y(m)} r={4.5} fill="#ff4f6d" />
       </svg>
       <Stats
         items={[
@@ -543,7 +543,7 @@ export function SolveRateNoise() {
       </div>
       <svg className={s.svg} viewBox={`0 0 ${W} ${H + 18}`} role="img" aria-label="distribution of measured solve rate">
         <line x1={10} x2={W - 10} y1={H} y2={H} stroke="var(--hair2)" />
-        <rect x={10 + lo * n * bw} y={6} width={Math.max(2, (hi - lo) * n * bw + bw)} height={H - 6} fill="var(--lime)" fillOpacity={0.06} />
+        <rect x={10 + lo * n * bw} y={6} width={Math.max(2, (hi - lo) * n * bw + bw)} height={H - 6} fill="var(--amber)" fillOpacity={0.06} />
         {pmf.map((v, k) => (
           <rect
             key={k}
@@ -551,7 +551,7 @@ export function SolveRateNoise() {
             y={H - (v / max) * (H - 14)}
             width={Math.max(1, bw - 2)}
             height={(v / max) * (H - 14)}
-            fill={k === 0 ? "#ff7a59" : Math.abs(k / n - p) < 0.5 / n + 1e-9 ? "var(--lime)" : "var(--bone32)"}
+            fill={k === 0 ? "#ff4f6d" : Math.abs(k / n - p) < 0.5 / n + 1e-9 ? "var(--amber)" : "var(--bone32)"}
           />
         ))}
         <text x={10} y={H + 13} fontSize={9} fill="var(--bone50)">
