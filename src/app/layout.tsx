@@ -8,7 +8,7 @@ import classNames from "classnames";
 import { Footer, Header, RouteGuard } from "@/components";
 import { baseURL, effects, style } from "@/app/resources";
 
-import { Hanken_Grotesk, DM_Mono, Unica_One } from "next/font/google";
+import { IBM_Plex_Sans, IBM_Plex_Mono, Bricolage_Grotesque, VT323 } from "next/font/google";
 
 import { person, home } from "@/app/resources/content";
 import { Background, Column, Flex, ToastProvider } from "@/once-ui/components";
@@ -64,33 +64,34 @@ export async function generateMetadata() {
   };
 }
 
-const primary = Hanken_Grotesk({
+const primary = IBM_Plex_Sans({
   variable: "--font-primary",
   subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
   display: "swap",
 });
 
-const secondary = Hanken_Grotesk({
+const secondary = Bricolage_Grotesque({
   variable: "--font-secondary",
   subsets: ["latin"],
   display: "swap",
 });
 
-const tertiary = DM_Mono({
+const tertiary = IBM_Plex_Mono({
   variable: "--font-tertiary",
   subsets: ["latin"],
   weight: ["400", "500"],
   display: "swap",
 });
 
-const code = DM_Mono({
+const code = IBM_Plex_Mono({
   variable: "--font-code",
   subsets: ["latin"],
   weight: ["400", "500"],
   display: "swap",
 });
 
-const wordmark = Unica_One({
+const wordmark = VT323({
   variable: "--font-wordmark",
   subsets: ["latin"],
   weight: "400",

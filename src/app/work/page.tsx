@@ -77,7 +77,7 @@ export default function Work() {
           <SectionHeader
             idx="WORK"
             label="Selected projects"
-            meta={`[ ${allProjects.length} projects ]`}
+            meta={`${allProjects.length} projects`}
             title={work.title}
             sub={work.description}
           />

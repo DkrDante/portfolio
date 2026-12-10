@@ -89,7 +89,7 @@ export default function Home() {
         {/* ═══ HERO: the paper sheet ═══ */}
         <Card tone="paper" label="Intro" className={styles.hero}>
           <div className={`${styles.heroTop} t-caps t-rise`}>
-            <span>[ AI/ML engineer · evals · RL tasks · robotics ]</span>
+            <span>AI/ML engineer · evals · RL tasks · robotics</span>
             <span className="t-rule" aria-hidden />
             <span className={styles.status}>
               <span className={styles.dot} aria-hidden /> available for
@@ -136,7 +136,7 @@ export default function Home() {
           <ul className={styles.facts}>
             {home.highlights.map((h) => (
               <li key={h.label} className="t-chip">
-                <b>■</b>
+                <b>●</b>
                 {h.value} · {h.label}
               </li>
             ))}
@@ -148,7 +148,7 @@ export default function Home() {
           <SectionHeader
             idx="01"
             label="What I build"
-            meta="[ 4 tracks ]"
+            meta="4 tracks"
             title="Systems that survive contact with real data."
             sub={
               <>
@@ -163,7 +163,7 @@ export default function Home() {
             {home.focus.items.map((item, i) => (
               <article key={item.title} className={styles.card}>
                 <div className={`${styles.cardTop} t-caps`}>
-                  <span className="t-lime">{LETTERS[i]}</span>
+                  <span className="t-amber">{LETTERS[i]}</span>
                   <span className="t-rule" aria-hidden />
                   <span className="t-dim">0{i + 1}</span>
                 </div>
@@ -182,7 +182,7 @@ export default function Home() {
           <SectionHeader
             idx="02"
             label="Hard tasks, on purpose"
-            meta="[ frontier training ]"
+            meta="frontier training"
             title="A task the model always solves teaches it nothing."
             sub={
               <>
@@ -202,7 +202,7 @@ export default function Home() {
               <ol>
                 <li>
                   <span className="t-idx">
-                    <i>//</i>0%
+                    0%
                   </span>
                   <p>
                     No successes means no gradient. Usually it means the task,
@@ -211,7 +211,7 @@ export default function Home() {
                 </li>
                 <li>
                   <span className="t-idx">
-                    <i>//</i>sweet spot
+                    sweet spot
                   </span>
                   <p>
                     The model sometimes finds the path. Every success is a
@@ -220,7 +220,7 @@ export default function Home() {
                 </li>
                 <li>
                   <span className="t-idx">
-                    <i>//</i>100%
+                    100%
                   </span>
                   <p>
                     Already learned. It burns compute and teaches nothing new.
@@ -273,7 +273,7 @@ export default function Home() {
         {/* ═══ CLOSING CTA ═══ */}
         <Card label="Contact" className={styles.closing}>
           <p className={`${styles.prompt} t-mono`}>
-            <span className="t-lime">&gt;</span>contact --yash
+            <span className="t-amber">&gt;</span>contact --yash
             <span className="t-cursor" aria-hidden>
               █
             </span>

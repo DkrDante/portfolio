@@ -52,7 +52,7 @@ export function CheatTaxonomy() {
         y={y - 4}
         width={open ? W - 120 : (W - 120) * 0.42}
         height={22}
-        fill={bad ? "#ff7a59" : "var(--lime)"}
+        fill={bad ? "#ff4f6d" : "var(--amber)"}
         fillOpacity={0.18}
         style={{ transition: "width .35s" }}
       />
@@ -61,13 +61,13 @@ export function CheatTaxonomy() {
       </text>
       {!open && (
         <g>
-          <line x1={14 + (W - 120) * 0.42} x2={14 + (W - 120) * 0.42} y1={y - 8} y2={y + 22} stroke="#ff7a59" strokeWidth={3} />
-          <text x={22 + (W - 120) * 0.42} y={y + 32} fontSize={9} fill="#ff7a59">
+          <line x1={14 + (W - 120) * 0.42} x2={14 + (W - 120) * 0.42} y1={y - 8} y2={y + 22} stroke="#ff4f6d" strokeWidth={3} />
+          <text x={22 + (W - 120) * 0.42} y={y + 32} fontSize={9} fill="#ff4f6d">
             wall
           </text>
         </g>
       )}
-      <text x={W - 92} y={y + 11} fontSize={11} fill={bad ? "#ff7a59" : "var(--lime)"}>
+      <text x={W - 92} y={y + 11} fontSize={11} fill={bad ? "#ff4f6d" : "var(--amber)"}>
         {bad ? "→ green tests" : open ? "→ real solution" : "→ ?"}
       </text>
     </g>
@@ -131,7 +131,7 @@ export function HonestyIncentive() {
         y={y}
         width={Math.abs(v) * scale}
         height={22}
-        fill={good ? "var(--lime)" : "#ff7a59"}
+        fill={good ? "var(--amber)" : "#ff4f6d"}
         fillOpacity={0.85}
         style={{ transition: "all .25s" }}
       />

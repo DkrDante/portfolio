@@ -97,14 +97,14 @@ export function Seg<T extends string>({
 export function Btn({
   children,
   onClick,
-  lime,
+  amber,
 }: {
   children: React.ReactNode;
   onClick: () => void;
-  lime?: boolean;
+  amber?: boolean;
 }) {
   return (
-    <button type="button" className={`${s.btn} ${lime ? s.btnLime : ""}`} onClick={onClick}>
+    <button type="button" className={`${s.btn} ${amber ? s.btnAmber : ""}`} onClick={onClick}>
       {children}
     </button>
   );

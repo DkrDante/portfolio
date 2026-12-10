@@ -12,8 +12,8 @@
   border-bottom: 1px solid var(--hair);
   color: var(--bone);
   font: 500 12px/1 var(--t-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: lowercase;
 
   a {
     color: inherit;
@@ -25,14 +25,14 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font: 400 22px/1 var(--t-wm);
+  font: 400 28px/1 var(--t-wm);
   letter-spacing: 0;
   text-transform: none;
   white-space: nowrap;
 }
 
 .glyph {
-  color: var(--lime);
+  color: var(--amber);
   font-family: var(--t-mono);
   font-size: 18px;
 }
@@ -58,24 +58,14 @@
   display: inline-block;
   padding: 6px 2px;
   &:hover {
-    background: var(--bone);
-    color: var(--night);
+    color: var(--amber);
   }
 }
 
 .active {
-  color: var(--lime) !important;
-  &::before {
-    content: "[";
-    color: var(--bone50);
-  }
-  &::after {
-    content: "]";
-    color: var(--bone50);
-  }
-  &:hover {
-    color: var(--night) !important;
-  }
+  color: var(--amber) !important;
+  text-decoration: underline 2px !important;
+  text-underline-offset: 6px;
 }
 
 .sep {
@@ -98,7 +88,7 @@
     background 0.15s,
     color 0.15s;
   &:hover {
-    background: var(--lime);
+    background: var(--amber);
     color: var(--ink) !important;
   }
 }
@@ -124,4 +114,9 @@
   .wm {
     font-size: 19px;
   }
+}
+
+.tilde {
+  font-family: var(--t-mono);
+  font-size: 0.8em;
 }

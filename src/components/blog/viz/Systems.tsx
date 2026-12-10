@@ -75,7 +75,7 @@ export function CacheSim() {
               { v: "fifo", l: "FIFO" },
             ]}
           />
-          <Btn lime onClick={() => setAuto((a) => !a)}>
+          <Btn amber onClick={() => setAuto((a) => !a)}>
             {auto ? "stop traffic" : "start traffic"}
           </Btn>
         </div>
@@ -105,7 +105,7 @@ export function CacheSim() {
                   fontSize: 12,
                   textAlign: "center",
                   border: "1px solid var(--hair2)",
-                  background: flash ? (last!.hit ? "var(--lime)" : "rgba(255,122,89,.25)") : "var(--night)",
+                  background: flash ? (last!.hit ? "var(--amber)" : "rgba(255, 79, 109,.25)") : "var(--night)",
                   color: flash && last!.hit ? "var(--ink)" : k ? "var(--bone)" : "var(--bone32)",
                   transition: "background .25s",
                 }}
@@ -232,7 +232,7 @@ export function LoadBalancerSim() {
               key={i}
               style={{ display: "grid", gridTemplateColumns: "92px minmax(0,1fr) 54px", gap: 10, alignItems: "center" }}
             >
-              <span className={s.mono} style={{ fontSize: 11, color: i === 2 ? "#ff7a59" : "var(--bone72)" }}>
+              <span className={s.mono} style={{ fontSize: 11, color: i === 2 ? "#ff4f6d" : "var(--bone72)" }}>
                 srv-{i + 1} {i === 2 ? "(slow)" : ""}
               </span>
               <div style={{ display: "flex", gap: 2, height: 18, overflow: "hidden" }}>
@@ -242,7 +242,7 @@ export function LoadBalancerSim() {
                     style={{
                       width: 8,
                       flex: "0 0 8px",
-                      background: i === 2 ? "#ff7a59" : "var(--lime)",
+                      background: i === 2 ? "#ff4f6d" : "var(--amber)",
                       opacity: 0.35 + 0.65 * Math.max(0, Math.min(1, (j.end - S.t) / (j.end - j.start))),
                     }}
                   />
@@ -303,8 +303,8 @@ export function IndexDepth() {
 
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {[
-          { l: "full table scan", v: scan, c: "#ff7a59" },
-          { l: "b-tree index", v: depth, c: "var(--lime)" },
+          { l: "full table scan", v: scan, c: "#ff4f6d" },
+          { l: "b-tree index", v: depth, c: "var(--amber)" },
         ].map((r) => (
           <div key={r.l} style={{ display: "grid", gridTemplateColumns: "120px minmax(0,1fr)", gap: 10, alignItems: "center" }}>
             <span className={s.mono} style={{ fontSize: 11, color: "var(--bone72)" }}>
@@ -330,7 +330,7 @@ export function IndexDepth() {
                   style={{
                     width: 10,
                     height: 10,
-                    background: k === Math.floor(Math.min(9, Math.pow(3, lvl)) / 2) ? "var(--lime)" : "var(--hair2)",
+                    background: k === Math.floor(Math.min(9, Math.pow(3, lvl)) / 2) ? "var(--amber)" : "var(--hair2)",
                   }}
                 />
               ))}

@@ -121,7 +121,7 @@ export function ContactTerminal({ fallbackEmail }: { fallbackEmail?: string }) {
       </div>
 
       <div className={styles.actions}>
-        <button type="submit" className="t-btn t-btn--lime" disabled={sending}>
+        <button type="submit" className="t-btn t-btn--amber" disabled={sending}>
           {sending ? "Sending..." : "Send message"} <span className="t-arr">→</span>
         </button>
         {fallbackEmail && (

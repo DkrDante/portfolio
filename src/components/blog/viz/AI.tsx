@@ -55,7 +55,7 @@ export function EmbeddingMap() {
           <line x1={c} x2={c} y1={c - R} y2={c + R} stroke="var(--hair)" />
           {top.map(({ p }) => {
             const [x, y] = xy(p);
-            return <line key={p.w} x1={c} y1={c} x2={x} y2={y} stroke="var(--lime)" strokeOpacity={0.4} />;
+            return <line key={p.w} x1={c} y1={c} x2={x} y2={y} stroke="var(--amber)" strokeOpacity={0.4} />;
           })}
           {(() => {
             const [x, y] = xy(query);
@@ -68,13 +68,13 @@ export function EmbeddingMap() {
             return (
               <g key={p.w} onClick={() => setQ(p.w)} style={{ cursor: "pointer" }} role="button" aria-label={p.w}>
                 <circle cx={x} cy={y} r={14} fill="transparent" />
-                <circle cx={x} cy={y} r={on ? 6 : 4} fill={on ? "var(--bone)" : near ? "var(--lime)" : "var(--bone32)"} />
+                <circle cx={x} cy={y} r={on ? 6 : 4} fill={on ? "var(--bone)" : near ? "var(--amber)" : "var(--bone32)"} />
                 <text
                   x={x + (x > c ? 8 : -8)}
                   y={y + 3}
                   fontSize={10}
                   textAnchor={x > c ? "start" : "end"}
-                  fill={on ? "var(--bone)" : near ? "var(--lime)" : "var(--bone50)"}
+                  fill={on ? "var(--bone)" : near ? "var(--amber)" : "var(--bone50)"}
                 >
                   {p.w}
                 </text>
@@ -88,7 +88,7 @@ export function EmbeddingMap() {
           </span>
           {ranked.slice(0, 5).map(({ p, sim }, i) => (
             <div key={p.w} style={{ display: "grid", gridTemplateColumns: "84px minmax(0,1fr) 40px", gap: 8, alignItems: "center" }}>
-              <span className={s.mono} style={{ fontSize: 12, color: i < 3 ? "var(--lime)" : "var(--bone72)" }}>
+              <span className={s.mono} style={{ fontSize: 12, color: i < 3 ? "var(--amber)" : "var(--bone72)" }}>
                 {p.w}
               </span>
               <span style={{ height: 6, background: "var(--night)", position: "relative" }}>
@@ -97,7 +97,7 @@ export function EmbeddingMap() {
                     position: "absolute",
                     inset: "0 auto 0 0",
                     width: `${Math.max(0, sim) * 100}%`,
-                    background: i < 3 ? "var(--lime)" : "var(--bone32)",
+                    background: i < 3 ? "var(--amber)" : "var(--bone32)",
                     transition: "width .3s var(--ease)",
                   }}
                 />
@@ -188,7 +188,7 @@ export function RagPipeline() {
       </div>
 
       <p className={s.mono} style={{ margin: 0, fontSize: 13, color: "var(--bone)" }}>
-        <span className={s.lime}>user ›</span> {Q.q}
+        <span className={s.amber}>user ›</span> {Q.q}
       </p>
 
       <ol style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 4, opacity: useRag === "on" ? 1 : 0.35 }}>
@@ -203,19 +203,19 @@ export function RagPipeline() {
                 gap: 8,
                 alignItems: "baseline",
                 padding: "5px 8px",
-                background: on ? "rgba(182,242,58,.08)" : "transparent",
-                borderLeft: `2px solid ${on ? "var(--lime)" : "transparent"}`,
+                background: on ? "rgba(255, 176, 0,.08)" : "transparent",
+                borderLeft: `2px solid ${on ? "var(--amber)" : "transparent"}`,
               }}
             >
               <span className={s.mono} style={{ fontSize: 11, color: "var(--bone50)" }}>
                 c{i + 1}
               </span>
-              <span className={s.mono} style={{ fontSize: 11, color: on ? "var(--lime)" : "var(--bone50)" }}>
+              <span className={s.mono} style={{ fontSize: 11, color: on ? "var(--amber)" : "var(--bone50)" }}>
                 {sc.toFixed(2)}
               </span>
               <span style={{ fontSize: 13, lineHeight: 1.45, color: on ? "var(--bone)" : "var(--bone50)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                 {CHUNKS[i]}
-                {i === Q.gold && <span className={s.lime}> ★</span>}
+                {i === Q.gold && <span className={s.amber}> ★</span>}
               </span>
             </li>
           );
@@ -226,7 +226,7 @@ export function RagPipeline() {
         <span className={`${s.mono} ${s.dim}`} style={{ fontSize: 11 }}>
           ASSISTANT {useRag === "on" ? `(context: ${picked.map((i) => `c${i + 1}`).join(", ")})` : "(no context)"}
         </span>
-        <p style={{ margin: "6px 0 0", fontSize: 14, lineHeight: 1.55, color: hit ? "var(--bone)" : "#ffb39f" }}>{answer}</p>
+        <p style={{ margin: "6px 0 0", fontSize: 14, lineHeight: 1.55, color: hit ? "var(--bone)" : "#ffa3b3" }}>{answer}</p>
       </div>
 
       <Stats
@@ -326,18 +326,18 @@ export function LossCurves() {
             ep {t}
           </text>
         ))}
-        <line x1={x(best.t)} x2={x(best.t)} y1={10} y2={H - 30} stroke="var(--lime)" strokeDasharray="2 4" strokeOpacity={0.6} />
-        <text x={x(best.t) + 4} y={20} fontSize={9} fill="var(--lime)">
+        <line x1={x(best.t)} x2={x(best.t)} y1={10} y2={H - 30} stroke="var(--amber)" strokeDasharray="2 4" strokeOpacity={0.6} />
+        <text x={x(best.t) + 4} y={20} fontSize={9} fill="var(--amber)">
           best val
         </text>
         <path d={path("tr")} fill="none" stroke="var(--bone50)" strokeWidth={1.5} />
-        <path d={path("va")} fill="none" stroke="var(--lime)" strokeWidth={2} />
+        <path d={path("va")} fill="none" stroke="var(--amber)" strokeWidth={2} />
         <line x1={x(stop)} x2={x(stop)} y1={10} y2={H - 30} stroke="var(--bone)" />
-        <circle cx={x(stop)} cy={y(at.va)} r={4} fill="var(--lime)" />
+        <circle cx={x(stop)} cy={y(at.va)} r={4} fill="var(--amber)" />
         <text x={W - 12} y={y(pts[60].tr) + 12} fontSize={9} fill="var(--bone50)" textAnchor="end">
           train
         </text>
-        <text x={W - 12} y={y(Math.min(2.1, pts[60].va)) - 6} fontSize={9} fill="var(--lime)" textAnchor="end">
+        <text x={W - 12} y={y(Math.min(2.1, pts[60].va)) - 6} fontSize={9} fill="var(--amber)" textAnchor="end">
           validation
         </text>
       </svg>
@@ -402,13 +402,13 @@ export function LoraCalc() {
         </div>
         <span className={s.mono} style={{ color: "var(--bone50)" }}>+</span>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
-          <span style={{ width: thin, height: box, background: "var(--lime)", transition: "width .3s" }} />
-          <span className={`${s.mono} ${s.lime}`} style={{ fontSize: 10 }}>B · d×r</span>
+          <span style={{ width: thin, height: box, background: "var(--amber)", transition: "width .3s" }} />
+          <span className={`${s.mono} ${s.amber}`} style={{ fontSize: 10 }}>B · d×r</span>
         </div>
         <span className={s.mono} style={{ color: "var(--bone50)" }}>×</span>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
-          <span style={{ width: box, height: thin, background: "var(--lime)", transition: "height .3s" }} />
-          <span className={`${s.mono} ${s.lime}`} style={{ fontSize: 10 }}>A · r×d</span>
+          <span style={{ width: box, height: thin, background: "var(--amber)", transition: "height .3s" }} />
+          <span className={`${s.mono} ${s.amber}`} style={{ fontSize: 10 }}>A · r×d</span>
         </div>
       </div>
 

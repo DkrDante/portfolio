@@ -1,96 +1,97 @@
 /* ═══════════════ TERMINAL / EDITORIAL DESIGN LAYER ═══════════════
-   Two inks (night + bone) and lime for live things only.
+   Warm charcoal + cream paper, phosphor amber for live things only.
    Sits on top of Once UI: the scheme overrides feed every Once UI
    component, and the .t-* classes power the custom sections. */
 
 :root {
-  --night: #0e0f0c;
-  --panel: #161813;
-  --panel2: #1c1e18;
-  --bone: #f1f0ec;
-  --bone72: rgba(241, 240, 236, 0.72);
-  --bone50: rgba(241, 240, 236, 0.5);
-  --bone32: rgba(241, 240, 236, 0.32);
-  --hair: rgba(241, 240, 236, 0.1);
-  --hair2: rgba(241, 240, 236, 0.16);
-  --dim: #8a8f84;
-  --ink: #111111;
-  --ink72: #504f4e;
-  --ink48: #868582;
-  --line: rgba(17, 17, 17, 0.12);
-  --line2: rgba(17, 17, 17, 0.22);
-  --olive: #3f7700;
-  --lime: #b6f23a;
+  --night: #12100d;
+  --panel: #1a1713;
+  --panel2: #221e18;
+  --bone: #f3ead8;
+  --bone72: rgba(243, 234, 216, 0.72);
+  --bone50: rgba(243, 234, 216, 0.5);
+  --bone32: rgba(243, 234, 216, 0.32);
+  --hair: rgba(243, 234, 216, 0.1);
+  --hair2: rgba(243, 234, 216, 0.16);
+  --dim: #8f8574;
+  --ink: #1b1610;
+  --ink72: #5a4f40;
+  --ink48: #8c8170;
+  --line: rgba(27, 22, 16, 0.12);
+  --line2: rgba(27, 22, 16, 0.22);
+  --rust: #b35c00;
+  --amber: #ffb000;
 
   --t-mono: var(--font-code), ui-monospace, "SFMono-Regular", Menlo, monospace;
   --t-sans: var(--font-primary), system-ui, -apple-system, sans-serif;
+  --t-display: var(--font-secondary), var(--font-primary), system-ui, sans-serif;
   --t-wm: var(--font-wordmark), var(--font-code), monospace;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-io: cubic-bezier(0.7, 0, 0.2, 1);
 
-  /* neutral: olive-tinted night → bone */
-  --scheme-neutral-100: #0e0f0c;
-  --scheme-neutral-200: #161813;
-  --scheme-neutral-300: #1c1e18;
-  --scheme-neutral-400: #2a2d25;
-  --scheme-neutral-500: #3c3f36;
-  --scheme-neutral-600: #8a8f84;
-  --scheme-neutral-700: #a3a79d;
-  --scheme-neutral-800: #c4c6be;
-  --scheme-neutral-900: #dad9d3;
-  --scheme-neutral-1000: #e8e7e2;
-  --scheme-neutral-1100: #f1f0ec;
-  --scheme-neutral-1200: #f8f7f4;
-  --scheme-neutral-600-10: #8a8f841a;
-  --scheme-neutral-600-30: #8a8f844d;
-  --scheme-neutral-600-50: #8a8f8480;
+  /* neutral: warm charcoal → cream */
+  --scheme-neutral-100: #12100d;
+  --scheme-neutral-200: #1a1713;
+  --scheme-neutral-300: #221e18;
+  --scheme-neutral-400: #2f2a22;
+  --scheme-neutral-500: #433c31;
+  --scheme-neutral-600: #8f8574;
+  --scheme-neutral-700: #a89e8c;
+  --scheme-neutral-800: #c8bfae;
+  --scheme-neutral-900: #ddd4c2;
+  --scheme-neutral-1000: #ebe2cf;
+  --scheme-neutral-1100: #f3ead8;
+  --scheme-neutral-1200: #faf5ea;
+  --scheme-neutral-600-10: #8f85741a;
+  --scheme-neutral-600-30: #8f85744d;
+  --scheme-neutral-600-50: #8f857480;
 
-  /* brand + accent: olive → lime */
-  --scheme-brand-100: #0f1405;
-  --scheme-brand-200: #1a2408;
-  --scheme-brand-300: #2b3d0c;
-  --scheme-brand-400: #3f7700;
-  --scheme-brand-500: #5e9e12;
-  --scheme-brand-600: #8bcb24;
-  --scheme-brand-700: #a3e032;
-  --scheme-brand-800: #b6f23a;
-  --scheme-brand-900: #c8f66a;
-  --scheme-brand-1000: #daf99a;
-  --scheme-brand-1100: #e9fbc4;
-  --scheme-brand-1200: #f5fde6;
-  --scheme-brand-600-10: #8bcb241a;
-  --scheme-brand-600-30: #8bcb244d;
-  --scheme-brand-600-50: #8bcb2480;
+  /* brand + accent: rust → amber */
+  --scheme-brand-100: #160d00;
+  --scheme-brand-200: #2a1800;
+  --scheme-brand-300: #4a2a00;
+  --scheme-brand-400: #b35c00;
+  --scheme-brand-500: #d97a00;
+  --scheme-brand-600: #f09a00;
+  --scheme-brand-700: #ffa800;
+  --scheme-brand-800: #ffb000;
+  --scheme-brand-900: #ffc040;
+  --scheme-brand-1000: #ffd27a;
+  --scheme-brand-1100: #ffe3ad;
+  --scheme-brand-1200: #fff3dc;
+  --scheme-brand-600-10: #f09a001a;
+  --scheme-brand-600-30: #f09a004d;
+  --scheme-brand-600-50: #f09a0080;
 
-  --scheme-accent-100: #0f1405;
-  --scheme-accent-200: #1a2408;
-  --scheme-accent-300: #2b3d0c;
-  --scheme-accent-400: #3f7700;
-  --scheme-accent-500: #5e9e12;
-  --scheme-accent-600: #8bcb24;
-  --scheme-accent-700: #a3e032;
-  --scheme-accent-800: #b6f23a;
-  --scheme-accent-900: #c8f66a;
-  --scheme-accent-1000: #daf99a;
-  --scheme-accent-1100: #e9fbc4;
-  --scheme-accent-1200: #f5fde6;
-  --scheme-accent-600-10: #8bcb241a;
-  --scheme-accent-600-30: #8bcb244d;
-  --scheme-accent-600-50: #8bcb2480;
+  --scheme-accent-100: #160d00;
+  --scheme-accent-200: #2a1800;
+  --scheme-accent-300: #4a2a00;
+  --scheme-accent-400: #b35c00;
+  --scheme-accent-500: #d97a00;
+  --scheme-accent-600: #f09a00;
+  --scheme-accent-700: #ffa800;
+  --scheme-accent-800: #ffb000;
+  --scheme-accent-900: #ffc040;
+  --scheme-accent-1000: #ffd27a;
+  --scheme-accent-1100: #ffe3ad;
+  --scheme-accent-1200: #fff3dc;
+  --scheme-accent-600-10: #f09a001a;
+  --scheme-accent-600-30: #f09a004d;
+  --scheme-accent-600-50: #f09a0080;
 }
 
-/* solid buttons are lime with ink text, text is bone not pure white */
+/* solid buttons are amber with ink text, text is cream not pure white */
 [data-theme="dark"][data-brand="custom"] {
   --page-background: var(--night);
   --neutral-on-background-strong: var(--bone);
   --brand-on-background-strong: var(--bone);
-  --brand-solid-strong: var(--lime);
-  --brand-solid-medium: #c8f66a;
+  --brand-solid-strong: var(--amber);
+  --brand-solid-medium: #ffc040;
   --brand-on-solid-strong: var(--ink);
-  --accent-solid-strong: var(--lime);
-  --accent-solid-medium: #c8f66a;
+  --accent-solid-strong: var(--amber);
+  --accent-solid-medium: #ffc040;
   --accent-on-solid-strong: var(--ink);
-  --accent-on-background-strong: var(--lime);
+  --accent-on-background-strong: var(--amber);
 }
 
 html {
@@ -102,38 +103,53 @@ body {
   overflow-x: clip;
 }
 
+/* faint CRT scanlines over the night background */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 176, 0, 0.025) 0 1px,
+    transparent 1px 4px
+  );
+}
+
 ::selection {
-  background: var(--lime);
+  background: var(--amber);
   color: var(--ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--amber);
   outline-offset: 3px;
 }
 
 /* ═══════════════ PRIMITIVES ═══════════════ */
+/* small mono labels: lowercase, untracked, like a man page */
 .t-caps {
   font-family: var(--t-mono);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: lowercase;
 }
 
 .t-mono {
   font-family: var(--t-mono);
 }
 
-.t-lime {
-  color: var(--lime);
+.t-amber {
+  color: var(--amber);
 }
 
 .t-dim {
   color: var(--bone50);
 }
 
-/* //NN index */
+/* §NN index */
 .t-idx {
   font-family: var(--t-mono);
   font-weight: 500;
@@ -146,7 +162,7 @@ body {
   color: var(--bone50);
 }
 
-/* ASCII rule: a run of ─ that fills whatever space it gets */
+/* dotted leader that fills whatever space it gets */
 .t-rule {
   position: relative;
   flex: 1 1 0;
@@ -164,10 +180,10 @@ body {
     left: 0;
     top: 50%;
     transform: translateY(-50%);
-    content: "────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────";
+    content: ". . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ";
   }
   &.t-rule--double::before {
-    content: "════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════";
+    content: ": : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : ";
   }
 }
 
@@ -193,7 +209,7 @@ body {
   align-items: end;
 }
 .t-h2 {
-  font: 500 clamp(34px, 5vw, 56px) / 1.02 var(--t-sans);
+  font: 600 clamp(34px, 5vw, 56px) / 1.02 var(--t-display);
   letter-spacing: -0.035em;
   text-wrap: balance;
   color: var(--bone);
@@ -223,7 +239,7 @@ body {
   font: 500 15px/1 var(--t-sans);
   letter-spacing: -0.005em;
   white-space: nowrap;
-  border-radius: 2px;
+  border-radius: 999px;
   text-decoration: none;
   transition:
     background 0.15s,
@@ -234,15 +250,15 @@ body {
     transition: transform 0.2s var(--ease);
   }
   &:hover {
-    background: var(--lime);
+    background: var(--amber);
     color: var(--ink);
     .t-arr {
       transform: translateX(3px);
     }
   }
 }
-.t-btn--lime {
-  background: var(--lime);
+.t-btn--amber {
+  background: var(--amber);
   color: var(--ink);
   &:hover {
     background: var(--bone);
@@ -266,22 +282,23 @@ body {
   display: inline-flex;
   align-items: center;
   height: 32px;
-  padding: 0 12px;
+  padding: 0 14px;
   border: 1px solid var(--hair2);
+  border-radius: 999px;
   font: 400 12px/1 var(--t-mono);
   color: var(--bone72);
   letter-spacing: 0.02em;
   white-space: nowrap;
   b {
     font-weight: 400;
-    color: var(--lime);
+    color: var(--amber);
     margin-right: 8px;
   }
 }
 
 .t-cursor {
   display: inline-block;
-  color: var(--lime);
+  color: var(--amber);
   animation: t-blink 1s steps(1) infinite;
 }
 @keyframes t-blink {
@@ -294,17 +311,17 @@ body {
 .t-sheet {
   background: var(--bone);
   color: var(--ink);
-  border-radius: 28px;
+  border-radius: 14px;
   --bone72: var(--ink72);
   --bone50: var(--ink48);
-  --bone32: rgba(17, 17, 17, 0.32);
+  --bone32: rgba(27, 22, 16, 0.32);
   --hair: var(--line);
   --hair2: var(--line2);
   .t-idx {
     color: var(--ink);
   }
   .t-idx i {
-    color: var(--olive);
+    color: var(--rust);
   }
   .t-h2,
   .t-display {
@@ -317,7 +334,7 @@ body {
     background: var(--ink);
     color: var(--bone);
     &:hover {
-      background: var(--lime);
+      background: var(--amber);
       color: var(--ink);
     }
   }
@@ -330,16 +347,16 @@ body {
     }
   }
   .t-chip b {
-    color: var(--olive);
+    color: var(--rust);
   }
   ::selection {
     background: var(--ink);
-    color: var(--lime);
+    color: var(--amber);
   }
 }
 
 .t-display {
-  font: 500 clamp(40px, 7.4vw, 84px) / 0.98 var(--t-sans);
+  font: 600 clamp(40px, 7.4vw, 84px) / 0.98 var(--t-display);
   letter-spacing: -0.045em;
   text-wrap: balance;
   margin: 0;
@@ -384,7 +401,7 @@ body {
     display: none;
   }
   .t-sheet {
-    border-radius: 20px;
+    border-radius: 10px;
   }
 }
 
@@ -393,7 +410,8 @@ body {
 article pre {
   background: var(--panel);
   border: 1px solid var(--hair);
-  border-left: 2px solid var(--lime);
+  border-top: 2px solid var(--amber);
+  border-radius: 8px;
   padding: 16px 20px;
   margin: 12px 0 20px;
   overflow-x: auto;
@@ -407,19 +425,18 @@ article pre {
 
 /* ═══════════════ CARD STACK (pages) ═══════════════ */
 .t-card {
-  position: sticky;
-  top: 68px;
+  position: relative;
   width: 100%;
   min-height: calc(100svh - 92px);
   padding: 48px 56px;
-  border-radius: 28px;
+  border-radius: 14px;
   border: 1px solid var(--hair);
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 48px;
   scroll-margin-top: 68px;
-  box-shadow: 0 -24px 60px -24px rgba(0, 0, 0, 0.75);
+  box-shadow: -24px 0 60px -24px rgba(0, 0, 0, 0.75);
   will-change: transform;
   isolation: isolate;
 
@@ -448,7 +465,7 @@ article pre {
 @media (max-width: 768px) {
   .t-card {
     padding: 28px 20px;
-    border-radius: 20px;
+    border-radius: 10px;
     gap: 36px;
     min-height: calc(100svh - 76px);
   }

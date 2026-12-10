@@ -1,10 +1,38 @@
 .stack {
   width: 100%;
+  padding-bottom: 24px;
+}
+
+/* plain list: before hydration and for reduced motion */
+.view {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  /* room for the last card to be scrolled to the top */
-  padding-bottom: 24px;
+}
+
+/* horizontal deck: the view pins below the nav, cards slide in from the right */
+.deck {
+  position: relative;
+  padding-bottom: 0;
+
+  /* full page width so cards enter from the screen edge; clip so cards
+     waiting off to the right never widen the page */
+  .view {
+    position: sticky;
+    display: block;
+    overflow-x: clip;
+    overflow-y: visible;
+    width: var(--deck-w, 100%);
+    margin-left: calc(-1 * var(--deck-inset, 0px));
+  }
+
+  .view > :global(.t-card) {
+    position: absolute;
+    top: 0;
+    left: var(--deck-inset, 0px);
+    right: var(--deck-inset, 0px);
+    will-change: transform;
+  }
 }
 
 /* page indicator */
@@ -31,15 +59,16 @@
   cursor: pointer;
   position: relative;
   width: 18px;
-  height: 10px;
+  min-height: 10px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
 
   &::after {
     content: "";
-    width: 10px;
-    height: 2px;
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
     background: var(--bone32);
     transition:
       width 0.25s var(--ease),
@@ -49,14 +78,15 @@
     background: var(--bone);
   }
   &:focus-visible {
-    outline: 1px solid var(--lime);
+    outline: 1px solid var(--amber);
     outline-offset: 2px;
   }
 }
 
 .on::after {
-  width: 18px;
-  background: var(--lime);
+  width: 6px;
+  height: 18px;
+  background: var(--amber);
 }
 
 .label {
@@ -102,9 +132,11 @@
     width: 10px;
   }
   .tick::after {
-    width: 6px;
+    width: 5px;
+    height: 5px;
   }
   .on::after {
-    width: 10px;
+    width: 5px;
+    height: 14px;
   }
 }
