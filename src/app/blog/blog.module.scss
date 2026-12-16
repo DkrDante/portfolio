@@ -2,6 +2,25 @@
   justify-content: space-between !important;
 }
 
+/* A post's reading column. On big screens the column and the type grow
+   together, so the page fills more of the window while lines stay about
+   the same number of characters long. */
+.post {
+  article li {
+    font-size: calc(1rem * var(--font-size-body-multiplier, 1));
+  }
+
+  @media (min-width: 1440px) {
+    --font-size-body-multiplier: 1.125;
+    max-width: 864px !important;
+  }
+
+  @media (min-width: 1800px) {
+    --font-size-body-multiplier: 1.25;
+    max-width: 960px !important;
+  }
+}
+
 .toc {
   list-style: none;
   margin: 0;

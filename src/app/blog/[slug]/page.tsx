@@ -6,6 +6,7 @@ import { baseURL } from "@/app/resources";
 import { person } from "@/app/resources/content";
 import { formatDate } from "@/app/utils/formatDate";
 import ScrollToHash from "@/components/ScrollToHash";
+import styles from "../blog.module.scss";
 
 interface BlogParams {
   params: {
@@ -74,7 +75,7 @@ export default function Blog({ params }: BlogParams) {
     })) || [];
 
   return (
-    <Column as="section" maxWidth="s" gap="l">
+    <Column as="section" maxWidth="s" gap="l" className={styles.post}>
       <script
         type="application/ld+json"
         suppressHydrationWarning
