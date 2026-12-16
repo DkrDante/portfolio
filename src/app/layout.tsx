@@ -37,8 +37,8 @@ export async function generateMetadata() {
       images: [
         {
           url: `${person.avatar}`,
-          width: 1200,
-          height: 630,
+          width: 640,
+          height: 640,
           alt: `${person.name} - ${person.role}`,
         },
       ],

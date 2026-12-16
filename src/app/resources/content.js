@@ -7,7 +7,7 @@ const person = {
     return `${this.firstName} ${this.lastName}`;
   },
   role: "AI/ML Engineer · Applied AI, MLOps & Robotics",
-  avatar: "/images/avatar-01.jpeg",
+  avatar: "/images/avatar-02.jpg",
   location: "Asia/Kolkata",
   languages: ["English", "Hindi"],
 };

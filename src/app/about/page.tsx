@@ -74,7 +74,7 @@ export default function About() {
               src={person.avatar}
               alt={person.name}
               aspectRatio="1 / 1"
-              radius="s"
+              radius="full"
               className={styles.avatar}
               sizes="240px"
               priority
