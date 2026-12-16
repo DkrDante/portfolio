@@ -452,3 +452,222 @@ html[data-reveal] .e-reveal.is-in {
   margin-top: 2.2em !important;
   margin-bottom: 0.7em !important;
 }
+
+/* ─────────── hover bar (HoverBars.tsx) ───────────
+   One bar per list glides to the hovered row; the row flips tone. */
+
+[data-hb] {
+  position: relative;
+}
+
+[data-hb] > [data-row] {
+  position: relative;
+  z-index: 1;
+  transition: color 0.3s var(--e-ease);
+}
+
+.e-hb-bar {
+  position: absolute;
+  z-index: 0;
+  left: calc(-1 * var(--gutter));
+  right: calc(-1 * var(--gutter));
+  top: 0;
+  height: var(--h, 0);
+  transform: translateY(var(--y, 0));
+  clip-path: inset(100% 0 0 0);
+  background: var(--night);
+  pointer-events: none;
+  transition:
+    transform 0.5s var(--e-ease),
+    height 0.5s var(--e-ease),
+    clip-path 0.45s var(--e-ease);
+
+  &.is-on {
+    clip-path: inset(0 0 0 0);
+  }
+  &.is-jump {
+    transition: none;
+  }
+}
+
+/* paper rows go dark … */
+[data-tone="light"] [data-hb] > [data-row][data-on] {
+  --fg: var(--bone);
+  --fg2: var(--bone72);
+  --fg3: var(--bone50);
+  --rule: transparent;
+  --accent: var(--amber);
+  --accent-text: var(--amber);
+  color: var(--bone);
+}
+
+/* … and dark rows go paper */
+[data-tone="dark"] .e-hb-bar {
+  background: var(--paper);
+}
+[data-tone="dark"] [data-hb] > [data-row][data-on] {
+  --fg: var(--ink);
+  --fg2: var(--ink-soft);
+  --fg3: var(--ink-dim);
+  --rule: transparent;
+  --accent: var(--amber-ink);
+  --accent-text: var(--amber-ink);
+  color: var(--ink);
+}
+
+/* ─────────── cursor (Cursor.tsx) ─────────── */
+
+.e-cursor {
+  position: fixed;
+  z-index: 9500;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+
+  &[data-ready] {
+    opacity: 1;
+  }
+  &[data-hidden],
+  &[data-state="off"] {
+    opacity: 0;
+  }
+  @media (hover: none), (pointer: coarse) {
+    display: none;
+  }
+}
+
+.e-cursor-box {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: block;
+  min-width: 8px;
+  height: 8px;
+  padding: 0;
+  background: var(--amber);
+  color: var(--night);
+  overflow: hidden;
+  transform-origin: 0 0;
+  transition:
+    height 0.3s var(--e-ease),
+    padding 0.3s var(--e-ease),
+    transform 0.3s var(--e-ease),
+    top 0.3s var(--e-ease),
+    left 0.3s var(--e-ease);
+
+  [data-state="link"] & {
+    transform: scale(1.6);
+  }
+  [data-state="label"] & {
+    top: 16px;
+    left: 14px;
+    height: 26px;
+    padding: 0 10px;
+  }
+  [data-down] & {
+    transform: scale(0.8);
+  }
+}
+
+.e-cursor-label {
+  display: block;
+  font: 500 11px/26px var(--e-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  max-width: 0;
+  opacity: 0;
+  transition:
+    max-width 0.35s var(--e-ease),
+    opacity 0.2s;
+
+  [data-state="label"] & {
+    max-width: 18ch;
+    opacity: 1;
+    transition-delay: 0s, 0.08s;
+  }
+}
+
+/* ─────────── page transition (PageTransition.tsx) ─────────── */
+
+.e-pt {
+  position: fixed;
+  z-index: 9000;
+  inset: 0;
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+  pointer-events: none;
+  visibility: hidden;
+
+  &[data-state="cover"],
+  &[data-state="reveal"] {
+    visibility: visible;
+    pointer-events: auto;
+  }
+}
+
+.e-pt-strip {
+  display: block;
+  margin-bottom: -1px; /* no hairline gaps between strips */
+  background: var(--night);
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+
+  [data-state="cover"] & {
+    transform: scaleY(1);
+    transition: transform 0.42s cubic-bezier(0.7, 0, 0.3, 1);
+    transition-delay: calc((5 - var(--i)) * 0.03s);
+  }
+  [data-state="reveal"] & {
+    transform: scaleY(0);
+    transform-origin: 50% 0;
+    transition: transform 0.55s cubic-bezier(0.7, 0, 0.3, 1);
+    transition-delay: calc(var(--i) * 0.05s);
+  }
+}
+
+.e-pt-label {
+  position: absolute;
+  left: var(--gutter);
+  bottom: 28px;
+  font: 400 12px/1 var(--e-mono);
+  letter-spacing: 0.08em;
+  color: var(--amber);
+  opacity: 0;
+
+  [data-state="cover"] & {
+    opacity: 1;
+    transition: opacity 0.2s 0.25s;
+  }
+  [data-state="cover"] &::after {
+    content: "_";
+    animation: e-blink 0.8s steps(1) infinite;
+  }
+}
+
+@keyframes e-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ─────────── glitch (Glitch.tsx) ─────────── */
+
+.is-glitch {
+  visibility: hidden;
+}
+
+.e-glitch-layer {
+  position: absolute;
+  inset: 0;
+  visibility: visible;
+  pointer-events: none;
+}
+
+.e-glitch-slice {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}

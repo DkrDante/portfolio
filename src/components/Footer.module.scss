@@ -71,6 +71,12 @@
 .slash {
   margin: 0 0.04em;
   color: var(--bone32);
+  transition: color 0.35s var(--e-ease);
+}
+
+.wm:hover .slash,
+.wm:focus-visible .slash {
+  color: var(--amber);
 }
 
 .bottom {

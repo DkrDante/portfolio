@@ -37,10 +37,10 @@ export function NotesArchive({ notes, tags }: { notes: NoteItem[]; tags: [string
         </div>
       </div>
 
-      <ol className={styles.rows} aria-live="polite">
+      <ol className={styles.rows} aria-live="polite" data-hb>
         {shown.map((n) => (
-          <li key={n.slug}>
-            <Link href={n.href}>
+          <li key={n.slug} data-row>
+            <Link href={n.href} data-cursor="Read">
               <span className={styles.num}>
                 <span className="e-label">{n.n}</span>
               </span>

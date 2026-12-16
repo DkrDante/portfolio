@@ -52,7 +52,7 @@ function Editorial({ items }: { items: WorkItem[] }) {
     <ol className={styles.blocks}>
       {items.map((p, i) => (
         <li key={p.slug} className={`${styles.block} ${i % 2 ? styles.flip : ""}`}>
-          <Link href={p.href} className={`${styles.blockArt} e-reveal`} aria-label={`${p.name}: view project`}>
+          <Link href={p.href} className={`${styles.blockArt} e-reveal`} aria-label={`${p.name}: view project`} data-cursor="View">
             {p.art}
           </Link>
           <div className={`${styles.blockText} e-reveal`} style={{ "--d": "0.08s" } as React.CSSProperties}>
@@ -115,10 +115,10 @@ function IndexView({ items }: { items: WorkItem[] }) {
         <span className="e-label">Area</span>
         <span className="e-label">Year</span>
       </div>
-      <ol className={styles.table} onMouseLeave={() => setHover(null)}>
+      <ol className={styles.table} onMouseLeave={() => setHover(null)} data-hb>
         {items.map((p, i) => (
-          <li key={p.slug}>
-            <Link href={p.href} onMouseEnter={() => setHover(p)} onFocus={() => setHover(p)} onBlur={() => setHover(null)}>
+          <li key={p.slug} data-row>
+            <Link href={p.href} data-cursor="View" onMouseEnter={() => setHover(p)} onFocus={() => setHover(p)} onBlur={() => setHover(null)}>
               <span className="e-label">{String(i + 1).padStart(2, "0")}</span>
               <span className={styles.rowName}>
                 {p.name}

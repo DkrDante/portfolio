@@ -66,7 +66,7 @@ export function Header({ featured }: { featured?: Featured }) {
   return (
     <>
       <header className={`${styles.bar} ${open ? styles.barOpen : ""}`}>
-        <Link href="/" className={styles.wm} aria-label={`${person.name}, home`}>
+        <Link href="/" className={styles.wm} aria-label={`${person.name}, home`} data-glitch>
           <span className={styles.tilde}>~/</span>
           {person.firstName.toLowerCase()}
         </Link>
@@ -128,7 +128,9 @@ export function Header({ featured }: { featured?: Featured }) {
                   aria-current={l.match(pathname) ? "page" : undefined}
                 >
                   <span className={styles.menuN}>{String(i + 1).padStart(2, "0")}</span>
-                  <span className={styles.menuLabel}>{l.label}</span>
+                  <span className={styles.menuLabel} data-glitch>
+                    {l.label}
+                  </span>
                 </Link>
               </li>
             ))}

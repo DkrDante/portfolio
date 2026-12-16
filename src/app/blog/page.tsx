@@ -92,7 +92,7 @@ export default function Blog() {
       </section>
 
       <section className={`${styles.latestSec} e-sec`} data-tone="light">
-        <Link href={latest.href} className={`${styles.latest} e-wrap e-reveal`}>
+        <Link href={latest.href} className={`${styles.latest} e-wrap e-reveal`} data-cursor="Read">
           <span className={styles.latestMeta}>
             <span className="e-label">
               <b>{latest.n}</b> · Latest
