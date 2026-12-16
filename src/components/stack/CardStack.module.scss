@@ -31,6 +31,9 @@
     top: 0;
     left: var(--deck-inset, 0px);
     right: var(--deck-inset, 0px);
+    /* .t-card sets width: 100%, which would win over `right` and make each
+       card as wide as the whole page, running off the right edge */
+    width: auto;
     will-change: transform;
   }
 }
