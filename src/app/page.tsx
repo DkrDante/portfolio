@@ -186,7 +186,7 @@ export default function Home() {
                 </Link>
               </div>
             </div>
-            <Link href={featured.href} className={`${styles.featArt} e-reveal`} aria-label={`${featured.name}: view project`}>
+            <Link href={featured.href} className={`${styles.featArt} e-reveal`} aria-label={`${featured.name}: view project`} data-cursor="View">
               <ProjectArt project={featured} sizes="(max-width: 760px) 100vw, 90vw" />
             </Link>
           </div>
@@ -202,10 +202,10 @@ export default function Home() {
             </span>
             <span className="e-label">{projects.length} in all</span>
           </div>
-          <ol className={styles.index}>
+          <ol className={styles.index} data-hb>
             {rest.map((p, i) => (
-              <li key={p.slug} className="e-reveal" style={d(i * 0.04)}>
-                <Link href={p.href}>
+              <li key={p.slug} className="e-reveal" style={d(i * 0.04)} data-row>
+                <Link href={p.href} data-cursor="View">
                   <span className="e-label">{String(i + 1).padStart(2, "0")}</span>
                   <span className={styles.indexName}>{p.name}</span>
                   <span className={styles.indexKind}>{p.kind}</span>
@@ -263,7 +263,7 @@ export default function Home() {
             </div>
           </div>
 
-          <Link href={latest.href} className={`${styles.latest} e-reveal`}>
+          <Link href={latest.href} className={`${styles.latest} e-reveal`} data-cursor="Read">
             <span className="e-label">
               <b>{latest.n}</b> · Latest · {latest.tag}
             </span>
@@ -274,10 +274,10 @@ export default function Home() {
             </span>
           </Link>
 
-          <ol className={styles.notes}>
+          <ol className={styles.notes} data-hb>
             {more.slice(0, 5).map((n, i) => (
-              <li key={n.slug} className="e-reveal" style={d(i * 0.04)}>
-                <Link href={n.href}>
+              <li key={n.slug} className="e-reveal" style={d(i * 0.04)} data-row>
+                <Link href={n.href} data-cursor="Read">
                   <span className="e-label">{n.n}</span>
                   <span className={styles.noteMain}>
                     <span className={styles.noteTitle}>{n.title}</span>

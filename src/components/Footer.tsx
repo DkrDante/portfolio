@@ -22,7 +22,7 @@ export const Footer = () => {
       </div>
 
       <div className="e-wrap">
-        <Link href="/" className={styles.wm} aria-label={`${person.name}, home`}>
+        <Link href="/" className={styles.wm} aria-label={`${person.name}, home`} data-glitch>
           <span>{first.slice(0, cut)}</span>
           <span className={styles.slash}>/</span>
           <span>{first.slice(cut)}</span>

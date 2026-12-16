@@ -154,7 +154,7 @@ export default function Blog({ params }: BlogParams) {
       <nav className={`${styles.pager} e-sec`} data-tone="light" aria-label="More notes">
         <div className={`${styles.pagerGrid} e-wrap`}>
           {older ? (
-            <Link href={older.href} className={styles.pagerLink}>
+            <Link href={older.href} className={styles.pagerLink} data-cursor="Previous">
               <span className="e-label">← Previous · {older.n}</span>
               <span className={styles.pagerTitle}>{older.title}</span>
             </Link>
@@ -162,7 +162,7 @@ export default function Blog({ params }: BlogParams) {
             <span />
           )}
           {newer && (
-            <Link href={newer.href} className={`${styles.pagerLink} ${styles.pagerNext}`}>
+            <Link href={newer.href} className={`${styles.pagerLink} ${styles.pagerNext}`} data-cursor="Next">
               <span className="e-label">Next · {newer.n} →</span>
               <span className={styles.pagerTitle}>{newer.title}</span>
             </Link>

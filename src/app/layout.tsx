@@ -8,6 +8,10 @@ import classNames from "classnames";
 
 import { Footer, Header } from "@/components";
 import { RevealObserver } from "@/components/editorial/Reveal";
+import { HoverBars } from "@/components/editorial/HoverBars";
+import { Glitch } from "@/components/editorial/Glitch";
+import { PageTransition } from "@/components/editorial/PageTransition";
+import { Cursor } from "@/components/editorial/Cursor";
 import { featuredProject } from "@/components/editorial/data";
 import { baseURL, style } from "@/app/resources";
 
@@ -147,6 +151,10 @@ export default async function RootLayout({ children }: RootLayoutProps) {
           </a>
           <Header featured={featured} />
           <RevealObserver />
+        <HoverBars />
+        <Glitch />
+        <PageTransition />
+        <Cursor />
           <main id="main" className="e-main">
             {children}
           </main>
