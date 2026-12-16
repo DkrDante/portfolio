@@ -10,6 +10,15 @@
   color: var(--bone);
 }
 
+/* on wide screens, figures break out of the reading column */
+@media (min-width: 1200px) {
+  .fig {
+    width: auto;
+    margin-left: -120px;
+    margin-right: -120px;
+  }
+}
+
 .head {
   display: flex;
   align-items: center;
