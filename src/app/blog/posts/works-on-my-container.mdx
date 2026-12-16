@@ -1,0 +1,129 @@
+---
+title: "Works on My Container: Building Task Environments That Don't Flake"
+publishedAt: "2026-12-16"
+summary: "Containers didn't kill 'works on my machine', they gave it a Dockerfile. Where flake in task environments comes from, how to pin the kitchen so only the model changes between runs, and how many reference runs it takes to actually see a 2% flake."
+tag: "Frontier AI"
+---
+
+In my post on [writing tasks frontier models fail](/blog/writing-tasks-frontier-models-fail), environment bugs got one line: "A missing dependency, a flaky network call, a timeout set too tight." One line. It deserved a post.
+
+Because "works on my machine" didn't die when we put everything in containers. It just moved in. Now it's "works on my container", which is the same sentence with a Dockerfile attached.
+
+**A task environment is a promise that the only thing changing between two runs is the model.** Everything else (the packages, the clock, the network, the random numbers, the order files come back in) has to hold still. If it doesn't, your grader is measuring the weather.
+
+## Mom's kitchen
+
+Mom's dal recipe works. In Mom's kitchen. Same pot, same burner, same "thoda sa" salt measured by a hand that has done it ten thousand times.
+
+Make it in your PG and it sticks to the pan. Nothing in the recipe changed. The kitchen did: thinner pot, stronger flame, a different brand of dal.
+
+The task is the recipe. The environment is the kitchen. This post is about shipping the kitchen along with the recipe.
+
+## Why flake is worse than it looks
+
+A flaky test in a normal codebase is annoying. You rerun CI, it goes green, you move on.
+
+In a task environment, it's corrupted data. A reference solution that passes 95% of the time means 1 in 20 correct answers gets graded wrong. In an eval, that's noise in your headline number. In RL it's worse: the reward is now partly random, and an optimizer will happily learn whatever lines up with the random part. Retry loops, sleeps, "run it again and hope".
+
+I've said before that [the verifier is the product](/blog/verifiers-are-the-product). A flaky environment is a verifier with a coin taped to it.
+
+Here's a hypothetical, but a very ordinary one. A reference solution passes every time on the author's laptop. In the grading pipeline it fails about one run in fifteen. The failing test compares the files a solution writes against an expected list. On the laptop, the filesystem happened to hand the files back in the same order every time. On the grading machine it didn't. The solution was right all along. The test was checking the order of a list that never had one, and the fix was a single `sorted()`.
+
+## Where flake comes from
+
+Almost every flake I've seen falls into one of seven buckets.
+
+- **Floating versions.** `FROM python:3.12`, `pip install requests`, `apt-get update` in the Dockerfile. Each of these means "whatever was newest when someone built it". Build on Monday, build on Friday, get two different environments.
+- **The network.** Installing packages at run time, calling a real API, resolving DNS. Networks go down, rate limit you and change their answers.
+- **The clock.** Code that calls `now()`. Tests that compare dates, assume a time zone, or check a certificate that expires. A task written in December that breaks on 1 January.
+- **Randomness.** Unseeded `random`, uuids in the output, and the sneaky one: Python randomises string hashing per process, so iterating over a set of strings can come back in a different order every run unless `PYTHONHASHSEED` is fixed.
+- **Ordering.** `os.listdir` and `glob` don't promise an order. Neither do parallel test runners. Neither does anything that reads "the first file it finds".
+- **Resources.** Timeouts tuned on a fast laptop, then run on a shared box with two slow cores. Thread pools sized from the CPU count. Memory limits the reference only just fits under.
+- **Leftover state.** Caches, temp files, a port still bound from the last run. The second run eats the first run's crumbs.
+
+Notice that none of these are about the task being hard. They're all the kitchen.
+
+## Pin the kitchen
+
+The fix for most of them is boring, which is the point. Pin everything at build time, and take away anything that can change at run time.
+
+```dockerfile
+FROM python:3.12-slim@sha256:<digest>
+COPY requirements.lock /tmp/
+RUN pip install --no-cache-dir --require-hashes -r /tmp/requirements.lock
+```
+
+*Pin the base image by digest, not tag. Tags move; digests don't. Lock every dependency with hashes (pip-tools writes that file with `pip-compile --generate-hashes`).*
+
+```bash
+docker run --rm --network none --cpus 2 --memory 4g \
+  -e TZ=UTC -e PYTHONHASHSEED=0 -e LC_ALL=C.UTF-8 \
+  task-env:v3 ./grade.sh
+```
+
+*No network at all, fixed resources, and a fixed time zone, hash seed and locale. A fresh container every run, so there's nothing left over.*
+
+A few more that don't fit in a command:
+
+- **Freeze the clock where it matters.** If the task or its tests read the time, hand them a fixed one, through a test fixture or a tool like libfaketime. If a date really has to be "today", have the test compute it. Never hardcode it.
+- **Sort before you compare.** Any test that compares lists of files, keys or rows should sort first, unless order is the thing being tested.
+- **Seed everything, then check you did.** Run the reference twice with the same seed and diff the outputs. Same output, or it isn't seeded.
+- **Set timeouts on the slowest machine, with headroom.** Measure the reference on the box you'll actually grade on, then give it a few times that. A timeout should catch an infinite loop, not a busy Tuesday.
+
+### `--network none` breaks honest things too
+
+Turning off the network will break some tasks that seemed fine. That's information, not a reason to turn it back on. Bake packages into the image at build time. If the task really needs a service, like a database or an API, run a local container with fixed data. A task that needs the real internet to grade is a task whose answer key can change without you.
+
+## Prove it doesn't flake
+
+You don't know an environment is stable because it passed once. You know because it passed many times, in fresh containers, on different machines.
+
+Here's why "many" matters. If a flake shows up with probability p per run, the chance you see it at least once in n runs is:
+
+```
+P(caught) = 1 - (1 - p)^n
+```
+
+*A 2% flake: 10 runs catch it 18% of the time, 20 runs 33%, 100 runs 87%.*
+
+So 10 out of 10 passes doesn't mean you're clean. It means you didn't see the small flakes. In [Verifiers Are the Product](/blog/verifiers-are-the-product) I said to run the reference 10+ times across seeds and machines. Treat 10 as the floor, and go well past it for anything headed into training.
+
+```bash
+pass=0
+for i in $(seq 1 50); do
+  docker run --rm --network none task-env:v3 ./grade.sh reference && pass=$((pass+1))
+done
+echo "reference passed $pass/50"
+```
+
+Anything under 50/50 is an environment bug until proven otherwise. Do the same with a null solution, which should fail 50/50. A null solution that passes even once is a grader bug wearing a flake costume.
+
+Play with it:
+
+<FlakeCatcher />
+
+## Don't fix flake with retries
+
+The tempting fix is to let the grader retry: run the tests three times, pass if any run passes. The dashboard goes green. It also hides the flake from you, lets genuinely broken solutions through on a lucky run, and tells you nothing about the cause. It's the [jitter-and-retry](/blog/failure) pattern from production, used on the one place it doesn't belong: the thing deciding what's correct.
+
+Fix the kitchen. If you can't find the cause yet, pull the task. Don't ship it with a retry taped on.
+
+<Checklist title="before the environment ships" done="Ship the kitchen with the recipe." items={[
+  "base image pinned by digest",
+  "dependencies locked with hashes",
+  "runs with no network",
+  "clock, time zone, seeds and locale fixed",
+  "comparisons sorted",
+  "timeouts measured on the grading machine",
+  "fresh container every run",
+  "reference passes N/N on two machines",
+  "null solution fails N/N",
+]} />
+
+## The short version
+
+Containers didn't kill "works on my machine". They gave it a Dockerfile. A task environment has one job: make sure the only thing that changes between runs is the model. Pin versions by digest and hash, turn off the network, freeze the clock, seed the randomness, sort what you compare, measure timeouts where you grade, and start fresh every run. Then run the reference enough times to actually see a 2% flake.
+
+Ship the kitchen with the recipe. Otherwise it's not the dal's fault it stuck to the pan.
+
+*Related: [Writing tasks frontier models fail](/blog/writing-tasks-frontier-models-fail) · [Verifiers are the product](/blog/verifiers-are-the-product) · [My dotfiles repo is a crime scene](/blog/my-dotfiles-repo-is-a-crime-scene) · [Failure is not an edge case](/blog/failure)*
