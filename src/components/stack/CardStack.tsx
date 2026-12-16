@@ -15,7 +15,14 @@ const GAP = 12; // breathing room above and below the deck
  *
  * Before hydration, and for reduced motion, the cards are a plain vertical list.
  */
-export function CardStack({ children }: { children: React.ReactNode }) {
+export function CardStack({
+  children,
+  deck: allowDeck = true,
+}: {
+  children: React.ReactNode;
+  /** false: a plain vertical list with normal scrolling (no slide-in deck) */
+  deck?: boolean;
+}) {
   const trackRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<HTMLDivElement>(null);
   const goToRef = useRef<(i: number) => void>(() => {});
@@ -24,9 +31,10 @@ export function CardStack({ children }: { children: React.ReactNode }) {
   const [deck, setDeck] = useState(false);
 
   useEffect(() => {
+    if (!allowDeck) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     setDeck(true);
-  }, []);
+  }, [allowDeck]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -201,7 +209,10 @@ export function CardStack({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <div ref={trackRef} className={`${styles.stack} ${deck ? styles.deck : ""}`}>
+      <div
+        ref={trackRef}
+        className={`${styles.stack} ${deck ? styles.deck : ""} ${allowDeck ? "" : styles.list}`}
+      >
         <div ref={viewRef} className={styles.view}>
           {children}
         </div>

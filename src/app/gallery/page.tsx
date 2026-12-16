@@ -1,6 +1,7 @@
+import { notFound } from "next/navigation";
 import { Flex } from "@/once-ui/components";
 import MasonryGrid from "@/components/gallery/MasonryGrid";
-import { baseURL } from "@/app/resources";
+import { baseURL, routes } from "@/app/resources";
 import { gallery, person } from "@/app/resources/content";
 
 export async function generateMetadata() {
@@ -11,6 +12,7 @@ export async function generateMetadata() {
   return {
     title,
     description,
+    alternates: { canonical: `https://${baseURL}/gallery` },
     openGraph: {
       title,
       description,
@@ -33,6 +35,8 @@ export async function generateMetadata() {
 }
 
 export default function Gallery() {
+  if (!routes["/gallery"]) notFound();
+
   return (
     <Flex fillWidth>
       <script
@@ -47,7 +51,7 @@ export default function Gallery() {
             url: `https://${baseURL}/gallery`,
             image: gallery.images.map((image) => ({
               "@type": "ImageObject",
-              url: `${baseURL}${image.src}`,
+              url: `https://${baseURL}${image.src}`,
               description: image.alt,
             })),
             author: {
@@ -55,7 +59,7 @@ export default function Gallery() {
               name: person.name,
               image: {
                 "@type": "ImageObject",
-                url: `${baseURL}${person.avatar}`,
+                url: `https://${baseURL}${person.avatar}`,
               },
             },
           }),

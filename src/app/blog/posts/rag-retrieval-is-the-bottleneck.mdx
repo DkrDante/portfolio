@@ -2,12 +2,9 @@
 title: "RAG Fails at Retrieval, Not Generation"
 publishedAt: "2026-01-22"
 summary: "Chunking, hybrid search, reranking and query rewriting: where retrieval-augmented systems actually lose their accuracy."
-images:
-  - "/images/blogs/blog-01.png"
 tag: "Technology"
 ---
 
-# RAG Fails at Retrieval, Not Generation
 
 When a RAG system gives a bad answer, the instinct is to fiddle with the prompt or upgrade the model. In my experience, the answer is usually wrong *before* the model ever sees the question: the right passage was never retrieved. The generator can only be as good as its context. You can't blame the chef for the dish when someone handed them the wrong groceries.
 

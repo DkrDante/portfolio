@@ -117,7 +117,7 @@ export function ReconcileLoop() {
               <button
                 type="button"
                 className={s.btn}
-                style={{ padding: "5px 8px", fontSize: 10, textAlign: "center" }}
+                style={{ padding: "5px 8px", fontSize: "max(var(--fig-min, 0px), 10px)", textAlign: "center" }}
                 onClick={() => {
                   setDown((d) => d.map((v, i) => (i === n ? !v : v)));
                   say(down[n] ? `node-${n + 1} Ready` : `node-${n + 1} lost heartbeat`);

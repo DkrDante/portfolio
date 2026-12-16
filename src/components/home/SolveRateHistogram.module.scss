@@ -8,8 +8,9 @@
 
 .head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 4px 12px;
   white-space: nowrap;
   color: var(--bone);
   margin-bottom: 20px;
@@ -74,7 +75,7 @@
   display: grid;
   grid-template-columns: 2fr 4fr 4fr 10fr;
   margin-top: 10px;
-  font-size: 11px;
+  font-size: max(var(--fig-min, 0px), 11px);
   color: var(--bone50);
   span:last-child {
     text-align: right;
@@ -137,6 +138,12 @@
     gap: 2px;
   }
   .axis {
-    font-size: 10px;
+    font-size: max(var(--fig-min, 0px), 10px);
+  }
+}
+
+@media (max-width: 640px) {
+  .fig {
+    --fig-min: 12px;
   }
 }

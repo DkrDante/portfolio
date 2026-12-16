@@ -16,6 +16,10 @@ export async function generateMetadata() {
   return {
     title,
     description,
+    alternates: {
+      canonical: `https://${baseURL}/blog`,
+      types: { "application/rss+xml": "/blog/rss.xml" },
+    },
     openGraph: {
       title,
       description,
@@ -62,27 +66,31 @@ export default function Blog() {
             headline: blog.title,
             description: blog.description,
             url: `https://${baseURL}/blog`,
-            image: `${baseURL}/og?title=${encodeURIComponent(blog.title)}`,
+            image: `https://${baseURL}/og?title=${encodeURIComponent(blog.title)}`,
             author: {
               "@type": "Person",
               name: person.name,
               image: {
                 "@type": "ImageObject",
-                url: `${baseURL}${person.avatar}`,
+                url: `https://${baseURL}${person.avatar}`,
               },
             },
           }),
         }}
       />
-      <CardStack>
+      <CardStack deck={false}>
         <Card tone="paper" label="Index" className={styles.head}>
           <SectionHeader
             idx="BLOG"
+            level={1}
             label="Engineering & research notes"
             meta={`${posts.length} posts`}
             title={blog.title}
             sub="Frontier training data and hard tasks, evals, RAG, agents, MLOps, and the failures that taught me something."
           />
+          <h2 className={`t-caps ${styles.sub}`}>Latest</h2>
+          <PostList range={[1, 5]} />
+          <h2 className={`t-caps ${styles.sub}`}>Browse by topic</h2>
           <ol className={styles.toc}>
             {tags.map(([tag, count], i) => (
               <li key={tag}>

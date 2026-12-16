@@ -131,7 +131,7 @@ export function ConfidenceGate() {
                 <div className={`${s.barFill} ${ship ? (g.ok ? s.barPick : s.barWrong) : ""}`} style={{ width: `${g.support * 100}%` }} />
                 <div className={s.barMark} style={{ left: `${t * 100}%` }} />
               </div>
-              <b className={ship ? (g.ok ? s.amber : s.bad) : s.dim} style={{ fontSize: 11 }}>
+              <b className={ship ? (g.ok ? s.amber : s.bad) : s.dim} style={{ fontSize: "max(var(--fig-min, 0px), 11px)" }}>
                 {ship ? (g.ok ? "ships ✓" : "ships ✗") : "asks"}
               </b>
             </div>

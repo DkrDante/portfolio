@@ -10,6 +10,11 @@
   gap: 24px;
 }
 
+/* plain pages: cards size to their content */
+.list .view > :global(.t-card) {
+  min-height: 0;
+}
+
 /* horizontal deck: the view pins below the nav, cards slide in from the right */
 .deck {
   position: relative;

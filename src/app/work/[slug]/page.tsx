@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { CustomMDX } from "@/components/mdx";
 import { getPosts } from "@/app/utils/utils";
-import { AvatarGroup, Button, Column, Flex, Heading, SmartImage, Text } from "@/once-ui/components";
+import { Button, Column, Heading, SmartImage } from "@/once-ui/components";
 import { baseURL } from "@/app/resources";
 import { person } from "@/app/resources/content";
 import { formatDate } from "@/app/utils/formatDate";
@@ -12,6 +12,9 @@ interface WorkParams {
     slug: string;
   };
 }
+
+// only the posts that exist; anything else is a real 404
+export const dynamicParams = false;
 
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
   const posts = getPosts(["src", "app", "work", "projects"]);
@@ -35,13 +38,14 @@ export function generateMetadata({ params: { slug } }: WorkParams) {
     image,
     team,
   } = post.metadata;
-  let ogImage = image ? `https://${baseURL}${image}` : `https://${baseURL}/og?title=${title}`;
+  let ogImage = image ? `https://${baseURL}${image}` : `https://${baseURL}/og?title=${encodeURIComponent(title)}`;
 
   return {
     title,
     description,
     images,
     team,
+    alternates: { canonical: `https://${baseURL}/work/${post.slug}` },
     openGraph: {
       title,
       description,
@@ -70,11 +74,6 @@ export default function Project({ params }: WorkParams) {
     notFound();
   }
 
-  const avatars =
-    post.metadata.team?.map((person) => ({
-      src: person.avatar,
-    })) || [];
-
   return (
     <Column as="section" maxWidth="m" horizontal="center" gap="l">
       <script
@@ -90,7 +89,7 @@ export default function Project({ params }: WorkParams) {
             description: post.metadata.summary,
             image: post.metadata.image
               ? `https://${baseURL}${post.metadata.image}`
-              : `https://${baseURL}/og?title=${post.metadata.title}`,
+              : `https://${baseURL}/og?title=${encodeURIComponent(post.metadata.title)}`,
             url: `https://${baseURL}/work/${post.slug}`,
             author: {
               "@type": "Person",
@@ -104,23 +103,21 @@ export default function Project({ params }: WorkParams) {
           Projects
         </Button>
         <Heading variant="display-strong-s">{post.metadata.title}</Heading>
+        <span className="t-caps t-dim">
+          {formatDate(post.metadata.publishedAt)} ·{" "}
+          {Math.max(1, Math.round(post.content.split(/\s+/).length / 220))} min read
+        </span>
       </Column>
       {post.metadata.images.length > 0 && (
         <SmartImage
           priority
           aspectRatio="16 / 9"
           radius="m"
-          alt="image"
+          alt={`${post.metadata.title}: cover`}
           src={post.metadata.images[0]}
         />
       )}
       <Column style={{ margin: "auto" }} as="article" maxWidth="s">
-        <Flex gap="12" marginBottom="24" vertical="center">
-          {post.metadata.team && <AvatarGroup reverse avatars={avatars} size="m" />}
-          <Text variant="body-default-s" onBackground="neutral-weak">
-            {formatDate(post.metadata.publishedAt)}
-          </Text>
-        </Flex>
         <CustomMDX source={post.content} />
       </Column>
       <ScrollToHash />

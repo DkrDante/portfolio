@@ -1,11 +1,16 @@
 import { MDXRemote, MDXRemoteProps } from "next-mdx-remote/rsc";
 import React, { ReactNode } from "react";
+import Link from "next/link";
 
-import { SmartImage, SmartLink, Text } from "@/once-ui/components";
+import { SmartImage, Text } from "@/once-ui/components";
 import { CodeBlock } from "@/once-ui/modules";
 import { HeadingLink } from "@/components";
-import * as viz from "@/components/blog/viz";
-import { SolveRateHistogram } from "@/components/home/SolveRateHistogram";
+import { figures } from "@/components/blog/viz/figures";
+import dynamic from "next/dynamic";
+
+const SolveRateHistogram = dynamic(() =>
+  import("@/components/home/SolveRateHistogram").then((m) => m.SolveRateHistogram),
+);
 
 import { TextProps } from "@/once-ui/interfaces";
 import { SmartImageProps } from "@/once-ui/components/SmartImage";
@@ -45,9 +50,9 @@ type CustomLinkProps = React.AnchorHTMLAttributes<HTMLAnchorElement> & {
 function CustomLink({ href, children, ...props }: CustomLinkProps) {
   if (href.startsWith("/")) {
     return (
-      <SmartLink href={href} {...props}>
+      <Link href={href} {...props}>
         {children}
-      </SmartLink>
+      </Link>
     );
   }
 
@@ -143,7 +148,7 @@ const components = {
   Table,
   CodeBlock,
   SolveRateHistogram,
-  ...viz,
+  ...figures,
 };
 
 type CustomMDXProps = MDXRemoteProps & {

@@ -6,6 +6,12 @@
    together, so the page fills more of the window while lines stay about
    the same number of characters long. */
 .post {
+  /* long paths and identifiers in inline code may break instead of
+     pushing the page sideways on phones */
+  article :not(pre) > code {
+    overflow-wrap: anywhere;
+  }
+
   article li {
     font-size: calc(1rem * var(--font-size-body-multiplier, 1));
   }
@@ -19,6 +25,13 @@
     --font-size-body-multiplier: 1.25;
     max-width: 960px !important;
   }
+}
+
+.sub {
+  margin: 8px 0 -8px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink72);
 }
 
 .toc {
