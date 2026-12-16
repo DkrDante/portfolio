@@ -19,6 +19,14 @@
 body.e-body {
   /* every component that reads these now gets Manrope */
   --font-primary: var(--font-display);
+  --font-secondary: var(--font-display);
+  --font-tertiary: var(--font-code);
+  --font-wordmark: var(--font-code);
+  /* once-ui resolves its families on :root, so restate them here */
+  --font-family-body: var(--font-display);
+  --font-family-heading: var(--font-display);
+  --font-family-label: var(--font-code);
+  --font-family-code: var(--font-code);
   --t-sans: var(--font-display), system-ui, -apple-system, sans-serif;
   --t-display: var(--font-display), system-ui, sans-serif;
   --e-sans: var(--font-display), system-ui, -apple-system, sans-serif;
@@ -670,4 +678,211 @@ html[data-reveal] .e-reveal.is-in {
   position: absolute;
   inset: 0;
   will-change: transform;
+}
+
+/* ─────────── reading progress (ReadingProgress.tsx) ─────────── */
+
+.e-progress {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--amber);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  opacity: 0;
+  transition: opacity 0.3s;
+
+  &[data-on="1"] {
+    opacity: 1;
+  }
+}
+
+/* ─────────── sound switch (SoundToggle.tsx) ─────────── */
+
+.e-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+
+  &:hover,
+  &:focus-visible,
+  &[aria-pressed="true"] {
+    opacity: 1;
+  }
+}
+
+.e-sound-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+
+  i {
+    display: block;
+    width: 2px;
+    height: 2px;
+    background: currentColor;
+    transition: height 0.3s var(--e-ease);
+  }
+  &[data-on] i {
+    animation: e-level 0.9s ease-in-out infinite alternate;
+  }
+  &[data-on] i:nth-child(2) {
+    animation-delay: -0.3s;
+  }
+  &[data-on] i:nth-child(3) {
+    animation-delay: -0.6s;
+  }
+  &[data-on] i:nth-child(4) {
+    animation-delay: -0.15s;
+  }
+}
+
+@keyframes e-level {
+  from {
+    height: 2px;
+  }
+  to {
+    height: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .e-sound-bars[data-on] i {
+    animation: none;
+    height: 7px;
+  }
+}
+
+/* ─────────── layout grid (GridOverlay.tsx) ─────────── */
+
+.e-grid {
+  position: fixed;
+  z-index: 8000;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+
+  html[data-grid] & {
+    display: block;
+  }
+}
+
+.e-grid-cols {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 24px);
+  height: 100%;
+
+  span {
+    position: relative;
+    background: rgba(255, 176, 0, 0.07);
+    border-left: 1px solid rgba(255, 176, 0, 0.3);
+    border-right: 1px solid rgba(255, 176, 0, 0.3);
+  }
+  i {
+    position: absolute;
+    bottom: 14px;
+    left: 6px;
+    font: normal 400 10px/1 var(--e-mono);
+    color: var(--amber);
+  }
+  @media (max-width: 700px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    span:nth-child(n + 5) {
+      display: none;
+    }
+  }
+}
+
+/* ─────────── at a glance + numbered record (project pages) ─────────── */
+
+.e-record {
+  counter-reset: rec;
+
+  > h2,
+  > div:has(> h2) {
+    counter-increment: rec;
+  }
+  > h2::before,
+  > div:has(> h2) > h2::before {
+    content: counter(rec, decimal-leading-zero);
+    display: block;
+    margin-bottom: 14px;
+    font: 400 11px/1 var(--e-mono);
+    letter-spacing: 0.12em;
+    color: var(--accent-text);
+  }
+}
+
+/* ─────────── try-it buttons (/colophon) ─────────── */
+
+.e-try-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+}
+
+.e-try {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0 10px;
+  border: 0;
+  border-bottom: 1px solid var(--rule-strong);
+  background: none;
+  color: var(--fg);
+  font: 400 12px/1 var(--e-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.25s;
+
+  &:hover,
+  &:focus-visible,
+  &[aria-pressed="true"] {
+    border-color: var(--amber);
+  }
+  kbd {
+    padding: 2px 6px;
+    border: 1px solid var(--rule-strong);
+    font: inherit;
+    color: var(--fg3);
+  }
+}
+
+.e-try-plain {
+  opacity: 1;
+}
+
+.e-try-sq {
+  width: 7px;
+  height: 7px;
+  background: var(--fg3);
+  transition: background 0.25s;
+
+  .e-try:hover &,
+  .e-try[aria-pressed="true"] & {
+    background: var(--amber);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .e-hb-bar,
+  [data-hb] > [data-row] {
+    transition: none;
+  }
 }

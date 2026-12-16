@@ -6,6 +6,7 @@ const routes = {
   "/work": true,
   "/blog": true,
   "/contact": true,
+  "/colophon": true,
   "/gallery": false,
 };
 

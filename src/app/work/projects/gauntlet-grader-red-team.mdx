@@ -4,6 +4,13 @@ publishedAt: "2026-11-29"
 summary: "An open-source harness that attacks test-suite graders and LLM judges with known cheats, lets a local model invent new ones, and checks that correct answers still pass. The usual pytest setup lost to 7 of 10 attacks, and a small LLM judge gave a wrong answer 400 out of 10."
 images: []
 link: "https://github.com/DkrDante/gauntlet"
+glance:
+  - value: "7/10"
+    label: "known attacks that beat a plain pytest grader"
+  - value: "400/10"
+    label: "score a prompt-injected answer got from a small LLM judge"
+  - value: "41"
+    label: "tests, with zero runtime dependencies"
 team:
   - name: "Yashvardhan Singh"
     role: "Engineer"

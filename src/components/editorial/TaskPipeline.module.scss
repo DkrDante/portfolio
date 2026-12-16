@@ -1,0 +1,254 @@
+.wrap {
+  display: grid;
+  gap: 28px;
+}
+
+.flow {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.step {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  width: 100%;
+  padding: 18px 14px 18px 0;
+  border: 0;
+  background: none;
+  color: var(--fg2);
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.3s;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--fg);
+  }
+}
+
+.sq {
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--fg3);
+  background: var(--night);
+  transition:
+    background 0.3s,
+    border-color 0.3s,
+    transform 0.4s var(--e-ease);
+
+  [data-done] & {
+    border-color: var(--fg2);
+    background: var(--fg3);
+  }
+  [data-on] & {
+    border-color: var(--amber);
+    background: var(--amber);
+    transform: scale(1.35);
+  }
+}
+
+.n {
+  font: 400 11px/1 var(--e-mono);
+  letter-spacing: 0.1em;
+  color: var(--fg3);
+
+  [data-on] & {
+    color: var(--amber);
+  }
+}
+
+.name {
+  font: 500 clamp(19px, 1.7vw, 26px) / 1.05 var(--e-sans);
+  letter-spacing: -0.03em;
+  color: inherit;
+
+  [data-on] & {
+    color: var(--fg);
+  }
+}
+
+.meta {
+  font: 400 11px/1.4 var(--e-mono);
+  letter-spacing: 0.04em;
+  color: var(--fg3);
+}
+
+/* the line from this node's square to the next one */
+.wire {
+  position: absolute;
+  top: 23px;
+  left: 18px;
+  right: 6px;
+  height: 1px;
+  background: var(--rule-strong);
+  overflow: hidden;
+}
+
+.packet {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 18px;
+  height: 3px;
+  background: var(--amber);
+  animation: travel 2.2s linear infinite;
+}
+
+@keyframes travel {
+  from {
+    transform: translateX(-20px);
+  }
+  to {
+    transform: translateX(calc(20vw + 20px));
+  }
+}
+
+/* the return path: rework goes back to the spec */
+.loop {
+  display: grid;
+  gap: 10px;
+  margin-top: -6px;
+}
+
+.loopLine {
+  position: relative;
+  height: 14px;
+  margin: 0 6px 0 5px;
+  border: 1px dashed var(--rule-strong);
+  border-top: 0;
+  overflow: hidden;
+}
+
+.loopPacket {
+  position: absolute;
+  bottom: -1px;
+  right: 0;
+  width: 14px;
+  height: 3px;
+  background: var(--fg3);
+  animation: back 5.5s linear infinite;
+}
+
+@keyframes back {
+  from {
+    transform: translateX(20px);
+  }
+  to {
+    transform: translateX(-100vw);
+  }
+}
+
+.loopLabel {
+  font: 400 11px/1.4 var(--e-mono);
+  letter-spacing: 0.04em;
+  color: var(--fg3);
+}
+
+.detail {
+  display: grid;
+  grid-template-columns: minmax(80px, 1fr) minmax(0, 4fr);
+  gap: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+}
+
+.detailN {
+  font: 400 11px/1.6 var(--e-mono);
+  letter-spacing: 0.1em;
+  color: var(--amber);
+}
+
+.detailBody {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  animation: rise 0.5s var(--e-ease);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.detailTitle {
+  margin: 0;
+  font: 500 clamp(24px, 2.4vw, 36px) / 1.05 var(--e-sans);
+  letter-spacing: -0.035em;
+  color: var(--fg);
+}
+
+.detailText {
+  margin: 0;
+  max-width: 58ch;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--fg2);
+}
+
+@media (max-width: 800px) {
+  .flow {
+    grid-template-columns: 1fr;
+  }
+  .node {
+    grid-template-columns: 11px 3ch 1fr;
+    align-items: center;
+    column-gap: 14px;
+    padding: 12px 0;
+  }
+  .meta {
+    grid-column: 3;
+  }
+  .wire {
+    top: 30px;
+    bottom: -18px;
+    left: 5px;
+    right: auto;
+    width: 1px;
+    height: auto;
+  }
+  .packet {
+    width: 3px;
+    height: 14px;
+    left: -1px;
+    animation-name: travelDown;
+  }
+  .loop {
+    display: none;
+  }
+  .detail {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+@keyframes travelDown {
+  from {
+    transform: translateY(-16px);
+  }
+  to {
+    transform: translateY(80px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .packet,
+  .loopPacket {
+    animation: none;
+    opacity: 0;
+  }
+}

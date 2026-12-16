@@ -4,7 +4,15 @@ import { useEffect, useState } from "react";
 import styles from "./Toc.module.scss";
 
 /** Sticky contents list; marks the section being read. */
-export function Toc({ items, label }: { items: { id: string; text: string }[]; label: string }) {
+export function Toc({
+  items,
+  label,
+  numbered = false,
+}: {
+  items: { id: string; text: string }[];
+  label: string;
+  numbered?: boolean;
+}) {
   const [active, setActive] = useState<string | null>(null);
 
   useEffect(() => {
@@ -27,9 +35,10 @@ export function Toc({ items, label }: { items: { id: string; text: string }[]; l
     <nav className={styles.toc} aria-label={label}>
       <span className="e-label">{label}</span>
       <ol>
-        {items.map((i) => (
+        {items.map((i, n) => (
           <li key={i.id}>
             <a href={`#${i.id}`} aria-current={active === i.id ? "location" : undefined}>
+              {numbered && <span className={styles.num}>{String(n + 1).padStart(2, "0")}</span>}
               {i.text}
             </a>
           </li>

@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import styles from "@/components/Header.module.scss";
 import { person, social } from "@/app/resources/content";
 import { NAV, type Featured } from "@/components/editorial/nav";
+import { SoundToggle } from "@/components/editorial/SoundToggle";
 
 function Clock({ timeZone }: { timeZone: string }) {
   const [t, setT] = useState("");
@@ -85,6 +86,7 @@ export function Header({ featured }: { featured?: Featured }) {
         </nav>
 
         <div className={styles.right}>
+          <SoundToggle className={styles.sound} />
           <span className={styles.clock} title="Local time, India">
             <Clock timeZone={person.location} /> IST
           </span>

@@ -5,6 +5,7 @@ import { getPosts } from "@/app/utils/utils";
 import Link from "next/link";
 import { getNotes, headings, formatShort } from "@/components/editorial/data";
 import { Toc } from "@/components/editorial/Toc";
+import { ReadingProgress } from "@/components/editorial/ReadingProgress";
 import { baseURL } from "@/app/resources";
 import { person } from "@/app/resources/content";
 import ScrollToHash from "@/components/ScrollToHash";
@@ -170,6 +171,7 @@ export default function Blog({ params }: BlogParams) {
         </div>
       </nav>
       <ScrollToHash />
+      <ReadingProgress />
     </>
   );
 }

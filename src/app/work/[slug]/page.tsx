@@ -5,6 +5,8 @@ import Link from "next/link";
 import { getProjects, headings, readMins } from "@/components/editorial/data";
 import { ProjectArt } from "@/components/editorial/ProjectArt";
 import { Toc } from "@/components/editorial/Toc";
+import { CountUp } from "@/components/editorial/CountUp";
+import { ReadingProgress } from "@/components/editorial/ReadingProgress";
 import styles from "./project.module.scss";
 import { baseURL } from "@/app/resources";
 import { person } from "@/app/resources/content";
@@ -77,6 +79,8 @@ export default function Project({ params }: WorkParams) {
   const p = projects[i];
   const next = projects[(i + 1) % projects.length];
   const toc = headings(p.content);
+  // some write-ups number their own sections ("1. Why"); don't number them twice
+  const selfNumbered = toc.length > 0 && toc.every((t) => /^\d+[.)]\s/.test(t.text));
 
   return (
     <>
@@ -149,6 +153,27 @@ export default function Project({ params }: WorkParams) {
         </div>
       </section>
 
+      {p.glance.length > 0 && (
+        <section className={`${styles.glanceSec} e-sec`} data-tone="dark">
+          <div className="e-wrap">
+            <div className="e-ruler">
+              <span className="e-label">At a glance</span>
+              <span className="e-label">From the write-up below</span>
+            </div>
+            <ul className={styles.glance}>
+              {p.glance.map((g, n) => (
+                <li key={g.value + n} className="e-reveal" style={{ "--d": `${n * 0.08}s` } as React.CSSProperties}>
+                  <span className={styles.glanceValue}>
+                    <CountUp value={g.value} />
+                  </span>
+                  <span className={styles.glanceLabel}>{g.label}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
       {p.image && (
         <section className={styles.coverSec} data-tone="dark">
           <div className="e-wrap e-reveal">
@@ -160,9 +185,9 @@ export default function Project({ params }: WorkParams) {
       <section className={`${styles.bodySec} e-sec`} data-tone="dark">
         <div className={`${styles.bodyGrid} e-wrap`}>
           <aside className={styles.side}>
-            <Toc items={toc} label="On this page" />
+            <Toc items={toc} label="The record" numbered={!selfNumbered} />
           </aside>
-          <article className="e-prose">
+          <article className={selfNumbered ? "e-prose" : "e-prose e-record"}>
             <CustomMDX source={p.content} />
           </article>
         </div>
@@ -180,6 +205,7 @@ export default function Project({ params }: WorkParams) {
         </section>
       )}
       <ScrollToHash />
+      <ReadingProgress />
     </>
   );
 }

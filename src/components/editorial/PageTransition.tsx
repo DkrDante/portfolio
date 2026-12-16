@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { play } from "./sound";
 
 const STRIPS = 6;
 const COVER_MS = 520;
@@ -64,6 +65,7 @@ export function PageTransition() {
     if (!el) return router.push(to);
     if (label.current) label.current.textContent = `cd ${to.split(/[?#]/)[0]}`;
     el.dataset.state = "cover";
+    play("page");
     const covered = new Promise<void>((r) => window.setTimeout(r, COVER_MS));
     // never leave someone stuck behind the cover on a slow network
     const timer = window.setTimeout(() => {
