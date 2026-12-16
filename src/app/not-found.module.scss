@@ -5,10 +5,8 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  /* cancel the layout's padding so the photo reaches the edges */
-  margin: calc(-1 * var(--responsive-space-l));
-  width: calc(100% + 2 * var(--responsive-space-l));
-  min-height: calc(100svh - 56px);
+  width: 100%;
+  min-height: 100svh;
   background: var(--night);
   color: var(--bone);
 }
@@ -75,7 +73,7 @@
   min-height: inherit;
   max-width: 1440px;
   margin: 0 auto;
-  padding: clamp(48px, 10vh, 112px) clamp(20px, 4vw, 48px) 0;
+  padding: clamp(104px, 14vh, 150px) var(--gutter) 0;
 }
 
 .eyebrow {
@@ -185,7 +183,7 @@
 
 @media (max-width: 640px) {
   .page {
-    min-height: calc(100svh - 52px);
+    min-height: 100svh;
   }
   .photo {
     background-size: auto 92%;

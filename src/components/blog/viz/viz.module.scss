@@ -10,12 +10,12 @@
   color: var(--bone);
 }
 
-/* on wide screens, figures break out of the reading column */
-@media (min-width: 1200px) {
+/* on wide screens, figures break out of the reading column to the
+   right (the contents list sits on the left); only where there is room */
+@media (min-width: 1440px) {
   .fig {
     width: auto;
-    margin-left: -120px;
-    margin-right: -120px;
+    margin-right: -200px;
   }
 }
 

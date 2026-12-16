@@ -1,19 +1,15 @@
 import React from "react";
 import Link from "next/link";
 
-import { Projects } from "@/components/work/Projects";
-import { PostList } from "@/components/blog/PostList";
-import { SectionHeader } from "@/components/home/SectionHeader";
 import { SolveRateHistogram } from "@/components/home/SolveRateHistogram";
-import { Scramble } from "@/components/home/Scramble";
-import { Typeline } from "@/components/home/Typeline";
-import { Mailchimp } from "@/components";
-import { CardStack, Card } from "@/components/stack/CardStack";
+import { SlitPortrait } from "@/components/editorial/SlitPortrait";
+import { ScrollStatement } from "@/components/editorial/ScrollStatement";
+import { ProjectArt } from "@/components/editorial/ProjectArt";
+import { getNotes, getProjects, formatShort } from "@/components/editorial/data";
 
-import { baseURL, routes } from "@/app/resources";
-import { home, person, newsletter, social } from "@/app/resources/content";
+import { baseURL } from "@/app/resources";
+import { home, person } from "@/app/resources/content";
 import styles from "./home.module.scss";
-import { ContactTerminal } from "@/components/home/ContactTerminal";
 
 export async function generateMetadata() {
   const title = home.title;
@@ -40,29 +36,17 @@ export async function generateMetadata() {
   };
 }
 
-const PHRASES = [
-  "eval --suite rag-faithfulness --judge calibrated",
-  "author --task swe-hard --target-solve 0.10:0.30",
-  "verify --reward-hack-probes all",
-  "train --policy grpo --env sandboxed-repo",
-  "ship --to production --monitor drift",
-];
-
-/* tiny ASCII sketches for the focus cards */
-const SKETCH = [
-  ["query ─┬─ retrieve ─ verify ─┐", "       └─ abstain ◄──── low conf"],
-  ["push ─► ci ─► eval ─► load ═══►", "  ✗ regress   ✓ ship   ▒▒▓█ p99"],
-  ["eeg ∿∿∿∿╲╱∿∿∿╲╱∿∿∿∿ ─► state", "split: subject ✓  window ✗"],
-  ["█ agent · ◆ goal · # wall", "#  █ ─ ─ ─ ─ ─ ─ ─ ─ ◆  #"],
-];
-
-const LETTERS = ["A", "B", "C", "D"];
+const d = (s: number) => ({ "--d": `${s}s` }) as React.CSSProperties;
 
 export default function Home() {
-  const email = social.find((s) => s.icon === "email")?.link;
+  const projects = getProjects();
+  const featured = projects.find((p) => p.slug === "checkmate-state") ?? projects[0];
+  const rest = projects.filter((p) => p !== featured).slice(0, 6);
+  const notes = getNotes();
+  const [latest, ...more] = notes;
 
   return (
-    <div className={styles.page}>
+    <>
       <script
         type="application/ld+json"
         suppressHydrationWarning
@@ -77,217 +61,263 @@ export default function Home() {
             publisher: {
               "@type": "Person",
               name: person.name,
-              image: {
-                "@type": "ImageObject",
-                url: `https://${baseURL}${person.avatar}`,
-              },
+              image: { "@type": "ImageObject", url: `https://${baseURL}${person.avatar}` },
             },
           }),
         }}
       />
 
-      <CardStack>
-        {/* ═══ HERO: the paper sheet ═══ */}
-        <Card tone="paper" label="Intro" className={styles.hero}>
-          <div className={`${styles.heroTop} t-caps t-rise`}>
-            <span>AI/ML engineer · evals · RL tasks · robotics</span>
-            <span className="t-rule" aria-hidden />
-            <span className={styles.status}>
-              <span className={styles.dot} aria-hidden /> available for
-              collaborations
-            </span>
+      {/* ═══ HERO ═══ */}
+      <section className={styles.hero} data-tone="dark">
+        <SlitPortrait src="/images/lost.webp" className={styles.portrait} alignX={0.86} scale={1.08} />
+        <div className={`${styles.heroInner} e-wrap`}>
+          <div className={`${styles.heroTop} e-ruler e-reveal`}>
+            <span className="e-label">AI/ML engineer</span>
+            <span className="e-label">Evals · RL tasks · Robotics</span>
           </div>
 
-          <h1
-            className={`t-display ${styles.headline} t-rise`}
-            style={{ "--d": ".08s" } as React.CSSProperties}
-          >
-            {home.headline}
+          <h1 className={`${styles.heroTitle} e-display`}>
+            <span className="e-line e-reveal">I build AI systems</span>
+            <span className="e-line e-in1 e-reveal" style={d(0.08)}>
+              that hold up outside
+            </span>
+            <span className="e-line e-in2 e-reveal" style={d(0.16)}>
+              the notebook<span className="e-dot" aria-hidden />
+            </span>
           </h1>
 
-          <div className={styles.heroBody}>
-            <p
-              className={`t-sub ${styles.lede} t-rise`}
-              style={{ "--d": ".18s" } as React.CSSProperties}
-            >
+          <div className={styles.heroFoot}>
+            <a href="#what" className={`${styles.scroll} e-label`}>
+              <i aria-hidden />
+              Scroll
+            </a>
+            <p className={`${styles.heroLede} e-lede e-reveal`} style={d(0.3)}>
               {home.subline}
             </p>
-            <div
-              className={`${styles.ctas} t-rise`}
-              style={{ "--d": ".28s" } as React.CSSProperties}
-            >
-              <Link href="/work" className="t-btn">
-                <Scramble text="See the work" />{" "}
-                <span className="t-arr">→</span>
-              </Link>
-              <a href="#writing" className="t-btn t-btn--ghost">
-                <Scramble text="Read the notes" />{" "}
-                <span className="t-arr">↓</span>
-              </a>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ 01 WHAT I BUILD ═══ */}
+      <section id="what" className="e-sec" data-tone="dark">
+        <div className="e-wrap">
+          <div className="e-ruler e-reveal">
+            <span className="e-label">
+              <b>01</b> / What I build
+            </span>
+            <span className="e-label">{home.focus.items.length} tracks</span>
+          </div>
+          <h2 className={`${styles.mixed} e-h2 e-reveal`}>
+            <span className={styles.dim}>Systems that survive</span>
+            <br />
+            contact with real data<span className="e-dot" aria-hidden />
+          </h2>
+          <ol className={styles.tracks}>
+            {home.focus.items.map((item, i) => (
+              <li key={item.title} className="e-reveal" style={d(i * 0.06)}>
+                <span className="e-label">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="e-h3">{item.title}</h3>
+                <p className="e-body-text">{item.description}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ═══ 02 HARD TASKS ═══ */}
+      <section className={`e-sec ${styles.calib}`} data-tone="dark">
+        <div className={`${styles.calibGrid} e-wrap`}>
+          <div className={styles.calibText}>
+            <span className="e-label e-reveal">
+              <b>02</b> / Hard tasks, on purpose
+            </span>
+            <h2 className="e-h2 e-reveal">
+              <span className="e-line">A task the model</span>
+              <span className="e-line e-in1">always solves</span>
+              <span className="e-line">
+                teaches it nothing<span className="e-dot" aria-hidden />
+              </span>
+            </h2>
+            <p className="e-lede e-reveal">
+              I write about <strong>how evaluation and RL tasks for frontier models get made</strong>. The craft is
+              calibration: a useful task is one the model solves <strong>sometimes, but not often</strong>.
+            </p>
+            <dl className={`${styles.bands} e-reveal`}>
+              <div>
+                <dt className="e-label">0%</dt>
+                <dd>No successes means no gradient. Usually the task, or its grader, is broken.</dd>
+              </div>
+              <div>
+                <dt className="e-label">Sweet spot</dt>
+                <dd>The model sometimes finds the path. Every success is a strong, rare signal.</dd>
+              </div>
+              <div>
+                <dt className="e-label">100%</dt>
+                <dd>Already learned. It burns compute and teaches nothing new.</dd>
+              </div>
+            </dl>
+            <Link href="/blog/calibrating-task-difficulty-for-rl" className="e-link e-reveal">
+              Why the band works <span className="e-arr">→</span>
+            </Link>
+          </div>
+          <div className={`${styles.calibFig} e-reveal`} style={d(0.1)}>
+            <SolveRateHistogram />
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ FEATURED PROJECT ═══ */}
+      {featured && (
+        <section className="e-sec" data-tone="dark">
+          <div className="e-wrap">
+            <span className="e-label e-reveal">
+              <b>Selected</b> / {featured.kind}
+            </span>
+            <div className={styles.featHead}>
+              <h2 className={`${styles.featName} e-display e-reveal`}>
+                {featured.name}
+                <span className="e-dot" aria-hidden />
+              </h2>
+              <div className={`${styles.featSide} e-reveal`} style={d(0.1)}>
+                {featured.tagline && <p className="e-lede">{featured.tagline}</p>}
+                <p className="e-body-text">{featured.summary}</p>
+                <Link href={featured.href} className="e-link">
+                  View project <span className="e-arr">→</span>
+                </Link>
+              </div>
+            </div>
+            <Link href={featured.href} className={`${styles.featArt} e-reveal`} aria-label={`${featured.name}: view project`}>
+              <ProjectArt project={featured} sizes="(max-width: 760px) 100vw, 90vw" />
+            </Link>
+          </div>
+        </section>
+      )}
+
+      {/* ═══ PROJECT INDEX ═══ */}
+      <section className={`e-sec ${styles.tight}`} data-tone="dark">
+        <div className="e-wrap">
+          <div className="e-ruler">
+            <span className="e-label">
+              <b>03</b> / Projects
+            </span>
+            <span className="e-label">{projects.length} in all</span>
+          </div>
+          <ol className={styles.index}>
+            {rest.map((p, i) => (
+              <li key={p.slug} className="e-reveal" style={d(i * 0.04)}>
+                <Link href={p.href}>
+                  <span className="e-label">{String(i + 1).padStart(2, "0")}</span>
+                  <span className={styles.indexName}>{p.name}</span>
+                  <span className={styles.indexKind}>{p.kind}</span>
+                  <span className={`${styles.indexYear} e-label`}>{p.wip ? "In progress" : p.year}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+          <div className={styles.more}>
+            <Link href="/work" className="e-link">
+              All projects <span className="e-arr">→</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ RECOGNITION ═══ */}
+      <section className="e-sec" data-tone="dark">
+        <div className="e-wrap">
+          <span className="e-label e-reveal">Recognition</span>
+          <p className={`${styles.recog} e-reveal`}>
+            Winner of <b>HACKSTAR 2025</b>; a top-five college finalist at the <b>Smart India Hackathon</b>; <b>three
+            full-stack products</b> shipped to production; and social media &amp; marketing lead for{" "}
+            <b>GDG Chennai</b> across ten-plus events<span className="e-dot" aria-hidden />
+          </p>
+        </div>
+      </section>
+
+      {/* ═══ STATEMENT ═══ */}
+      <section className={`e-sec ${styles.statementSec}`} data-tone="dark">
+        <div className="e-wrap">
+          <span className="e-label">How I work</span>
+          <ScrollStatement
+            className={styles.statement}
+            text="Measure before you believe. Models get evals, not vibes. Services get load until they break, not one happy-path request."
+          />
+        </div>
+      </section>
+
+      {/* ═══ WRITING ═══ */}
+      <section className="e-sec" data-tone="light">
+        <div className="e-wrap">
+          <div className={styles.writeHead}>
+            <h2 className="e-display e-reveal">
+              <span className="e-line">Notes from</span>
+              <span className="e-line e-in1">
+                the bench<span className="e-dot" aria-hidden />
+              </span>
+            </h2>
+            <div className={`${styles.writeSide} e-reveal`} style={d(0.1)}>
+              <p className="e-lede">Frontier training data, evals, RAG, agents, and the bugs that taught me something.</p>
+              <span className="e-label">
+                {notes.length} notes · newest {formatShort(latest.date)}
+              </span>
             </div>
           </div>
 
-          <div
-            className={`${styles.term} t-rise`}
-            style={{ "--d": ".38s" } as React.CSSProperties}
-          >
-            <Typeline phrases={PHRASES} prefix="yash@lab:~$" />
-          </div>
+          <Link href={latest.href} className={`${styles.latest} e-reveal`}>
+            <span className="e-label">
+              <b>{latest.n}</b> · Latest · {latest.tag}
+            </span>
+            <span className={styles.latestTitle}>{latest.title}</span>
+            <span className={styles.latestSum}>{latest.summary}</span>
+            <span className="e-label">
+              {formatShort(latest.date)} · {latest.mins} min read
+            </span>
+          </Link>
 
-          <ul className={styles.facts}>
-            {home.highlights.map((h) => (
-              <li key={h.label} className="t-chip">
-                <b>●</b>
-                {h.value} · {h.label}
+          <ol className={styles.notes}>
+            {more.slice(0, 5).map((n, i) => (
+              <li key={n.slug} className="e-reveal" style={d(i * 0.04)}>
+                <Link href={n.href}>
+                  <span className="e-label">{n.n}</span>
+                  <span className={styles.noteMain}>
+                    <span className={styles.noteTitle}>{n.title}</span>
+                    <span className={styles.noteSum}>{n.summary}</span>
+                  </span>
+                  <span className={`${styles.noteTag} e-label`}>{n.tag}</span>
+                  <span className={`${styles.noteDate} e-label`}>{formatShort(n.date)}</span>
+                </Link>
               </li>
             ))}
-          </ul>
-        </Card>
-
-        {/* ═══ 01 FOCUS ═══ */}
-        <Card label="What I build" className={styles.section}>
-          <SectionHeader
-            idx="01"
-            label="What I build"
-            meta="4 tracks"
-            title="Systems that survive contact with real data."
-            sub={
-              <>
-                Most of my work sits where models meet messy inputs:{" "}
-                <strong>retrieval</strong>, <strong>evaluation</strong>,{" "}
-                <strong>signals from the body</strong> and{" "}
-                <strong>robots that can't afford to guess</strong>.
-              </>
-            }
-          />
-          <div className={styles.focus}>
-            {home.focus.items.map((item, i) => (
-              <article key={item.title} className={styles.card}>
-                <div className={`${styles.cardTop} t-caps`}>
-                  <span className="t-amber">{LETTERS[i]}</span>
-                  <span className="t-rule" aria-hidden />
-                  <span className="t-dim">0{i + 1}</span>
-                </div>
-                <pre className={styles.sketch} aria-hidden>
-                  {SKETCH[i].join("\n")}
-                </pre>
-                <h3 className={styles.cardTitle}>{item.title}</h3>
-                <p className={styles.cardText}>{item.description}</p>
-              </article>
-            ))}
+          </ol>
+          <div className={styles.more}>
+            <Link href="/blog" className="e-link">
+              All notes <span className="e-arr">→</span>
+            </Link>
           </div>
-        </Card>
+        </div>
+      </section>
 
-        {/* ═══ 02 CALIBRATION ═══ */}
-        <Card label="Hard tasks" tone="night" className={styles.section}>
-          <SectionHeader
-            idx="02"
-            label="Hard tasks, on purpose"
-            meta="frontier training"
-            title="A task the model always solves teaches it nothing."
-            sub={
-              <>
-                I write about{" "}
-                <strong>
-                  how evaluation and RL tasks for frontier models get made
-                </strong>
-                . The craft is calibration: a useful task is one the model
-                solves <strong>sometimes, but not often</strong>. Hover the
-                columns of this illustrative pool.
-              </>
-            }
-          />
-          <div className={styles.calib}>
-            <SolveRateHistogram />
-            <aside className={styles.calibNotes}>
-              <ol>
-                <li>
-                  <span className="t-idx">
-                    0%
-                  </span>
-                  <p>
-                    No successes means no gradient. Usually it means the task,
-                    or its grader, is broken.
-                  </p>
-                </li>
-                <li>
-                  <span className="t-idx">
-                    sweet spot
-                  </span>
-                  <p>
-                    The model sometimes finds the path. Every success is a
-                    strong, rare learning signal.
-                  </p>
-                </li>
-                <li>
-                  <span className="t-idx">
-                    100%
-                  </span>
-                  <p>
-                    Already learned. It burns compute and teaches nothing new.
-                  </p>
-                </li>
-              </ol>
-              <Link
-                href="/blog/calibrating-task-difficulty-for-rl"
-                className="t-btn t-btn--ghost"
-              >
-                <Scramble text="Why the band works" />{" "}
-                <span className="t-arr">→</span>
-              </Link>
-            </aside>
-          </div>
-        </Card>
-
-        {/* ═══ 03 WORK ═══ */}
-        <Card label="Work" className={styles.section}>
-          <SectionHeader
-            idx="03"
-            label="Selected work"
-            meta={<Link href="/work">all projects →</Link>}
-            title="Shipped, measured, written up."
-          />
-          <div className={styles.work}>
-            <Projects range={[1, 2]} />
-          </div>
-        </Card>
-
-        {/* ═══ 04 WRITING ═══ */}
-        {routes["/blog"] && (
-          <Card
-            label="Writing"
-            tone="night"
-            className={styles.section}
-            id="writing"
-          >
-            <SectionHeader
-              idx="04"
-              label="Writing"
-              meta={<Link href="/blog">all notes →</Link>}
-              title="Notes from the bench."
-              sub="Frontier training data, evals, RAG, agents and the bugs that taught me something."
-            />
-            <PostList range={[1, 6]} />
-          </Card>
-        )}
-
-        {/* ═══ CLOSING CTA ═══ */}
-        <Card label="Contact" className={styles.closing}>
-          <p className={`${styles.prompt} t-mono`}>
-            <span className="t-amber">&gt;</span>contact --yash
-            <span className="t-cursor" aria-hidden>
-              █
+      {/* ═══ ABOUT TEASER ═══ */}
+      <section className={`e-sec ${styles.aboutSec}`} data-tone="light">
+        <div className={`${styles.aboutGrid} e-wrap`}>
+          <span className="e-label e-reveal">About</span>
+          <h2 className="e-h2 e-reveal">
+            <span className="e-line">The work starts</span>
+            <span className="e-line e-in1">
+              after the demo<span className="e-dot" aria-hidden />
             </span>
-          </p>
-          <p className="t-sub">
-            Building evals, RL environments, or an AI system that has to work on
-            the first real user? I'd like to hear about it.
-          </p>
-          <ContactTerminal fallbackEmail={email} />
-        </Card>
-      </CardStack>
-
-      {newsletter.display && <Mailchimp newsletter={newsletter} />}
-    </div>
+          </h2>
+          <div className={`${styles.aboutText} e-reveal`} style={d(0.1)}>
+            <p className="e-body-text">
+              I&apos;m an AI/ML engineer who likes the part of the work that starts after the demo: the evaluation,
+              the failure analysis, the pipeline that has to run again tomorrow.
+            </p>
+            <Link href="/about" className="e-link">
+              About me <span className="e-arr">→</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

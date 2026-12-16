@@ -1,0 +1,21 @@
+.statement {
+  margin: 0;
+  max-width: 20ch;
+  font: 500 clamp(38px, 5.2vw, 84px) / 1.02 var(--e-sans);
+  letter-spacing: -0.045em;
+  color: var(--fg);
+
+  span {
+    transition: color 0.35s ease;
+  }
+}
+
+.statement[data-live] span {
+  color: var(--fg3);
+  opacity: 0.55;
+}
+
+.statement[data-live] span[data-lit] {
+  color: var(--fg);
+  opacity: 1;
+}

@@ -1,0 +1,454 @@
+/* ═══════════════ EDITORIAL LAYER ═══════════════
+   Full-bleed sections that alternate night and paper, very large
+   staggered Manrope headlines ending in an amber square, small mono
+   labels on hairlines. Sits on top of terminal.scss, whose tokens the
+   post figures still use. */
+
+:root {
+  --paper: #ede7dc;
+  --paper2: #e3dccf;
+  --ink-soft: rgba(27, 22, 16, 0.74);
+  --ink-dim: #675d50; /* 5.2:1 on paper */
+  --amber-ink: #8f5200; /* amber that reads on paper, 5:1 */
+  --gutter: clamp(20px, 3.2vw, 48px);
+  --maxw: 1640px;
+  --sec-y: clamp(96px, 13vw, 200px);
+  --e-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.e-body {
+  /* every component that reads these now gets Manrope */
+  --font-primary: var(--font-display);
+  --t-sans: var(--font-display), system-ui, -apple-system, sans-serif;
+  --t-display: var(--font-display), system-ui, sans-serif;
+  --e-sans: var(--font-display), system-ui, -apple-system, sans-serif;
+  --e-mono: var(--font-code), ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  margin: 0;
+  /* html is a flex row (once-ui); without this the body grows to its widest child */
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--night);
+  color: var(--bone);
+  font-family: var(--e-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* the old CRT scanlines don't belong in the editorial look */
+body.e-body::before {
+  display: none;
+}
+
+.e-main {
+  flex: 1;
+  display: block;
+  width: 100%;
+}
+
+.e-skip {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 10px 14px;
+  background: var(--amber);
+  color: var(--ink);
+  font: 500 13px/1 var(--e-mono);
+  transform: translateY(-200%);
+  &:focus {
+    transform: none;
+  }
+}
+
+/* film grain over everything */
+.e-grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.055;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: e-grain 1s steps(4) infinite;
+}
+
+@keyframes e-grain {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-3%, 2%); }
+  50% { transform: translate(2%, -3%); }
+  75% { transform: translate(-2%, -1%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ─────────── tones ─────────── */
+
+[data-tone] {
+  position: relative;
+}
+
+[data-tone="dark"] {
+  background: var(--night);
+  color: var(--bone);
+  --fg: var(--bone);
+  --fg2: var(--bone72);
+  --fg3: var(--bone50);
+  --rule: var(--hair2);
+  --rule-strong: rgba(243, 234, 216, 0.32);
+  --accent: var(--amber);
+  --accent-text: var(--amber);
+}
+
+[data-tone="light"] {
+  background: var(--paper);
+  color: var(--ink);
+  --fg: var(--ink);
+  --fg2: var(--ink-soft);
+  --fg3: var(--ink-dim);
+  --rule: rgba(27, 22, 16, 0.16);
+  --rule-strong: rgba(27, 22, 16, 0.4);
+  --accent: var(--amber);
+  --accent-text: var(--amber-ink);
+
+  /* once-ui text inside light sections (post bodies, buttons) */
+  --neutral-on-background-strong: var(--ink);
+  --neutral-on-background-medium: var(--ink-soft);
+  --neutral-on-background-weak: var(--ink-dim);
+  --brand-on-background-strong: var(--ink);
+  --brand-on-background-medium: var(--amber-ink);
+  --accent-on-background-strong: var(--amber-ink);
+  --neutral-border-medium: rgba(27, 22, 16, 0.2);
+  --neutral-alpha-weak: rgba(27, 22, 16, 0.06);
+  --neutral-alpha-medium: rgba(27, 22, 16, 0.1);
+
+  ::selection {
+    background: var(--ink);
+    color: var(--paper);
+  }
+}
+
+.e-sec {
+  padding: var(--sec-y) var(--gutter);
+}
+
+.e-wrap {
+  width: 100%;
+  max-width: var(--maxw);
+  margin: 0 auto;
+}
+
+/* ─────────── type ─────────── */
+
+.e-label {
+  font: 500 11.5px/1.4 var(--e-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg3);
+}
+
+.e-label b,
+.e-label strong {
+  font-weight: 500;
+  color: var(--fg);
+}
+
+.e-display {
+  margin: 0;
+  font-family: var(--e-sans);
+  font-weight: 500;
+  font-size: clamp(54px, 9.2vw, 150px);
+  line-height: 0.92;
+  letter-spacing: -0.058em;
+  color: var(--fg);
+}
+
+.e-h2 {
+  margin: 0;
+  font-family: var(--e-sans);
+  font-weight: 500;
+  font-size: clamp(40px, 5.8vw, 96px);
+  line-height: 0.96;
+  letter-spacing: -0.05em;
+  color: var(--fg);
+}
+
+.e-h3 {
+  margin: 0;
+  font-family: var(--e-sans);
+  font-weight: 500;
+  font-size: clamp(26px, 2.5vw, 40px);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  color: var(--fg);
+}
+
+/* the second and third lines of a staggered headline */
+.e-line {
+  display: block;
+}
+.e-in1 {
+  padding-left: 1.2em;
+}
+.e-in2 {
+  padding-left: 2.4em;
+}
+@media (max-width: 640px) {
+  .e-in1,
+  .e-in2 {
+    padding-left: 0;
+  }
+}
+
+/* the amber full stop. A plain inline box (not inline-block), so the
+   line can never break between the last word and its stop. */
+.e-dot {
+  position: relative;
+  display: inline;
+  padding-left: 0.21em;
+}
+
+.e-dot::after {
+  content: "";
+  position: absolute;
+  left: 0.05em;
+  /* sit on the baseline: Manrope's descent is about 0.2em */
+  bottom: 0.2em;
+  width: 0.15em;
+  height: 0.15em;
+  background: var(--accent);
+}
+
+.e-dot--blink::after {
+  animation: e-blink 1.1s steps(1) infinite;
+}
+
+@keyframes e-blink {
+  50% { opacity: 0; }
+}
+
+.e-lede {
+  margin: 0;
+  font-family: var(--e-sans);
+  font-weight: 400;
+  font-size: clamp(18px, 1.55vw, 24px);
+  line-height: 1.35;
+  letter-spacing: -0.012em;
+  color: var(--fg2);
+}
+
+.e-lede strong,
+.e-lede b {
+  font-weight: 500;
+  color: var(--fg);
+}
+
+.e-body-text {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--fg2);
+}
+
+/* label row on a hairline: LEFT ··· RIGHT */
+.e-ruler {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* small uppercase link with an arrow */
+.e-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  font: 500 12px/1.2 var(--e-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule-strong);
+  transition: border-color 0.25s, color 0.25s;
+
+  .e-arr {
+    display: inline-block;
+    transition: transform 0.3s var(--e-ease);
+  }
+  &:hover,
+  &:focus-visible {
+    border-color: var(--accent);
+    .e-arr {
+      transform: translateX(4px);
+    }
+  }
+}
+
+/* ─────────── scroll reveal ───────────
+   Hidden only once the observer is running, so the server HTML and
+   no-JS visitors always see everything. */
+
+html[data-reveal] .e-reveal {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition:
+    opacity 0.9s var(--e-ease),
+    transform 1.1s var(--e-ease);
+  transition-delay: var(--d, 0s);
+}
+
+html[data-reveal] .e-reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .e-grain,
+  .e-dot--blink {
+    animation: none;
+  }
+  html[data-reveal] .e-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ─────────── article body (MDX) ─────────── */
+
+.e-prose {
+  min-width: 0;
+  max-width: 720px;
+  font-family: var(--e-sans);
+  color: var(--fg2);
+
+  .e-p {
+    margin: 0 0 1.15em;
+    font-size: clamp(17px, 1.15vw, 19px);
+    line-height: 1.72;
+    color: var(--fg2);
+  }
+
+  strong,
+  b {
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  /* headings come from HeadingLink (once-ui Heading) */
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--fg) !important;
+    font-family: var(--e-sans) !important;
+    font-weight: 500 !important;
+    scroll-margin-top: 96px;
+  }
+  h2 {
+    margin: 0 !important;
+    font-size: clamp(28px, 2.5vw, 40px) !important;
+    line-height: 1.08 !important;
+    letter-spacing: -0.035em !important;
+  }
+  h3 {
+    margin: 0 !important;
+    font-size: clamp(21px, 1.6vw, 26px) !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.02em !important;
+  }
+  h4 {
+    font-size: 19px !important;
+  }
+
+  a:not([class]) {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    transition: text-decoration-thickness 0.2s;
+    &:hover {
+      text-decoration-thickness: 2px;
+    }
+  }
+
+  ul,
+  ol {
+    margin: 0 0 1.3em;
+    padding-left: 1.25em;
+  }
+  li {
+    margin: 0.4em 0;
+    font-size: clamp(17px, 1.15vw, 19px);
+    line-height: 1.65;
+    color: var(--fg2);
+  }
+  li::marker {
+    color: var(--fg3);
+  }
+
+  blockquote {
+    margin: 1.8em 0;
+    padding: 0.2em 0 0.2em 1.2em;
+    border-left: 2px solid var(--accent);
+    font-size: clamp(20px, 1.6vw, 24px);
+    line-height: 1.45;
+    letter-spacing: -0.015em;
+    color: var(--fg);
+
+    .e-p {
+      font-size: inherit;
+      color: inherit;
+    }
+  }
+
+  hr {
+    margin: 3em 0;
+    border: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  :not(pre) > code {
+    padding: 0.1em 0.35em;
+    border-radius: 3px;
+    font-family: var(--e-mono);
+    font-size: 0.86em;
+    background: var(--neutral-alpha-weak, rgba(243, 234, 216, 0.08));
+    color: var(--fg);
+    overflow-wrap: anywhere;
+  }
+
+  table {
+    width: 100%;
+    margin: 1.5em 0 2em;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+  th,
+  td {
+    padding: 10px 12px 10px 0;
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    font: 500 11.5px/1.3 var(--e-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fg3);
+  }
+}
+
+/* the heading wrapper from HeadingLink adds its own spacing */
+.e-prose > div:has(> h2),
+.e-prose > div:has(> h3) {
+  margin-top: 2.2em !important;
+  margin-bottom: 0.7em !important;
+}

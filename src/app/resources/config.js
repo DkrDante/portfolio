@@ -5,6 +5,7 @@ const routes = {
   "/about": true,
   "/work": true,
   "/blog": true,
+  "/contact": true,
   "/gallery": false,
 };
 

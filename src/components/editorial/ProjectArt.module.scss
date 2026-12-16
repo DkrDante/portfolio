@@ -1,0 +1,55 @@
+.art {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #1c1914;
+}
+
+.img {
+  object-fit: cover;
+  transition: transform 1.2s var(--e-ease), filter 0.6s ease;
+  filter: saturate(0.85);
+}
+
+a:hover .img,
+a:focus-visible .img {
+  transform: scale(1.035);
+  filter: saturate(1);
+}
+
+/* for projects with no screenshot: the name, set large */
+.tile {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(18px, 2.4vw, 32px);
+  background:
+    radial-gradient(90% 70% at 88% 8%, rgba(255, 176, 0, 0.16), transparent 60%),
+    linear-gradient(90deg, rgba(243, 234, 216, 0.05) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(0deg, rgba(243, 234, 216, 0.05) 1px, transparent 1px) 0 0 / 44px 44px,
+    #1c1914;
+  color: var(--bone);
+}
+
+.tileKind {
+  font: 400 11.5px/1 var(--e-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.tileName {
+  max-width: 11ch;
+  font: 500 clamp(36px, 5.4vw, 92px) / 0.92 var(--e-sans);
+  letter-spacing: -0.055em;
+}
+
+.tileN {
+  position: absolute;
+  right: clamp(18px, 2.4vw, 32px);
+  top: clamp(14px, 2vw, 26px);
+  font: 400 12px/1 var(--e-mono);
+  color: var(--bone50);
+}

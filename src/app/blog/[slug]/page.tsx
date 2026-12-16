@@ -2,10 +2,11 @@ import { notFound } from "next/navigation";
 import { CustomMDX } from "@/components/mdx";
 import { SvgTextFloor } from "@/components/blog/viz/SvgTextFloor";
 import { getPosts } from "@/app/utils/utils";
-import { AvatarGroup, Button, Column, Heading, Row, Text } from "@/once-ui/components";
+import Link from "next/link";
+import { getNotes, headings, formatShort } from "@/components/editorial/data";
+import { Toc } from "@/components/editorial/Toc";
 import { baseURL } from "@/app/resources";
 import { person } from "@/app/resources/content";
-import { formatDate } from "@/app/utils/formatDate";
 import ScrollToHash from "@/components/ScrollToHash";
 import styles from "../blog.module.scss";
 
@@ -71,19 +72,16 @@ export function generateMetadata({ params: { slug } }: BlogParams) {
 }
 
 export default function Blog({ params }: BlogParams) {
-  let post = getPosts(["src", "app", "blog", "posts"]).find((post) => post.slug === params.slug);
-
-  if (!post) {
-    notFound();
-  }
-
-  const avatars =
-    post.metadata.team?.map((person) => ({
-      src: person.avatar,
-    })) || [];
+  const notes = getNotes();
+  const i = notes.findIndex((n) => n.slug === params.slug);
+  if (i < 0) notFound();
+  const post = notes[i];
+  const newer = notes[i - 1];
+  const older = notes[i + 1];
+  const toc = headings(post.content);
 
   return (
-    <Column as="section" maxWidth="s" gap="l" className={styles.post}>
+    <>
       <script
         type="application/ld+json"
         suppressHydrationWarning
@@ -91,37 +89,87 @@ export default function Blog({ params }: BlogParams) {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "BlogPosting",
-            headline: post.metadata.title,
-            datePublished: post.metadata.publishedAt,
-            dateModified: post.metadata.publishedAt,
-            description: post.metadata.summary,
-            image: post.metadata.image
-              ? `https://${baseURL}${post.metadata.image}`
-              : `https://${baseURL}/og?title=${encodeURIComponent(post.metadata.title)}`,
-            url: `https://${baseURL}/blog/${post.slug}`,
-            author: {
-              "@type": "Person",
-              name: person.name,
-            },
+            headline: post.title,
+            datePublished: post.date,
+            dateModified: post.date,
+            description: post.summary,
+            image: `https://${baseURL}/og?title=${encodeURIComponent(post.title)}`,
+            url: `https://${baseURL}${post.href}`,
+            author: { "@type": "Person", name: person.name },
           }),
         }}
       />
-      <Button href="/blog" weight="default" variant="tertiary" size="s" prefixIcon="chevronLeft">
-        Posts
-      </Button>
-      <Heading variant="display-strong-s">{post.metadata.title}</Heading>
-      <Row gap="12" vertical="center">
-        {avatars.length > 0 && <AvatarGroup size="s" avatars={avatars} />}
-        <span className="t-caps t-dim">
-          {formatDate(post.metadata.publishedAt)} · {Math.max(1, Math.round(post.content.split(/\s+/).length / 220))} min read
-          {post.metadata.tag && <> · <span className="t-amber">{post.metadata.tag}</span></>}
-        </span>
-      </Row>
-      <Column as="article" fillWidth>
-        <CustomMDX source={post.content} />
-        <SvgTextFloor />
-      </Column>
+
+      <section className={`${styles.postHead} e-sec`} data-tone="light">
+        <div className={`${styles.postHeadGrid} e-wrap`}>
+          <div className={styles.postHeadMain}>
+            <Link href="/blog" className={`${styles.back} e-label`}>
+              <span aria-hidden>←</span> All notes
+            </Link>
+            <span className="e-label e-reveal">
+              <b>Writing</b> / {post.tag} · {post.n}
+            </span>
+            <h1 className={`${styles.postTitle} e-reveal`}>{post.title}</h1>
+            <p className={`${styles.postSum} e-lede e-reveal`}>{post.summary}</p>
+          </div>
+          <dl className={`${styles.meta} e-reveal`} style={{ "--d": "0.1s" } as React.CSSProperties}>
+            <div>
+              <dt className="e-label">Published</dt>
+              <dd>
+                <time dateTime={post.date}>{formatShort(post.date)}</time>
+              </dd>
+            </div>
+            <div>
+              <dt className="e-label">Reading time</dt>
+              <dd>{post.mins} min read</dd>
+            </div>
+            <div>
+              <dt className="e-label">Topic</dt>
+              <dd>
+                <Link href="/blog">{post.tag}</Link>
+              </dd>
+            </div>
+            <div>
+              <dt className="e-label">Author</dt>
+              <dd>
+                <Link href="/about">{person.name}</Link>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section className={`${styles.postBody} e-sec`} data-tone="light">
+        <div className={`${styles.postGrid} e-wrap`}>
+          <aside className={styles.side}>
+            <Toc items={toc} label="On this note" />
+          </aside>
+          <article className="e-prose">
+            <CustomMDX source={post.content} />
+            <SvgTextFloor />
+          </article>
+        </div>
+      </section>
+
+      <nav className={`${styles.pager} e-sec`} data-tone="light" aria-label="More notes">
+        <div className={`${styles.pagerGrid} e-wrap`}>
+          {older ? (
+            <Link href={older.href} className={styles.pagerLink}>
+              <span className="e-label">← Previous · {older.n}</span>
+              <span className={styles.pagerTitle}>{older.title}</span>
+            </Link>
+          ) : (
+            <span />
+          )}
+          {newer && (
+            <Link href={newer.href} className={`${styles.pagerLink} ${styles.pagerNext}`}>
+              <span className="e-label">Next · {newer.n} →</span>
+              <span className={styles.pagerTitle}>{newer.title}</span>
+            </Link>
+          )}
+        </div>
+      </nav>
       <ScrollToHash />
-    </Column>
+    </>
   );
 }

@@ -1,0 +1,126 @@
+.filters {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(0, 4fr);
+  gap: 24px;
+  align-items: baseline;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+
+  button {
+    position: relative;
+    padding: 4px 0 4px 12px;
+    border: 0;
+    background: none;
+    color: var(--fg3);
+    font: 500 15px/1.2 var(--e-sans);
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: color 0.2s;
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      margin-top: -3px;
+      background: var(--accent);
+      transform: scale(0);
+      transition: transform 0.3s var(--e-ease);
+    }
+    &:hover {
+      color: var(--fg);
+    }
+    &[aria-pressed="true"] {
+      color: var(--fg);
+      &::before {
+        transform: scale(1);
+      }
+    }
+  }
+  sup {
+    margin-left: 2px;
+    font: 400 10.5px/1 var(--e-mono);
+    color: var(--fg3);
+  }
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    border-bottom: 1px solid var(--rule);
+  }
+  a {
+    display: grid;
+    grid-template-columns: minmax(120px, 1fr) minmax(0, 2.6fr) minmax(0, 0.8fr) minmax(0, 0.6fr);
+    gap: 24px;
+    align-items: baseline;
+    padding: clamp(22px, 2.4vw, 34px) 0;
+    color: var(--fg);
+    text-decoration: none;
+  }
+  a:hover .title,
+  a:focus-visible .title {
+    transform: translateX(10px);
+  }
+}
+
+.main {
+  display: grid;
+  gap: 10px;
+}
+
+.title {
+  max-width: 26ch;
+  font: 500 clamp(22px, 2.2vw, 34px) / 1.08 var(--e-sans);
+  letter-spacing: -0.035em;
+  transition: transform 0.5s var(--e-ease);
+}
+
+.sum {
+  max-width: 62ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--fg2);
+}
+
+.when {
+  display: grid;
+  gap: 6px;
+  justify-items: end;
+  text-align: right;
+}
+
+@media (max-width: 900px) {
+  .filters {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .rows a {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .num,
+  .tag {
+    display: none;
+  }
+  .when {
+    display: flex;
+    gap: 14px;
+    justify-items: start;
+    text-align: left;
+  }
+  .sum {
+    display: none;
+  }
+}

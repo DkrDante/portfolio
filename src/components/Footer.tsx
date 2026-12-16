@@ -1,68 +1,58 @@
 import Link from "next/link";
-import { person, social, about, work, blog } from "@/app/resources/content";
-import { routes } from "@/app/resources";
+import { person, social } from "@/app/resources/content";
+import { NAV } from "@/components/editorial/nav";
 import styles from "./Footer.module.scss";
 
 export const Footer = () => {
-  const currentYear = new Date().getFullYear();
-  const pages = [
-    { href: "/about", label: about.label, show: routes["/about"] },
-    { href: "/work", label: work.label, show: routes["/work"] },
-    { href: "/blog", label: blog.label, show: routes["/blog"] },
-  ].filter((p) => p.show);
+  const year = new Date().getFullYear();
+  const first = person.firstName.toLowerCase();
+  // "yash / vardhan": the short name, then the rest
+  const cut = 4;
 
   return (
-    <footer className={styles.foot}>
-      <div className={styles.inner}>
-        <div className={`${styles.top} t-caps`}>
-          <span className="t-idx">
-            <i>§</i>EOF
-          </span>
-          <span className="t-rule t-rule--double" aria-hidden />
-          <span className="t-dim">built, measured, shipped</span>
-        </div>
+    <footer className={styles.foot} data-tone="dark">
+      <div className={`${styles.hello} e-wrap`}>
+        <span className={styles.helloQ}>Building something that has to work?</span>
+        <span className={styles.helloLine} aria-hidden>
+          <i />
+        </span>
+        <Link href="/contact" className={styles.helloLink}>
+          Say hello <span aria-hidden>↗</span>
+        </Link>
+      </div>
 
-        <div className={styles.grid}>
-          <Link href="/" className={styles.wm}>
-            ~/{person.firstName.toLowerCase()}
-            <span className="t-cursor" aria-hidden>
-              _
-            </span>
-          </Link>
+      <div className="e-wrap">
+        <Link href="/" className={styles.wm} aria-label={`${person.name}, home`}>
+          <span>{first.slice(0, cut)}</span>
+          <span className={styles.slash}>/</span>
+          <span>{first.slice(cut)}</span>
+        </Link>
+      </div>
 
-          <nav className={`${styles.col} t-caps`} aria-label="Pages">
-            <span className="t-dim">Pages</span>
-            {pages.map((p) => (
-              <Link key={p.href} href={p.href}>
-                {p.label}
-              </Link>
-            ))}
-          </nav>
-
-          <nav className={`${styles.col} t-caps`} aria-label="Elsewhere">
-            <span className="t-dim">Elsewhere</span>
-            {social.map(
-              (s) =>
-                s.link && (
-                  <a
-                    key={s.name}
-                    href={s.link}
-                    target={s.link.startsWith("http") ? "_blank" : undefined}
-                    rel="noreferrer"
-                  >
-                    {s.name} <span aria-hidden>↗</span>
-                  </a>
-                ),
-            )}
-          </nav>
-        </div>
-
-        <div className={`${styles.bottom} t-mono`}>
-          <span>
-            © {currentYear} {person.name}
-          </span>
-          <span className="t-dim">{person.role}</span>
-        </div>
+      <div className={`${styles.bottom} e-wrap`}>
+        <span>
+          © {year} {person.name}
+        </span>
+        <nav className={styles.links} aria-label="Elsewhere">
+          {social.map((s) => (
+            <a
+              key={s.name}
+              href={s.link}
+              target={s.link.startsWith("http") ? "_blank" : undefined}
+              rel="noreferrer"
+            >
+              {s.name} <span aria-hidden>↗</span>
+            </a>
+          ))}
+        </nav>
+        <nav className={styles.links} aria-label="Pages">
+          {NAV.map((n) => (
+            <Link key={n.href} href={n.href}>
+              {n.label}
+            </Link>
+          ))}
+          <a href="/blog/rss.xml">RSS</a>
+        </nav>
       </div>
     </footer>
   );
