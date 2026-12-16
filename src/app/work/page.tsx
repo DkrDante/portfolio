@@ -16,11 +16,12 @@ export async function generateMetadata() {
   return {
     title,
     description,
+    alternates: { canonical: `https://${baseURL}/work` },
     openGraph: {
       title,
       description,
       type: "website",
-      url: `https://${baseURL}/work/`,
+      url: `https://${baseURL}/work`,
       images: [
         {
           url: ogImage,
@@ -37,10 +38,17 @@ export async function generateMetadata() {
   };
 }
 
+const WIP = /\s*\(in progress\)\s*$/i;
+const isWip = (title: string) => WIP.test(title);
+const cleanTitle = (title: string) => title.replace(WIP, "");
+
 export default function Work() {
   let allProjects = getPosts(["src", "app", "work", "projects"]);
+  // finished work first (newest first), then anything still in progress
   const sorted = [...allProjects].sort(
-    (a, b) => new Date(b.metadata.publishedAt).getTime() - new Date(a.metadata.publishedAt).getTime(),
+    (a, b) =>
+      Number(isWip(a.metadata.title)) - Number(isWip(b.metadata.title)) ||
+      new Date(b.metadata.publishedAt).getTime() - new Date(a.metadata.publishedAt).getTime(),
   );
 
   return (
@@ -72,10 +80,11 @@ export default function Work() {
           }),
         }}
       />
-      <CardStack>
+      <CardStack deck={false}>
         <Card tone="paper" label="Index" className={styles.head}>
           <SectionHeader
             idx="WORK"
+            level={1}
             label="Selected projects"
             meta={`${allProjects.length} projects`}
             title={work.title}
@@ -86,7 +95,10 @@ export default function Work() {
               <li key={p.slug}>
                 <a href={`/work/${p.slug}`}>
                   <span className="t-mono">{String(i + 1).padStart(2, "0")}</span>
-                  {p.metadata.title}
+                  <span>{cleanTitle(p.metadata.title)}</span>
+                  <span className={`t-mono ${styles.when}`}>
+                    {isWip(p.metadata.title) ? "in progress" : p.metadata.publishedAt.slice(0, 4)}
+                  </span>
                   <span className="t-arr" aria-hidden>→</span>
                 </a>
               </li>
@@ -103,13 +115,17 @@ export default function Work() {
             <SectionHeader
               idx={String(i + 1).padStart(2, "0")}
               label="Project"
-              meta={formatDate(project.metadata.publishedAt, false)}
+              meta={
+                isWip(project.metadata.title)
+                  ? "in progress"
+                  : formatDate(project.metadata.publishedAt, false)
+              }
             />
             <ProjectCard
               priority={i < 1}
               href={`work/${project.slug}`}
               images={project.metadata.images}
-              title={project.metadata.title}
+              title={cleanTitle(project.metadata.title)}
               description={project.metadata.summary}
               content={project.content}
               avatars={project.metadata.team?.map((member) => ({ src: member.avatar })) || []}

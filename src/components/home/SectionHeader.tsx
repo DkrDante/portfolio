@@ -7,10 +7,13 @@ interface SectionHeaderProps {
   title?: React.ReactNode;
   sub?: React.ReactNode;
   id?: string;
+  /** heading level for the title: 1 when this is the page's main heading */
+  level?: 1 | 2;
 }
 
 /** §NN label · · · meta, then an H2 on the left and subcopy on the right. */
-export function SectionHeader({ idx, label, meta, title, sub, id }: SectionHeaderProps) {
+export function SectionHeader({ idx, label, meta, title, sub, id, level = 2 }: SectionHeaderProps) {
+  const Title = level === 1 ? "h1" : "h2";
   return (
     <div className="t-sh" id={id}>
       <div className="t-sh-top t-caps">
@@ -24,7 +27,7 @@ export function SectionHeader({ idx, label, meta, title, sub, id }: SectionHeade
       </div>
       {(title || sub) && (
         <div className="t-sh-body">
-          {title && <h2 className="t-h2">{title}</h2>}
+          {title && <Title className="t-h2">{title}</Title>}
           {sub && <p className="t-sub">{sub}</p>}
         </div>
       )}

@@ -13,6 +13,7 @@ export async function generateMetadata() {
   return {
     title,
     description,
+    alternates: { canonical: `https://${baseURL}/about` },
     openGraph: {
       title,
       description,
@@ -59,7 +60,7 @@ export default function About() {
           }),
         }}
       />
-      <CardStack>
+      <CardStack deck={false}>
         {/* ═══ IDENTITY ═══ */}
         <Card tone="paper" label="About" className={styles.hero}>
           <div className={`${styles.heroTop} t-caps`}>

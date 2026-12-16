@@ -258,7 +258,7 @@ const about = {
         ],
         images: [
           {
-            src: "/images/projects/project-01/cover-01.png",
+            src: "/images/projects/project-01/cover-01.webp",
             alt: "ZVIA",
             width: 16,
             height: 9,
@@ -402,7 +402,7 @@ const gallery = {
     { src: "/images/gallery/img-01.jpg", alt: "image", orientation: "vertical" },
     { src: "/images/gallery/img-02.jpg", alt: "image", orientation: "horizontal" },
     { src: "/images/gallery/img-03.jpg", alt: "image", orientation: "vertical" },
-    { src: "/images/gallery/img-04.jpg", alt: "image", orientation: "horizontal" },
+    { src: "/images/gallery/img-04.webp", alt: "image", orientation: "horizontal" },
     { src: "/images/gallery/img-05.jpg", alt: "image", orientation: "horizontal" },
     { src: "/images/gallery/img-06.jpg", alt: "image", orientation: "vertical" },
     { src: "/images/gallery/img-07.jpg", alt: "image", orientation: "horizontal" },

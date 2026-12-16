@@ -2,12 +2,9 @@
 title: "Designing LLM Agents That Don't Fall Over"
 publishedAt: "2026-09-24"
 summary: "Structured outputs, tool design, bounded loops, state and observability: the engineering that separates agent demos from agents you can run."
-images:
-  - "/images/blogs/blog-01.png"
 tag: "Engineering"
 ---
 
-# Designing LLM Agents That Don't Fall Over
 
 An agent is a loop: the model decides, calls a tool, reads the result, decides again. Demos make this look magical. Production makes it look like distributed systems with a flaky, creative component in the middle, which is a bit like building a train timetable around an employee who is brilliant but occasionally decides to take the scenic route. Reliability comes from treating it that way.
 

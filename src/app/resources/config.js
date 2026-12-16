@@ -1,4 +1,4 @@
-const baseURL = "whosyashvardhan.com";
+const baseURL = "www.whosyashvardhan.com";
 
 const routes = {
   "/": true,

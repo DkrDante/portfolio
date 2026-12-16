@@ -14,9 +14,15 @@ const nextConfig = {
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     minimumCacheTTL: 60,
   },
-  eslint: {
-  ignoreDuringBuilds: true,
-},
+  async redirects() {
+    return [
+      {
+        source: "/work/building-once-ui-a-customizable-design-system",
+        destination: "/work/flappy-bird-neat",
+        permanent: true,
+      },
+    ];
+  },
   compress: true,
   poweredByHeader: false,
   generateEtags: false,

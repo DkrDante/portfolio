@@ -170,7 +170,7 @@ export function NgramOverlap() {
     >
       <Slider label="n-gram length" value={n} min={3} max={13} onChange={setN} />
       <div>
-        <span className={`${s.mono} ${s.dim}`} style={{ fontSize: 11 }}>
+        <span className={`${s.mono} ${s.dim}`} style={{ fontSize: "max(var(--fig-min, 0px), 11px)" }}>
           BENCHMARK ITEM
         </span>
         <p style={{ margin: "6px 0 0", fontSize: 14, lineHeight: 1.7 }}>
@@ -189,7 +189,7 @@ export function NgramOverlap() {
         </p>
       </div>
       <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-        <span className={`${s.mono} ${s.dim}`} style={{ fontSize: 11 }}>
+        <span className={`${s.mono} ${s.dim}`} style={{ fontSize: "max(var(--fig-min, 0px), 11px)" }}>
           SCRAPED WEB PAGE (editable)
         </span>
         <textarea
@@ -253,7 +253,7 @@ export function LeakageSplit() {
       <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
         {test.map((row, si) => (
           <div key={si} style={{ display: "flex", gap: 4, alignItems: "center" }}>
-            <span className={s.mono} style={{ width: 34, fontSize: 10, color: "var(--bone50)" }}>
+            <span className={s.mono} style={{ width: 34, fontSize: "max(var(--fig-min, 0px), 10px)", color: "var(--bone50)" }}>
               S{si + 1}
             </span>
             {row.map((isTest, wi) => (
@@ -273,7 +273,7 @@ export function LeakageSplit() {
             ))}
           </div>
         ))}
-        <span className={`${s.mono} ${s.dim}`} style={{ fontSize: 10, marginTop: 4 }}>
+        <span className={`${s.mono} ${s.dim}`} style={{ fontSize: "max(var(--fig-min, 0px), 10px)", marginTop: 4 }}>
           filled = train · outlined = test
         </span>
       </div>
@@ -394,7 +394,7 @@ export function BatchThroughput() {
         <span style={{ width: `${(MODEL / GPU) * 100}%`, background: "var(--bone32)" }} title="weights" />
         <span style={{ width: `${Math.min(100 - (MODEL / GPU) * 100, (kv / GPU) * 100)}%`, background: oom ? "#ff4f6d" : "var(--amber)", transition: "width .2s" }} title="kv cache" />
       </div>
-      <span className={`${s.mono} ${s.dim}`} style={{ fontSize: 10 }}>
+      <span className={`${s.mono} ${s.dim}`} style={{ fontSize: "max(var(--fig-min, 0px), 10px)" }}>
         grey = weights {MODEL} GB · {oom ? "red" : "amber"} = KV cache {kv.toFixed(1)} GB · max batch at {ctx}k ≈ {maxBatch}
       </span>
       <Stats

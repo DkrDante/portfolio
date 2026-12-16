@@ -36,7 +36,8 @@ const TimeDisplay: React.FC<TimeDisplayProps> = ({ timeZone, locale = "en-GB" })
     return () => clearInterval(intervalId);
   }, [timeZone, locale]);
 
-  return <>{currentTime}</>;
+  // same width as a real time, so nothing shifts when the clock starts
+  return <>{currentTime || "--:--:--"}</>;
 };
 
 export default TimeDisplay;
@@ -85,8 +86,13 @@ export const Header = () => {
           <TimeDisplay timeZone={person.location} /> IST
         </span>
       )}
-      <a href={contactHref} className={styles.cta}>
-        Get in touch <span aria-hidden>→</span>
+      <a href={contactHref} className={styles.cta} aria-label="Get in touch">
+        <span className={styles.ctaLong} aria-hidden>
+          Get in touch <span>→</span>
+        </span>
+        <span className={styles.ctaShort} aria-hidden>
+          ✉
+        </span>
       </a>
     </header>
   );

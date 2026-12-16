@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { CustomMDX } from "@/components/mdx";
+import { SvgTextFloor } from "@/components/blog/viz/SvgTextFloor";
 import { getPosts } from "@/app/utils/utils";
 import { AvatarGroup, Button, Column, Heading, Row, Text } from "@/once-ui/components";
 import { baseURL } from "@/app/resources";
@@ -13,6 +14,9 @@ interface BlogParams {
     slug: string;
   };
 }
+
+// only the posts that exist; anything else is a real 404
+export const dynamicParams = false;
 
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
   const posts = getPosts(["src", "app", "blog", "posts"]);
@@ -36,11 +40,15 @@ export function generateMetadata({ params: { slug } }: BlogParams) {
     image,
     team,
   } = post.metadata;
-  let ogImage = image ? `https://${baseURL}${image}` : `https://${baseURL}/og?title=${title}`;
+  let ogImage = image ? `https://${baseURL}${image}` : `https://${baseURL}/og?title=${encodeURIComponent(title)}`;
 
   return {
     title,
     description,
+    alternates: {
+      canonical: `https://${baseURL}/blog/${post.slug}`,
+      types: { "application/rss+xml": "/blog/rss.xml" },
+    },
     openGraph: {
       title,
       description,
@@ -89,7 +97,7 @@ export default function Blog({ params }: BlogParams) {
             description: post.metadata.summary,
             image: post.metadata.image
               ? `https://${baseURL}${post.metadata.image}`
-              : `https://${baseURL}/og?title=${post.metadata.title}`,
+              : `https://${baseURL}/og?title=${encodeURIComponent(post.metadata.title)}`,
             url: `https://${baseURL}/blog/${post.slug}`,
             author: {
               "@type": "Person",
@@ -111,6 +119,7 @@ export default function Blog({ params }: BlogParams) {
       </Row>
       <Column as="article" fillWidth>
         <CustomMDX source={post.content} />
+        <SvgTextFloor />
       </Column>
       <ScrollToHash />
     </Column>

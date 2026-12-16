@@ -25,7 +25,7 @@
   gap: 10px;
   padding: 12px 16px;
   border-bottom: 1px solid var(--hair);
-  font: 500 11px/1.2 var(--t-mono);
+  font: 500 max(var(--fig-min, 0px), 11px)/1.2 var(--t-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--bone72);
@@ -94,7 +94,7 @@
   gap: 6px;
   min-width: 150px;
   flex: 1 1 150px;
-  font: 400 11px/1.2 var(--t-mono);
+  font: 400 max(var(--fig-min, 0px), 11px)/1.2 var(--t-mono);
   color: var(--bone50);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -124,7 +124,7 @@
   all: unset;
   cursor: pointer;
   padding: 7px 11px;
-  font: 500 11px/1.2 var(--t-mono);
+  font: 500 max(var(--fig-min, 0px), 11px)/1.2 var(--t-mono);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--bone72);
@@ -177,7 +177,7 @@
   gap: 4px;
   min-width: 0;
   span {
-    font: 400 10px/1.2 var(--t-mono);
+    font: 400 max(var(--fig-min, 0px), 10px)/1.2 var(--t-mono);
     color: var(--bone50);
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -238,6 +238,23 @@ svg.svg {
   }
 }
 
+/* Phones: keep SVG labels at 12px or more on screen. --svg-s (figure width
+   ÷ viewBox width) is set by SvgTextFloor; px here are viewBox units. */
+@media (max-width: 640px) {
+  svg.svg text[font-size="9"] {
+    font-size: max(9px, calc(12px / var(--svg-s, 1)));
+  }
+  svg.svg text[font-size="10"] {
+    font-size: max(10px, calc(12px / var(--svg-s, 1)));
+  }
+  svg.svg text[font-size="11"] {
+    font-size: max(11px, calc(12px / var(--svg-s, 1)));
+  }
+  svg.svg text[font-size="12"] {
+    font-size: max(12px, calc(12px / var(--svg-s, 1)));
+  }
+}
+
 /* ── static infographics ── */
 .callout {
   margin: 24px 0;
@@ -265,7 +282,7 @@ svg.svg {
 .calloutHead {
   display: block;
   margin-bottom: 6px;
-  font: 500 11px/1.2 var(--t-mono);
+  font: 500 max(var(--fig-min, 0px), 11px)/1.2 var(--t-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--amber);
@@ -319,7 +336,7 @@ svg.svg {
       transform: translateX(-50%);
       background: var(--night);
       padding: 2px 0;
-      font: 500 11px/1.4 var(--t-mono);
+      font: 500 max(var(--fig-min, 0px), 11px)/1.4 var(--t-mono);
       color: var(--amber);
     }
     &:last-child {
@@ -392,7 +409,7 @@ svg.svg {
     border-bottom: 1px solid var(--hair);
   }
   dt {
-    font: 400 11px/1.5 var(--t-mono);
+    font: 400 max(var(--fig-min, 0px), 11px)/1.5 var(--t-mono);
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--bone50);
@@ -438,7 +455,7 @@ svg.svg {
   span {
     display: block;
     margin-bottom: 4px;
-    font: 400 10px/1.2 var(--t-mono);
+    font: 400 max(var(--fig-min, 0px), 10px)/1.2 var(--t-mono);
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--bone50);
@@ -495,7 +512,7 @@ svg.svg {
   gap: 6px;
 }
 .barsHead {
-  font: 400 11px/1.2 var(--t-mono);
+  font: 400 max(var(--fig-min, 0px), 11px)/1.2 var(--t-mono);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--bone50);
@@ -604,7 +621,7 @@ svg.svg {
   border: 1px solid var(--bone32);
   display: grid;
   place-items: center;
-  font: 600 11px/1 var(--t-mono);
+  font: 600 max(var(--fig-min, 0px), 11px)/1 var(--t-mono);
 }
 .checkOn {
   color: var(--bone) !important;
@@ -653,7 +670,7 @@ svg.svg {
     font-weight: 500;
   }
   span {
-    font: 500 10px/1.2 var(--t-mono);
+    font: 500 max(var(--fig-min, 0px), 10px)/1.2 var(--t-mono);
     text-transform: uppercase;
     letter-spacing: 0.06em;
   }
@@ -719,7 +736,7 @@ svg.svg {
 }
 .mHead,
 .mSide {
-  font: 400 10px/1.3 var(--t-mono);
+  font: 400 max(var(--fig-min, 0px), 10px)/1.3 var(--t-mono);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--bone50);
@@ -785,7 +802,7 @@ svg.svg {
 .traceTag {
   display: block;
   margin-bottom: 6px;
-  font: 500 11px/1.2 var(--t-mono);
+  font: 500 max(var(--fig-min, 0px), 11px)/1.2 var(--t-mono);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--bone72);
@@ -827,7 +844,7 @@ svg.svg {
 .chunkId {
   display: block;
   margin-bottom: 4px;
-  font: 400 10px/1.3 var(--t-mono);
+  font: 400 max(var(--fig-min, 0px), 10px)/1.3 var(--t-mono);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--bone50);
@@ -910,6 +927,9 @@ svg.svg {
 }
 
 @media (max-width: 640px) {
+  .fig {
+    --fig-min: 12px;
+  }
   .defs > div {
     grid-template-columns: 1fr;
     gap: 2px;

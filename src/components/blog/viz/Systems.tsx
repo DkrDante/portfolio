@@ -89,7 +89,7 @@ export function CacheSim() {
         </div>
 
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-          <span className={`${s.mono} ${s.dim}`} style={{ fontSize: 11 }}>
+          <span className={`${s.mono} ${s.dim}`} style={{ fontSize: "max(var(--fig-min, 0px), 11px)" }}>
             {policy === "lru" ? "most recent →" : "newest →"}
           </span>
           {Array.from({ length: cap }, (_, i) => {
@@ -232,7 +232,7 @@ export function LoadBalancerSim() {
               key={i}
               style={{ display: "grid", gridTemplateColumns: "92px minmax(0,1fr) 54px", gap: 10, alignItems: "center" }}
             >
-              <span className={s.mono} style={{ fontSize: 11, color: i === 2 ? "#ff4f6d" : "var(--bone72)" }}>
+              <span className={s.mono} style={{ fontSize: "max(var(--fig-min, 0px), 11px)", color: i === 2 ? "#ff4f6d" : "var(--bone72)" }}>
                 srv-{i + 1} {i === 2 ? "(slow)" : ""}
               </span>
               <div style={{ display: "flex", gap: 2, height: 18, overflow: "hidden" }}>
@@ -248,7 +248,7 @@ export function LoadBalancerSim() {
                   />
                 ))}
               </div>
-              <span className={s.mono} style={{ fontSize: 11, color: "var(--bone50)", textAlign: "right" }}>
+              <span className={s.mono} style={{ fontSize: "max(var(--fig-min, 0px), 11px)", color: "var(--bone50)", textAlign: "right" }}>
                 {jobs.length} open
               </span>
             </div>
@@ -307,12 +307,12 @@ export function IndexDepth() {
           { l: "b-tree index", v: depth, c: "var(--amber)" },
         ].map((r) => (
           <div key={r.l} style={{ display: "grid", gridTemplateColumns: "120px minmax(0,1fr)", gap: 10, alignItems: "center" }}>
-            <span className={s.mono} style={{ fontSize: 11, color: "var(--bone72)" }}>
+            <span className={s.mono} style={{ fontSize: "max(var(--fig-min, 0px), 11px)", color: "var(--bone72)" }}>
               {r.l}
             </span>
             <div style={{ position: "relative", height: 22, background: "var(--night)", border: "1px solid var(--hair)" }}>
               <span style={{ position: "absolute", inset: "0 auto 0 0", width: bar(r.v), background: r.c, transition: "width .3s var(--ease)" }} />
-              <span className={s.mono} style={{ position: "absolute", right: 8, top: 4, fontSize: 11, color: "var(--bone)" }}>
+              <span className={s.mono} style={{ position: "absolute", right: 8, top: 4, fontSize: "max(var(--fig-min, 0px), 11px)", color: "var(--bone)" }}>
                 {fmt(r.v)} {r.v === 1 ? "page" : "pages"}
               </span>
             </div>
@@ -335,7 +335,7 @@ export function IndexDepth() {
                 />
               ))}
             </div>
-            <span className={s.mono} style={{ fontSize: 10, color: "var(--bone50)" }}>
+            <span className={s.mono} style={{ fontSize: "max(var(--fig-min, 0px), 10px)", color: "var(--bone50)" }}>
               {lvl === 0 ? "root" : lvl === depth - 1 ? "leaf" : "branch"}
             </span>
           </div>

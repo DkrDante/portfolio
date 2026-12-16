@@ -83,7 +83,7 @@ export function EmbeddingMap() {
           })}
         </svg>
         <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }}>
-          <span className={`${s.mono} ${s.dim}`} style={{ fontSize: 11 }}>
+          <span className={`${s.mono} ${s.dim}`} style={{ fontSize: "max(var(--fig-min, 0px), 11px)" }}>
             NEAREST TO “{q.toUpperCase()}”
           </span>
           {ranked.slice(0, 5).map(({ p, sim }, i) => (
@@ -102,7 +102,7 @@ export function EmbeddingMap() {
                   }}
                 />
               </span>
-              <span className={s.mono} style={{ fontSize: 11, color: "var(--bone50)", textAlign: "right" }}>
+              <span className={s.mono} style={{ fontSize: "max(var(--fig-min, 0px), 11px)", color: "var(--bone50)", textAlign: "right" }}>
                 {sim.toFixed(2)}
               </span>
             </div>
@@ -207,10 +207,10 @@ export function RagPipeline() {
                 borderLeft: `2px solid ${on ? "var(--amber)" : "transparent"}`,
               }}
             >
-              <span className={s.mono} style={{ fontSize: 11, color: "var(--bone50)" }}>
+              <span className={s.mono} style={{ fontSize: "max(var(--fig-min, 0px), 11px)", color: "var(--bone50)" }}>
                 c{i + 1}
               </span>
-              <span className={s.mono} style={{ fontSize: 11, color: on ? "var(--amber)" : "var(--bone50)" }}>
+              <span className={s.mono} style={{ fontSize: "max(var(--fig-min, 0px), 11px)", color: on ? "var(--amber)" : "var(--bone50)" }}>
                 {sc.toFixed(2)}
               </span>
               <span style={{ fontSize: 13, lineHeight: 1.45, color: on ? "var(--bone)" : "var(--bone50)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
@@ -223,7 +223,7 @@ export function RagPipeline() {
       </ol>
 
       <div style={{ border: "1px solid var(--hair2)", background: "var(--night)", padding: "10px 12px" }}>
-        <span className={`${s.mono} ${s.dim}`} style={{ fontSize: 11 }}>
+        <span className={`${s.mono} ${s.dim}`} style={{ fontSize: "max(var(--fig-min, 0px), 11px)" }}>
           ASSISTANT {useRag === "on" ? `(context: ${picked.map((i) => `c${i + 1}`).join(", ")})` : "(no context)"}
         </span>
         <p style={{ margin: "6px 0 0", fontSize: 14, lineHeight: 1.55, color: hit ? "var(--bone)" : "#ffa3b3" }}>{answer}</p>
@@ -398,17 +398,17 @@ export function LoraCalc() {
       <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }} aria-hidden>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
           <span style={{ width: box, height: box, border: "1px solid var(--bone32)", background: "repeating-linear-gradient(45deg, transparent 0 6px, var(--hair) 6px 7px)" }} />
-          <span className={`${s.mono} ${s.dim}`} style={{ fontSize: 10 }}>W · d×d · frozen</span>
+          <span className={`${s.mono} ${s.dim}`} style={{ fontSize: "max(var(--fig-min, 0px), 10px)" }}>W · d×d · frozen</span>
         </div>
         <span className={s.mono} style={{ color: "var(--bone50)" }}>+</span>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
           <span style={{ width: thin, height: box, background: "var(--amber)", transition: "width .3s" }} />
-          <span className={`${s.mono} ${s.amber}`} style={{ fontSize: 10 }}>B · d×r</span>
+          <span className={`${s.mono} ${s.amber}`} style={{ fontSize: "max(var(--fig-min, 0px), 10px)" }}>B · d×r</span>
         </div>
         <span className={s.mono} style={{ color: "var(--bone50)" }}>×</span>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
           <span style={{ width: box, height: thin, background: "var(--amber)", transition: "height .3s" }} />
-          <span className={`${s.mono} ${s.amber}`} style={{ fontSize: 10 }}>A · r×d</span>
+          <span className={`${s.mono} ${s.amber}`} style={{ fontSize: "max(var(--fig-min, 0px), 10px)" }}>A · r×d</span>
         </div>
       </div>
 
