@@ -1,10 +1,13 @@
 import { notFound } from "next/navigation";
 import { CustomMDX } from "@/components/mdx";
 import { getPosts } from "@/app/utils/utils";
-import { Button, Column, Heading, SmartImage } from "@/once-ui/components";
+import Link from "next/link";
+import { getProjects, headings, readMins } from "@/components/editorial/data";
+import { ProjectArt } from "@/components/editorial/ProjectArt";
+import { Toc } from "@/components/editorial/Toc";
+import styles from "./project.module.scss";
 import { baseURL } from "@/app/resources";
 import { person } from "@/app/resources/content";
-import { formatDate } from "@/app/utils/formatDate";
 import ScrollToHash from "@/components/ScrollToHash";
 
 interface WorkParams {
@@ -68,59 +71,115 @@ export function generateMetadata({ params: { slug } }: WorkParams) {
 }
 
 export default function Project({ params }: WorkParams) {
-  let post = getPosts(["src", "app", "work", "projects"]).find((post) => post.slug === params.slug);
-
-  if (!post) {
-    notFound();
-  }
+  const projects = getProjects();
+  const i = projects.findIndex((p) => p.slug === params.slug);
+  if (i < 0) notFound();
+  const p = projects[i];
+  const next = projects[(i + 1) % projects.length];
+  const toc = headings(p.content);
 
   return (
-    <Column as="section" maxWidth="m" horizontal="center" gap="l">
+    <>
       <script
         type="application/ld+json"
         suppressHydrationWarning
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             "@context": "https://schema.org",
-            "@type": "BlogPosting",
-            headline: post.metadata.title,
-            datePublished: post.metadata.publishedAt,
-            dateModified: post.metadata.publishedAt,
-            description: post.metadata.summary,
-            image: post.metadata.image
-              ? `https://${baseURL}${post.metadata.image}`
-              : `https://${baseURL}/og?title=${encodeURIComponent(post.metadata.title)}`,
-            url: `https://${baseURL}/work/${post.slug}`,
-            author: {
-              "@type": "Person",
-              name: person.name,
-            },
+            "@type": "CreativeWork",
+            headline: p.title,
+            datePublished: p.date,
+            dateModified: p.date,
+            description: p.summary,
+            image: p.image ? `https://${baseURL}${p.image}` : `https://${baseURL}/og?title=${encodeURIComponent(p.title)}`,
+            url: `https://${baseURL}${p.href}`,
+            author: { "@type": "Person", name: person.name },
           }),
         }}
       />
-      <Column maxWidth="s" gap="16">
-        <Button href="/work" variant="tertiary" weight="default" size="s" prefixIcon="chevronLeft">
-          Projects
-        </Button>
-        <Heading variant="display-strong-s">{post.metadata.title}</Heading>
-        <span className="t-caps t-dim">
-          {formatDate(post.metadata.publishedAt)} ·{" "}
-          {Math.max(1, Math.round(post.content.split(/\s+/).length / 220))} min read
-        </span>
-      </Column>
-      {post.metadata.images.length > 0 && (
-        <SmartImage
-          priority
-          aspectRatio="16 / 9"
-          radius="m"
-          alt={`${post.metadata.title}: cover`}
-          src={post.metadata.images[0]}
-        />
+
+      <section className={`${styles.head} e-sec`} data-tone="dark">
+        <div className={`${styles.headGrid} e-wrap`}>
+          <div className={styles.headMain}>
+            <Link href="/work" className={`${styles.back} e-label`}>
+              <span aria-hidden>←</span> All projects
+            </Link>
+            <span className="e-label e-reveal">
+              <b>{String(i + 1).padStart(2, "0")}</b> / Project
+            </span>
+            <h1 className={`${styles.title} e-display e-reveal`}>
+              {p.name}
+              <span className="e-dot" aria-hidden />
+            </h1>
+            {p.tagline && <p className={`${styles.tagline} e-lede e-reveal`}>{p.tagline}</p>}
+          </div>
+          <dl className={`${styles.meta} e-reveal`} style={{ "--d": "0.12s" } as React.CSSProperties}>
+            <div>
+              <dt className="e-label">Status</dt>
+              <dd>
+                <i className={p.wip ? styles.live : styles.done} aria-hidden /> {p.wip ? "In progress" : "Complete"}
+              </dd>
+            </div>
+            <div>
+              <dt className="e-label">Year</dt>
+              <dd>{p.year}</dd>
+            </div>
+            <div>
+              <dt className="e-label">Area</dt>
+              <dd>{p.kind}</dd>
+            </div>
+            <div>
+              <dt className="e-label">Read</dt>
+              <dd>{readMins(p.content)} min</dd>
+            </div>
+            {p.link && (
+              <div>
+                <dt className="e-label">Source</dt>
+                <dd>
+                  <a href={p.link} target="_blank" rel="noreferrer">
+                    {p.link.replace(/^https?:\/\/(www\.)?/, "")} <span aria-hidden>↗</span>
+                  </a>
+                </dd>
+              </div>
+            )}
+          </dl>
+        </div>
+        <div className="e-wrap">
+          <p className={`${styles.summary} e-body-text e-reveal`}>{p.summary}</p>
+        </div>
+      </section>
+
+      {p.image && (
+        <section className={styles.coverSec} data-tone="dark">
+          <div className="e-wrap e-reveal">
+            <ProjectArt project={p} priority sizes="100vw" className={styles.cover} />
+          </div>
+        </section>
       )}
-      <Column style={{ margin: "auto" }} as="article" maxWidth="s">
-        <CustomMDX source={post.content} />
-      </Column>
+
+      <section className={`${styles.bodySec} e-sec`} data-tone="dark">
+        <div className={`${styles.bodyGrid} e-wrap`}>
+          <aside className={styles.side}>
+            <Toc items={toc} label="On this page" />
+          </aside>
+          <article className="e-prose">
+            <CustomMDX source={p.content} />
+          </article>
+        </div>
+      </section>
+
+      {next && next.slug !== p.slug && (
+        <section className={`${styles.nextSec} e-sec`} data-tone="dark">
+          <Link href={next.href} className={`${styles.next} e-wrap`}>
+            <span className="e-label">Next project</span>
+            <span className={styles.nextName}>
+              {next.name} <span className={styles.nextArr} aria-hidden>→</span>
+            </span>
+            <span className="e-label">{next.kind}</span>
+          </Link>
+        </section>
+      )}
       <ScrollToHash />
-    </Column>
+    </>
   );
 }

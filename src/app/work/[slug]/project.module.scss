@@ -1,0 +1,155 @@
+.head {
+  padding-top: clamp(120px, 13vw, 188px);
+  padding-bottom: clamp(40px, 5vw, 72px);
+}
+
+.headGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+  gap: clamp(32px, 6vw, 120px);
+  align-items: end;
+}
+
+.headMain {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+}
+
+.back {
+  margin-bottom: clamp(16px, 3vw, 40px);
+  color: var(--fg3);
+  text-decoration: none;
+  transition: color 0.2s;
+  &:hover {
+    color: var(--fg);
+  }
+}
+
+.title {
+  font-size: clamp(50px, 8.4vw, 140px);
+  overflow-wrap: anywhere;
+}
+
+.tagline {
+  max-width: 36ch;
+  color: var(--fg);
+}
+
+.meta {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--rule);
+
+  div {
+    display: grid;
+    grid-template-columns: 9ch 1fr;
+    gap: 12px;
+    align-items: baseline;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  dd {
+    margin: 0;
+    font-size: 14.5px;
+    color: var(--fg);
+    overflow-wrap: anywhere;
+  }
+  a {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 0.2em;
+  }
+}
+
+.live,
+.done {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  vertical-align: 1px;
+}
+
+.live {
+  background: var(--amber);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.done {
+  background: var(--fg3);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.summary {
+  margin-top: clamp(28px, 3vw, 44px) !important;
+  max-width: 62ch;
+  display: block;
+}
+
+.coverSec {
+  padding: 0 var(--gutter);
+}
+
+.cover {
+  aspect-ratio: 16 / 8.5;
+}
+
+.bodySec {
+  padding-top: clamp(64px, 8vw, 120px);
+}
+
+.bodyGrid {
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 120px);
+}
+
+.side {
+  min-width: 0;
+}
+
+.nextSec {
+  padding-top: 0;
+}
+
+.next {
+  display: grid;
+  gap: 16px;
+  padding-top: clamp(40px, 5vw, 64px);
+  border-top: 1px solid var(--rule);
+  color: var(--fg);
+  text-decoration: none;
+
+  &:hover .nextArr {
+    transform: translateX(16px);
+    color: var(--amber);
+  }
+}
+
+.nextName {
+  font: 500 clamp(44px, 7vw, 120px) / 0.95 var(--e-sans);
+  letter-spacing: -0.055em;
+}
+
+.nextArr {
+  display: inline-block;
+  transition: transform 0.5s var(--e-ease), color 0.3s;
+}
+
+@media (max-width: 900px) {
+  .headGrid,
+  .bodyGrid {
+    grid-template-columns: 1fr;
+  }
+  .side {
+    display: none;
+  }
+}

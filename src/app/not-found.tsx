@@ -10,12 +10,13 @@ export const metadata = {
 const links = [
   { href: "/", label: "Home" },
   { href: "/work", label: "Projects" },
-  { href: "/blog", label: "Blog" },
+  { href: "/blog", label: "Writing" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export default function NotFound() {
   return (
-    <section className={styles.page}>
+    <section className={styles.page} data-tone="dark">
       <div className={styles.photo} aria-hidden />
       <div className={styles.shade} aria-hidden />
       <div className={styles.grain} aria-hidden />

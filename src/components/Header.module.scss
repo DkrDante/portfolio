@@ -1,19 +1,20 @@
-.nav {
-  position: sticky;
+/* Fixed bar that reads on both night and paper: difference blending
+   turns cream text dark over the paper sections. */
+.bar {
+  position: fixed;
   top: 0;
-  z-index: 10;
-  width: 100%;
-  height: 56px;
-  padding: 0 40px;
+  left: 0;
+  right: 0;
+  z-index: 100;
   display: flex;
   align-items: center;
-  gap: 0;
-  background: var(--night);
-  border-bottom: 1px solid var(--hair);
+  gap: 32px;
+  height: 64px;
+  padding: 0 var(--gutter);
   color: var(--bone);
-  font: 500 12px/1 var(--t-mono);
-  letter-spacing: 0;
-  text-transform: lowercase;
+  mix-blend-mode: difference;
+  font: 400 13px/1 var(--e-mono);
+  letter-spacing: 0.02em;
 
   a {
     color: inherit;
@@ -21,117 +22,328 @@
   }
 }
 
+/* over the open menu the bar sits on plain night, no blending needed */
+.barOpen {
+  mix-blend-mode: normal;
+}
+
 .wm {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font: 400 28px/1 var(--t-wm);
-  letter-spacing: 0;
-  text-transform: none;
+  font-size: 14px;
+  letter-spacing: 0.01em;
   white-space: nowrap;
-}
-
-.glyph {
-  color: var(--amber);
-  font-family: var(--t-mono);
-  font-size: 18px;
-}
-
-.rule {
-  margin: 0 1ch;
-}
-
-.links ul {
-  display: flex;
-  align-items: center;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.links li {
-  display: flex;
-  align-items: center;
-}
-
-.links a {
-  display: inline-block;
-  padding: 6px 2px;
-  &:hover {
-    color: var(--amber);
-  }
-}
-
-.active {
-  color: var(--amber) !important;
-  text-decoration: underline 2px !important;
-  text-underline-offset: 6px;
-}
-
-.sep {
-  color: var(--bone32);
-  margin: 0 1ch;
-  font-weight: 400;
-}
-
-.time {
-  color: var(--bone50);
-  margin-right: 24px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.ctaShort {
-  display: none;
-}
-
-.cta {
-  padding: 8px 4px;
-  white-space: nowrap;
-  transition:
-    background 0.15s,
-    color 0.15s;
-  &:hover {
-    background: var(--amber);
-    color: var(--ink) !important;
-  }
-}
-
-@media (max-width: 900px) {
-  .time {
-    display: none;
-  }
-}
-
-@media (max-width: 640px) {
-  .nav {
-    padding: 0 16px;
-    height: 52px;
-  }
-  .rule,
-  .glyph,
-  .ctaLong {
-    display: none;
-  }
-  .ctaShort {
-    display: inline-block;
-    color: var(--amber);
-    font-size: 18px;
-    line-height: 1;
-  }
-  .cta {
-    margin-left: 12px;
-    padding: 10px 4px;
-  }
-  .links {
-    margin-left: auto;
-  }
-  .wm {
-    font-size: 19px;
-  }
 }
 
 .tilde {
-  font-family: var(--t-mono);
-  font-size: 0.8em;
+  opacity: 0.55;
+}
+
+.inline {
+  display: flex;
+  gap: 28px;
+  margin-left: auto;
+
+  a {
+    position: relative;
+    padding: 6px 0;
+    opacity: 0.72;
+    transition: opacity 0.2s;
+    &:hover,
+    &:focus-visible {
+      opacity: 1;
+    }
+  }
+  .on {
+    opacity: 1;
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: currentColor;
+    }
+  }
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.clock {
+  opacity: 0.6;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.menuBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.burger {
+  position: relative;
+  width: 22px;
+  height: 10px;
+
+  i {
+    position: absolute;
+    left: 0;
+    height: 1px;
+    background: currentColor;
+    transition: transform 0.4s var(--e-ease), width 0.4s var(--e-ease), top 0.4s var(--e-ease);
+  }
+  i:first-child {
+    top: 0;
+    width: 22px;
+  }
+  i:last-child {
+    top: 9px;
+    width: 14px;
+    left: auto;
+    right: 0;
+  }
+}
+
+.burgerX i {
+  top: 5px !important;
+  width: 20px !important;
+}
+.burgerX i:first-child {
+  transform: rotate(45deg);
+}
+.burgerX i:last-child {
+  transform: rotate(-45deg);
+}
+
+/* ─────────── full-screen menu ─────────── */
+
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  padding: 104px var(--gutter) 32px;
+  background: #0c0b09;
+  color: var(--bone);
+  visibility: hidden;
+  clip-path: inset(0 0 100% 0);
+  transition:
+    clip-path 0.7s var(--e-ease),
+    visibility 0s linear 0.7s;
+}
+
+.menuOpen {
+  visibility: visible;
+  clip-path: inset(0 0 0 0);
+  transition:
+    clip-path 0.7s var(--e-ease),
+    visibility 0s;
+}
+
+.menuGrid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 64px);
+  min-height: 0;
+}
+
+.menuList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--hair2);
+
+  li {
+    border-bottom: 1px solid var(--hair2);
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 0.5s var(--e-ease),
+      transform 0.7s var(--e-ease);
+  }
+
+  a {
+    display: flex;
+    align-items: baseline;
+    gap: clamp(20px, 4vw, 72px);
+    padding: clamp(6px, 1.2vh, 14px) 0;
+    color: var(--bone);
+    text-decoration: none;
+  }
+
+  .menuLabel {
+    font: 500 clamp(44px, 7.2vh, 92px) / 1 var(--e-sans);
+    letter-spacing: -0.05em;
+    transition: transform 0.5s var(--e-ease), color 0.3s;
+  }
+
+  a:hover .menuLabel,
+  a:focus-visible .menuLabel {
+    transform: translateX(16px);
+  }
+  a[aria-current="page"] .menuLabel {
+    color: var(--amber);
+  }
+}
+
+.menuOpen .menuList li {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(0.18s + var(--i) * 0.06s);
+}
+
+.menuN {
+  min-width: 2.5em;
+  font: 400 11.5px/1 var(--e-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bone50);
+}
+
+.preview {
+  position: relative;
+  overflow: hidden;
+  background: var(--night);
+  border: 1px solid var(--hair);
+  opacity: 0;
+  transition: opacity 0.6s ease 0.25s;
+}
+
+.menuOpen .preview {
+  opacity: 1;
+}
+
+.previewImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.1);
+  opacity: 0.85;
+  animation: fadeIn 0.5s ease;
+}
+
+.previewText {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 16px;
+  padding: clamp(20px, 3vw, 40px);
+  font: 500 clamp(24px, 2.4vw, 36px) / 1.1 var(--e-sans);
+  letter-spacing: -0.03em;
+  animation: fadeIn 0.5s ease;
+}
+
+.previewLabel {
+  font: 400 11.5px/1 var(--e-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.menuFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px 32px;
+  padding-top: 28px;
+}
+
+.featured {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 20px;
+  margin: 0;
+
+  a {
+    color: var(--bone);
+    text-decoration: none;
+    font: 500 22px/1.2 var(--e-sans);
+    letter-spacing: -0.02em;
+  }
+}
+
+.featuredBlurb {
+  color: var(--bone50);
+  font-size: 14px;
+}
+
+.socials {
+  display: flex;
+  gap: 24px;
+
+  a {
+    color: var(--bone72);
+    text-decoration: none;
+    font: 400 13px/1 var(--e-mono);
+    &:hover {
+      color: var(--bone);
+    }
+  }
+}
+
+@media (max-width: 1000px) {
+  .inline {
+    display: none;
+  }
+  .right {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .bar {
+    height: 56px;
+  }
+  .clock {
+    display: none;
+  }
+  .menu {
+    padding-top: 88px;
+  }
+  .menuGrid {
+    grid-template-columns: 1fr;
+  }
+  .preview {
+    display: none;
+  }
+  .menuList .menuLabel {
+    font-size: clamp(40px, 12vw, 64px);
+  }
+  .featuredBlurb {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu,
+  .menuOpen,
+  .menuList li,
+  .preview {
+    transition: none;
+  }
 }

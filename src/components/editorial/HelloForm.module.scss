@@ -1,0 +1,137 @@
+.form {
+  display: grid;
+  gap: 28px;
+}
+
+.note {
+  margin: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px 40px;
+}
+
+.field {
+  position: relative;
+  display: grid;
+  gap: 10px;
+
+  input,
+  textarea {
+    width: 100%;
+    padding: 8px 0 12px;
+    border: 0;
+    border-bottom: 1px solid var(--rule-strong);
+    border-radius: 0;
+    background: transparent;
+    color: var(--fg);
+    font: 400 19px/1.45 var(--e-sans);
+    letter-spacing: -0.01em;
+    outline: none;
+    transition: border-color 0.25s;
+    resize: vertical;
+  }
+  textarea {
+    min-height: 140px;
+  }
+  input:focus,
+  textarea:focus {
+    border-color: var(--accent);
+  }
+}
+
+.bad input,
+.bad textarea {
+  border-color: #ff6b5a;
+}
+
+.label {
+  font: 400 13px/1 var(--e-sans);
+  color: var(--fg2);
+
+  span {
+    margin-right: 6px;
+    font: 400 11px/1 var(--e-mono);
+    color: var(--fg3);
+  }
+}
+
+.count {
+  justify-self: end;
+  font: 400 11px/1 var(--e-mono);
+  color: var(--fg3);
+}
+
+.hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+
+.status {
+  flex: 1;
+  min-height: 1.4em;
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--fg2);
+
+  a {
+    color: var(--fg);
+  }
+}
+
+.ok {
+  color: var(--amber);
+}
+
+.error {
+  color: #ff8a7a;
+}
+
+.send {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 0 10px;
+  border: 0;
+  border-bottom: 1px solid var(--fg);
+  background: none;
+  color: var(--fg);
+  font: 500 clamp(20px, 1.8vw, 26px) / 1 var(--e-sans);
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  transition: border-color 0.25s;
+
+  span {
+    transition: transform 0.4s var(--e-ease);
+  }
+  &:hover:not(:disabled),
+  &:focus-visible {
+    border-color: var(--accent);
+    span {
+      transform: translateX(6px);
+    }
+  }
+  &:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+}
+
+@media (max-width: 640px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+}

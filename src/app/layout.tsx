@@ -1,17 +1,20 @@
 import "@/once-ui/styles/index.scss";
 import "@/once-ui/tokens/index.scss";
 import "@/app/resources/terminal.scss";
+import "@/app/resources/editorial.scss";
 
 import { Analytics } from "@vercel/analytics/next";
 import classNames from "classnames";
 
 import { Footer, Header } from "@/components";
-import { baseURL, effects, style } from "@/app/resources";
+import { RevealObserver } from "@/components/editorial/Reveal";
+import { featuredProject } from "@/components/editorial/data";
+import { baseURL, style } from "@/app/resources";
 
-import { IBM_Plex_Sans, IBM_Plex_Mono, Bricolage_Grotesque, VT323 } from "next/font/google";
+import { IBM_Plex_Sans, IBM_Plex_Mono, Bricolage_Grotesque, VT323, Manrope } from "next/font/google";
 
 import { person, home } from "@/app/resources/content";
-import { Background, Column, Flex, ToastProvider } from "@/once-ui/components";
+import { Flex, ToastProvider } from "@/once-ui/components";
 
 export async function generateMetadata() {
   return {
@@ -94,6 +97,13 @@ const code = IBM_Plex_Mono({
   display: "swap",
 });
 
+const display = Manrope({
+  variable: "--font-display",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  display: "swap",
+});
+
 const wordmark = VT323({
   variable: "--font-wordmark",
   subsets: ["latin"],
@@ -106,6 +116,7 @@ interface RootLayoutProps {
 }
 
 export default async function RootLayout({ children }: RootLayoutProps) {
+  const featured = featuredProject();
   return (
     <Flex
       as="html"
@@ -126,74 +137,23 @@ export default async function RootLayout({ children }: RootLayoutProps) {
         tertiary ? tertiary.variable : "",
         code.variable,
         wordmark.variable,
+        display.variable,
       )}
     >
       <ToastProvider>
-        <Column style={{ minHeight: "100vh" }} as="body" fillWidth margin="0" padding="0">
-          <Background
-            mask={{
-              cursor: effects.mask.cursor,
-              x: effects.mask.x,
-              y: effects.mask.y,
-              radius: effects.mask.radius,
-            }}
-            gradient={{
-              display: effects.gradient.display,
-              x: effects.gradient.x,
-              y: effects.gradient.y,
-              width: effects.gradient.width,
-              height: effects.gradient.height,
-              tilt: effects.gradient.tilt,
-              colorStart: effects.gradient.colorStart,
-              colorEnd: effects.gradient.colorEnd,
-              opacity: effects.gradient.opacity as
-                | 0
-                | 10
-                | 20
-                | 30
-                | 40
-                | 50
-                | 60
-                | 70
-                | 80
-                | 90
-                | 100,
-            }}
-            dots={{
-              display: effects.dots.display,
-              color: effects.dots.color,
-              size: effects.dots.size as any,
-              opacity: effects.dots.opacity as any,
-            }}
-            grid={{
-              display: effects.grid.display,
-              color: effects.grid.color,
-              width: effects.grid.width as any,
-              height: effects.grid.height as any,
-              opacity: effects.grid.opacity as any,
-            }}
-            lines={{
-              display: effects.lines.display,
-              opacity: effects.lines.opacity as any,
-            }}
-          />
-          <Header />
-          <Flex
-            position="relative"
-            zIndex={0}
-            fillWidth
-            paddingY="l"
-            paddingX="l"
-            horizontal="center"
-            flex={1}
-          >
-            <Flex horizontal="center" fillWidth minHeight="0">
-              {children}
-            </Flex>
-          </Flex>
+        <body className="e-body">
+          <a href="#main" className="e-skip">
+            Skip to content
+          </a>
+          <Header featured={featured} />
+          <RevealObserver />
+          <main id="main" className="e-main">
+            {children}
+          </main>
           <Footer />
+          <div className="e-grain" aria-hidden />
           <Analytics />
-        </Column>
+        </body>
       </ToastProvider>
     </Flex>
   );

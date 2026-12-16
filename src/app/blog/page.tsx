@@ -1,12 +1,9 @@
-import { Column } from "@/once-ui/components";
-import { Mailchimp } from "@/components";
-import { PostList } from "@/components/blog/PostList";
-import { SectionHeader } from "@/components/home/SectionHeader";
-import { getPosts } from "@/app/utils/utils";
-import { CardStack, Card } from "@/components/stack/CardStack";
+import Link from "next/link";
+import { getNotes, formatShort } from "@/components/editorial/data";
+import { NotesArchive } from "@/components/editorial/NotesArchive";
 import styles from "./blog.module.scss";
 import { baseURL } from "@/app/resources";
-import { blog, person, newsletter } from "@/app/resources/content";
+import { blog, person } from "@/app/resources/content";
 
 export async function generateMetadata() {
   const title = blog.title;
@@ -41,21 +38,19 @@ export async function generateMetadata() {
   };
 }
 
-const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-
 export default function Blog() {
-  const posts = getPosts(["src", "app", "blog", "posts"]);
-  // one page per tag, Frontier AI first, then by size
+  const notes = getNotes();
+  const [latest] = notes;
+  // Frontier AI first, then by size
   const counts = new Map<string, number>();
-  posts.forEach((p) => {
-    const t = p.metadata.tag || "Notes";
-    counts.set(t, (counts.get(t) ?? 0) + 1);
-  });
+  notes.forEach((n) => counts.set(n.tag, (counts.get(n.tag) ?? 0) + 1));
   const tags = Array.from(counts.entries()).sort((a, b) =>
     a[0] === "Frontier AI" ? -1 : b[0] === "Frontier AI" ? 1 : b[1] - a[1],
   );
+  const items = notes.map(({ content, ...n }) => ({ ...n, dateLabel: formatShort(n.date) }));
+
   return (
-    <Column maxWidth="l" fillWidth paddingBottom="40">
+    <>
       <script
         type="application/ld+json"
         suppressHydrationWarning
@@ -70,48 +65,61 @@ export default function Blog() {
             author: {
               "@type": "Person",
               name: person.name,
-              image: {
-                "@type": "ImageObject",
-                url: `https://${baseURL}${person.avatar}`,
-              },
+              image: { "@type": "ImageObject", url: `https://${baseURL}${person.avatar}` },
             },
           }),
         }}
       />
-      <CardStack deck={false}>
-        <Card tone="paper" label="Index" className={styles.head}>
-          <SectionHeader
-            idx="BLOG"
-            level={1}
-            label="Engineering & research notes"
-            meta={`${posts.length} posts`}
-            title={blog.title}
-            sub="Frontier training data and hard tasks, evals, RAG, agents, MLOps, and the failures that taught me something."
-          />
-          <h2 className={`t-caps ${styles.sub}`}>Latest</h2>
-          <PostList range={[1, 5]} />
-          <h2 className={`t-caps ${styles.sub}`}>Browse by topic</h2>
-          <ol className={styles.toc}>
-            {tags.map(([tag, count], i) => (
-              <li key={tag}>
-                <a href={`#${slug(tag)}`}>
-                  <span className="t-mono">{String(i + 1).padStart(2, "0")}</span>
-                  <span className={styles.tocName}>{tag}</span>
-                  <span className="t-mono">{count} {count === 1 ? "post" : "posts"}</span>
-                  <span className="t-arr" aria-hidden>↓</span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </Card>
-        {tags.map(([tag, count], i) => (
-          <Card key={tag} id={slug(tag)} label={tag} tone={i % 2 ? "panel" : "night"} className={styles.group}>
-            <SectionHeader idx={String(i + 1).padStart(2, "0")} label={tag} meta={`${count} ${count === 1 ? "post" : "posts"}`} />
-            <PostList tag={tag} showSummary />
-          </Card>
-        ))}
-      </CardStack>
-      {newsletter.display && <Mailchimp newsletter={newsletter} />}
-    </Column>
+
+      <section className={`${styles.head} e-sec`} data-tone="light">
+        <div className={`${styles.headGrid} e-wrap`}>
+          <h1 className="e-display e-reveal">
+            <span className="e-line">Engineering &amp;</span>
+            <span className="e-line e-in1">
+              research notes<span className="e-dot" aria-hidden />
+            </span>
+          </h1>
+          <div className={`${styles.intro} e-reveal`} style={{ "--d": "0.1s" } as React.CSSProperties}>
+            <p className="e-lede">Frontier training data and hard tasks, evals, RAG, agents, MLOps, and the failures that taught me something.</p>
+            <span className="e-label">
+              {notes.length} notes · {tags.length} topics ·{" "}
+              <a href="/blog/rss.xml" className={styles.rss}>
+                RSS
+              </a>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section className={`${styles.latestSec} e-sec`} data-tone="light">
+        <Link href={latest.href} className={`${styles.latest} e-wrap e-reveal`}>
+          <span className={styles.latestMeta}>
+            <span className="e-label">
+              <b>{latest.n}</b> · Latest
+            </span>
+            <span className="e-label">{latest.tag}</span>
+            <span className="e-label">
+              {formatShort(latest.date)} · {latest.mins} min read
+            </span>
+          </span>
+          <span className={styles.latestMain}>
+            <span className={styles.latestTitle}>
+              {latest.title}
+              <span className={styles.arr} aria-hidden>
+                {" "}
+                →
+              </span>
+            </span>
+            <span className={styles.latestSum}>{latest.summary}</span>
+          </span>
+        </Link>
+      </section>
+
+      <section className={`${styles.archive} e-sec`} data-tone="light">
+        <div className="e-wrap">
+          <NotesArchive notes={items} tags={tags} />
+        </div>
+      </section>
+    </>
   );
 }

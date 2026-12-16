@@ -1,8 +1,9 @@
 import { MDXRemote, MDXRemoteProps } from "next-mdx-remote/rsc";
 import React, { ReactNode } from "react";
 import Link from "next/link";
+import remarkGfm from "remark-gfm";
 
-import { SmartImage, Text } from "@/once-ui/components";
+import { SmartImage } from "@/once-ui/components";
 import { CodeBlock } from "@/once-ui/modules";
 import { HeadingLink } from "@/components";
 import { figures } from "@/components/blog/viz/figures";
@@ -122,17 +123,7 @@ function createHeading(level: 1 | 2 | 3 | 4 | 5 | 6) {
 }
 
 function createParagraph({ children }: TextProps) {
-  return (
-    <Text
-      style={{ lineHeight: "175%" }}
-      variant="body-default-m"
-      onBackground="neutral-medium"
-      marginTop="8"
-      marginBottom="12"
-    >
-      {children}
-    </Text>
-  );
+  return <p className="e-p">{children}</p>;
 }
 
 const components = {
@@ -162,7 +153,13 @@ export function CustomMDX(props: CustomMDXProps) {
     // (e.g. items={[...]}). blockDangerousJS stays on.
     <MDXRemote
       {...props}
-      options={{ blockJS: false, blockDangerousJS: true, ...(props.options || {}) }}
+      options={{
+        blockJS: false,
+        blockDangerousJS: true,
+        ...(props.options || {}),
+        // GitHub-style markdown: tables, strikethrough, task lists
+        mdxOptions: { remarkPlugins: [remarkGfm], ...(props.options?.mdxOptions || {}) },
+      }}
       components={{ ...components, ...(props.components || {}) }}
     />
   );

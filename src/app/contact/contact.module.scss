@@ -1,0 +1,135 @@
+.head {
+  padding-top: clamp(140px, 16vw, 220px);
+  padding-bottom: clamp(48px, 6vw, 88px);
+}
+
+.headGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: end;
+}
+
+.title {
+  margin-top: 28px;
+}
+
+/* a question gets a question mark, drawn in amber */
+.q::after {
+  display: none;
+}
+.q::before {
+  content: "?";
+  position: absolute;
+  left: 0.02em;
+  bottom: 0;
+  color: var(--amber);
+}
+.q {
+  padding-left: 0.5em;
+}
+
+.lede {
+  max-width: 30ch;
+  padding-bottom: 14px;
+}
+
+.formSec {
+  padding-top: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+  gap: clamp(32px, 6vw, 112px);
+  padding-top: clamp(40px, 5vw, 64px);
+  border-top: 1px solid var(--rule);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  p {
+    margin: 0;
+    max-width: 28ch;
+  }
+}
+
+.sideTitle {
+  margin: 0;
+  max-width: 12ch;
+  font: 500 clamp(26px, 2.4vw, 38px) / 1.05 var(--e-sans);
+  letter-spacing: -0.035em;
+  color: var(--fg);
+}
+
+.direct {
+  display: grid;
+  gap: 32px;
+}
+
+.mail {
+  justify-self: start;
+  font: 500 clamp(28px, 3.6vw, 60px) / 1 var(--e-sans);
+  letter-spacing: -0.045em;
+  color: var(--fg);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  span {
+    display: inline-block;
+    transition: transform 0.4s var(--e-ease), color 0.3s;
+  }
+  &:hover span,
+  &:focus-visible span {
+    transform: translate(4px, -4px);
+    color: var(--amber);
+  }
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+
+  div {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+  dd {
+    margin: 0;
+    font-size: 15px;
+    color: var(--fg);
+  }
+}
+
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+
+  a {
+    color: var(--fg);
+    text-decoration: none;
+    &:hover {
+      text-decoration: underline;
+      text-decoration-color: var(--accent);
+    }
+  }
+}
+
+@media (max-width: 900px) {
+  .headGrid,
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .facts {
+    grid-template-columns: 1fr;
+  }
+}
