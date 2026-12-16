@@ -34,3 +34,4 @@ export {
   BackoffViz,
   BatchThroughput,
 } from "./Evals";
+export { ShuffleSum, BatchCrowd, NearTie, FlakeCatcher } from "./Determinism";

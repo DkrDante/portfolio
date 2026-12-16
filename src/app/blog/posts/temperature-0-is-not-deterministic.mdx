@@ -1,0 +1,135 @@
+---
+title: "Temperature 0: Deterministic, Terms and Conditions Apply"
+publishedAt: "2026-12-16"
+summary: "Temperature 0 makes the sampler deterministic, not the server. Floating-point order, batch-size-dependent kernels, mixture-of-experts routing and near-tied tokens explain why the same prompt can come back 80 different ways, and what that means for evals and RL."
+tag: "Frontier AI"
+---
+
+In my post on [how an LLM writes a sentence](/blog/how-an-llm-writes-a-sentence), I called greedy decoding "deterministic and safe". Always take the top token, get the same answer every time. I stand by the "safe" part.
+
+Here's the problem. Thinking Machines sent the same prompt to the same open model at temperature 0 a thousand times. They got 80 different completions. The most common one showed up 78 times. That's not deterministic. That's one message forwarded through the family WhatsApp group and somehow coming back as 80 versions.
+
+This post is about where those 80 versions come from. **At temperature 0 the sampler is deterministic. The machine running the model isn't, and its answer depends on who else is using it.**
+
+## The kirana uncle problem
+
+Picture the kirana shop near your place. Uncle adds up your bill, and he rounds to the nearest rupee every time he writes down a subtotal. When the shop is empty, he goes down your list one line at a time. When it's crowded, he splits the list with his son, they each add half, and uncle adds the two halves.
+
+Same items, same prices. Rounding at different steps. Most days the total comes out the same. Every now and then it's off by a rupee, and the only thing that changed was how busy the shop was.
+
+Hold on to that. Every section of this post is that shop.
+
+## Floating point can't add in any order
+
+Computers store decimals with a fixed number of digits, so every addition rounds. That means the order you add things in changes the answer:
+
+```python
+>>> (0.1 + 1e20) - 1e20
+0.0
+>>> 0.1 + (1e20 - 1e20)
+0.1
+```
+
+In the first line, 0.1 is too small to survive being added to 1e20. It gets rounded away before the subtraction happens. In the second, the big numbers cancel first and 0.1 lives. In maths, addition is associative. In floating point, it isn't.
+
+This isn't a party trick. Thinking Machines summed the same 8 numbers in shuffled orders and got 102 distinct results. A forward pass through an LLM is billions of these sums.
+
+Play with it:
+
+<ShuffleSum />
+
+## The explanation everyone gives (and why it's mostly wrong)
+
+The usual story goes: GPUs run thousands of threads at once, they finish in random order, they add their results in random order, so floating point gives random answers.
+
+It sounds right. It's mostly not what's happening. Threads racing to add into the same number need atomic adds, and a typical LLM forward pass has basically none. In the Thinking Machines post's words, there is "usually not a single atomic add present". Run the exact same batch through the exact same kernels twice and you get the same bits back.
+
+So the GPU isn't rolling dice. Something else changes between your two requests.
+
+## Your answer depends on strangers
+
+Here's the something else. An inference server doesn't run your request alone. It batches it with whatever other requests arrived around the same time. At 3 AM your prompt might share a batch with three others. At 3 PM, with two hundred.
+
+And the kernels that do the maths pick different strategies for different batch sizes. Small batch? Split the work into chunks so the GPU stays busy, then combine the chunks. Big batch? No need, do it in one go. Both are correct. They round at different steps. Kirana uncle alone versus kirana uncle with his son.
+
+My favourite line from the post: "the other concurrent users are not an 'input' to the system but rather a nondeterministic property of the system." Your output depends on other people's traffic, and you can't see their traffic.
+
+The property you want is called **batch invariance**: your row gets the same answer whatever else is in the batch. Three operations break it.
+
+- **RMSNorm.** Each row is normalised on its own, which is fine, until the batch is small and the kernel splits one row's reduction across cores to keep them busy. Fix: one reduction order, always, even if some cores sit idle.
+- **Matmul.** For small batches, kernels use "split-K": chop the inner dimension, compute partial sums in parallel, add them up. Different chop, different rounding. Fix: one kernel configuration for every shape. Thinking Machines measured theirs at about 20% slower than cuBLAS.
+- **Attention.** The hardest one, because during decoding the KV cache and the new tokens can get processed in different chunks depending on how much is cached. Fix: handle the cache the same way every time, and split along the sequence by a fixed size, not a fixed number of splits.
+
+This isn't a GPU thing, by the way. CPUs and TPUs batch too.
+
+<BatchCrowd />
+
+## Mixture of experts: a second queue
+
+A lot of big models are mixture-of-experts. Each token goes through a router that picks a few "expert" sub-networks out of many. That gives the crowd two more ways into your answer.
+
+**Capacity.** Some MoE setups give each expert a fixed number of slots per batch. If too many tokens want the same expert, some get bumped or dropped, and tokens from different users compete for those slots. A 2024 paper, *Stealing User Prompts from Mixture of Experts*, showed this is real enough that with expert-choice routing, an attacker who lands in the same batch can work out a victim's prompt from which of their own tokens got dropped. Back in 2023, a widely shared post guessed this was why GPT-4 at temperature 0 gave about 12 unique completions out of 30 while older dense models gave 1 to 3. That was a guess about a closed model, and its author said so.
+
+**The router is another argmax.** Picking the top experts means comparing scores. If two experts score almost the same, the rounding noise from the last section can flip which one wins, and now your token went through different weights entirely.
+
+My read: on serving stacks that don't drop tokens, MoE mostly inherits the batch problem instead of adding a new one. The model in the 1000-completion experiment, Qwen3-235B-A22B, is an MoE, and batch-invariant kernels made all 1000 runs identical. Once expert capacity is in the picture, the crowd gets a direct say.
+
+## Why only some tokens flip
+
+If the noise is everywhere, why were all 1000 completions identical for the first 102 tokens?
+
+Because argmax only cares about the gap between first and second place. If the top token wins by a mile, a rounding error in the seventh decimal place changes nothing. It only matters when two tokens are nearly tied.
+
+Token 103 was one of those. Every completion said "Feynman was born on May 11, 1918, in". Then 992 went with "Queens, New York" and 8 went with "New York City". Both fine answers, nearly the same score, and the noise picked.
+
+Roughly:
+
+```
+P(flip) ≈ f(0) × E|Δ| / 2
+```
+
+*f(0) is how often the top two tokens are nearly tied. E|Δ| is how big your numeric noise is. The first belongs to the model and the text. The second belongs to your hardware, precision and kernels.*
+
+And once one token flips, everything after it is a different conversation, because the model reads its own output. One knife-edge token is enough. It's a speed breaker you didn't see: one bump, and the rest of the ride goes differently.
+
+<NearTie />
+
+## Why I care
+
+Here's a hypothetical, but it's a very ordinary one. You run an eval at temperature 0 and one task fails. You change nothing and rerun it, just to grab the transcript for a bug report, and this time it passes. Same prompt, same model, same settings. Diff the two transcripts and they match for a few hundred tokens, then a single word differs, and from there the model takes a different route to its answer. Nothing was wrong with the harness. That word was a near-tie, and the server was busier the second time.
+
+**Evals.** I've said before that [one run is one draw](/blog/evals-for-llm-systems). Temperature 0 doesn't get you out of that. If a pass can flip on a rerun, you have a pass rate, not a pass, and it needs an interval around it.
+
+**Difficulty calibration.** In [calibrating task difficulty for RL](/blog/calibrating-task-difficulty-for-rl) I said to calibrate at the exact sampling settings you'll train with. Add: expect some spread even at temperature 0, because the server load during calibration isn't the server load during training.
+
+**RL.** This is the one that bites. In RL you sample with an inference engine and compute gradients with a training engine. If their numbers differ even slightly, the policy that sampled isn't quite the policy you're updating, and your "on-policy" RL is quietly off-policy. In the Thinking Machines experiment, training without a correction for this, the reward collapsed partway through. With a bitwise-identical sampler and trainer, the KL between them stayed flat at zero.
+
+## What to do about it
+
+- **Stop treating one temperature 0 run as ground truth.** It's one sample from a narrow distribution. Narrow isn't zero.
+- **Run it k times and report the spread.** For evals, unique outputs out of k and a pass rate with an interval. For a single prompt, find the first token where runs split. That's where the near-tie lives.
+- **Don't reach for a seed.** A seed controls the sampler. At temperature 0 there's no sampling left to seed. The noise is upstream.
+- **If you need identical bits, pay for them.** Thinking Machines open-sourced their kernels as batch_invariant_ops and ran them with vLLM. On Qwen3-8B, 1000 sequences took 26s with default vLLM, 55s with unoptimised deterministic kernels, and 42s with their improved attention kernel. If you [self-host](/blog/self-hosting-llm-inference), that's a real option. On a hosted API, it's mostly out of your hands.
+- **For RL, match the sampler and the trainer.** Same kernels on both sides, or at least measure the KL between them and correct for it.
+
+<StatRow items={[
+  { v: "80 / 1000", l: "unique completions, at temperature 0" },
+  { v: "Token 103", l: "where they first split" },
+  { v: "1000 / 1000", l: "identical with batch-invariant kernels" },
+]} />
+
+<Checklist title="before you trust a temperature 0 result" done="Now it's a result, with error bars." items={[
+  "ran it more than once",
+  "reported a spread, not a single number",
+  "found the first token where runs split",
+  "know whether your server batches requests",
+  "compared sampler and trainer numerics (if it's RL)",
+]} />
+
+## TL;DR
+
+Temperature 0 makes the sampler deterministic. It doesn't make the server deterministic. Floating-point addition depends on order, kernels change their order based on batch size, batch size depends on how many strangers are using the server, and mixture-of-experts routing gives the crowd one more way in. Most tokens win by a mile and never notice. The few near-ties decide which of 80 answers you get.
+
+Same items, same prices, crowded shop. Count your change.
+
+*Related: [How an LLM writes a sentence](/blog/how-an-llm-writes-a-sentence) · [Evals for LLM systems](/blog/evals-for-llm-systems) · [Calibrating task difficulty for RL](/blog/calibrating-task-difficulty-for-rl) · [Self-hosting LLM inference](/blog/self-hosting-llm-inference)*
