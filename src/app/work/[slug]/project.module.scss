@@ -144,6 +144,39 @@
   transition: transform 0.5s var(--e-ease), color 0.3s;
 }
 
+.glanceSec {
+  padding-top: 0;
+}
+
+.glance {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 32px clamp(24px, 4vw, 64px);
+  padding-top: clamp(28px, 3vw, 40px);
+
+  li {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+  }
+}
+
+.glanceValue {
+  font: 500 clamp(56px, 7vw, 112px) / 0.9 var(--e-sans);
+  letter-spacing: -0.06em;
+  color: var(--fg);
+}
+
+.glanceLabel {
+  max-width: 26ch;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--fg2);
+}
+
 @media (max-width: 900px) {
   .headGrid,
   .bodyGrid {

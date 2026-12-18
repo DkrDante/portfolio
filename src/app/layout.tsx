@@ -12,10 +12,12 @@ import { HoverBars } from "@/components/editorial/HoverBars";
 import { Glitch } from "@/components/editorial/Glitch";
 import { PageTransition } from "@/components/editorial/PageTransition";
 import { Cursor } from "@/components/editorial/Cursor";
+import { SoundFx } from "@/components/editorial/SoundFx";
+import { GridOverlay } from "@/components/editorial/GridOverlay";
 import { featuredProject } from "@/components/editorial/data";
 import { baseURL, style } from "@/app/resources";
 
-import { IBM_Plex_Sans, IBM_Plex_Mono, Bricolage_Grotesque, VT323, Manrope } from "next/font/google";
+import { IBM_Plex_Mono, Manrope } from "next/font/google";
 
 import { person, home } from "@/app/resources/content";
 import { Flex, ToastProvider } from "@/once-ui/components";
@@ -74,25 +76,8 @@ export async function generateMetadata() {
   };
 }
 
-const primary = IBM_Plex_Sans({
-  variable: "--font-primary",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  display: "swap",
-});
 
-const secondary = Bricolage_Grotesque({
-  variable: "--font-secondary",
-  subsets: ["latin"],
-  display: "swap",
-});
 
-const tertiary = IBM_Plex_Mono({
-  variable: "--font-tertiary",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  display: "swap",
-});
 
 const code = IBM_Plex_Mono({
   variable: "--font-code",
@@ -108,12 +93,6 @@ const display = Manrope({
   display: "swap",
 });
 
-const wordmark = VT323({
-  variable: "--font-wordmark",
-  subsets: ["latin"],
-  weight: "400",
-  display: "swap",
-});
 
 interface RootLayoutProps {
   children: React.ReactNode;
@@ -136,11 +115,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
       data-surface={style.surface}
       data-transition={style.transition}
       className={classNames(
-        primary.variable,
-        secondary ? secondary.variable : "",
-        tertiary ? tertiary.variable : "",
         code.variable,
-        wordmark.variable,
         display.variable,
       )}
     >
@@ -155,6 +130,8 @@ export default async function RootLayout({ children }: RootLayoutProps) {
         <Glitch />
         <PageTransition />
         <Cursor />
+        <SoundFx />
+        <GridOverlay />
           <main id="main" className="e-main">
             {children}
           </main>

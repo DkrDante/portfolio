@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { TaskPipeline } from "@/components/editorial/TaskPipeline";
 
 import { SolveRateHistogram } from "@/components/home/SolveRateHistogram";
 import { SlitPortrait } from "@/components/editorial/SlitPortrait";
@@ -162,6 +163,24 @@ export default function Home() {
           </div>
           <div className={`${styles.calibFig} e-reveal`} style={d(0.1)}>
             <SolveRateHistogram />
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ TASK PIPELINE ═══ */}
+      <section className={`e-sec ${styles.pipeSec}`} data-tone="dark">
+        <div className="e-wrap">
+          <div className="e-ruler">
+            <span className="e-label">
+              <b>02.1</b> / How a task gets made
+            </span>
+            <span className="e-label">Click a stage</span>
+          </div>
+          <h3 className={`${styles.pipeTitle} e-reveal`}>
+            Five stages, one loop<span className="e-dot" aria-hidden />
+          </h3>
+          <div className="e-reveal" style={d(0.08)}>
+            <TaskPipeline />
           </div>
         </div>
       </section>

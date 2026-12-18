@@ -35,6 +35,7 @@ export type Project = {
   wip: boolean;
   kind: string;
   link: string;
+  glance: { value: string; label: string }[];
   content: string;
 };
 
@@ -62,6 +63,7 @@ export function getProjects(): Project[] {
         wip,
         kind: KIND[p.slug] ?? "Project",
         link: p.metadata.link || "",
+        glance: p.metadata.glance ?? [],
         content: p.content,
       };
     })

@@ -464,3 +464,16 @@
     display: none;
   }
 }
+
+/* ─────────── task pipeline ─────────── */
+
+.pipeSec {
+  padding-top: 0;
+}
+
+.pipeTitle {
+  margin: clamp(28px, 3vw, 44px) 0 clamp(24px, 3vw, 40px);
+  font: 500 clamp(30px, 3.4vw, 54px) / 1 var(--e-sans);
+  letter-spacing: -0.045em;
+  color: var(--fg);
+}

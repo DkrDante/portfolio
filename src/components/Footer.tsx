@@ -51,6 +51,7 @@ export const Footer = () => {
               {n.label}
             </Link>
           ))}
+          <Link href="/colophon">Colophon</Link>
           <a href="/blog/rss.xml">RSS</a>
         </nav>
       </div>

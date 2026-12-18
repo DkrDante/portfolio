@@ -18,6 +18,8 @@ type Metadata = {
   tag?: string;
   team: Team[];
   link?: string;
+  /** headline figures for "At a glance", only ones stated in the write-up */
+  glance?: { value: string; label: string }[];
 };
 
 import { notFound } from 'next/navigation';
@@ -47,6 +49,7 @@ function readMDXFile(filePath: string) {
     tag: data.tag || [],
     team: data.team || [],
     link: data.link || "",
+    glance: Array.isArray(data.glance) ? data.glance : [],
   };
 
   return { metadata, content };
