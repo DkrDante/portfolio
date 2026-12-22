@@ -1,0 +1,133 @@
+---
+title: "Context Windows: Your Model's Desk Is Messier Than Your Hostel Room"
+publishedAt: "2026-12-22"
+summary: "A context window is a desk, not a brain, and a bigger desk is not a tidier one. Why models lose things in the middle, why near-misses hurt more than junk, why the advertised size isn't the usable size, and how to lay out a prompt so the important stuff stays on top."
+tag: "Frontier AI"
+---
+
+Here's a hypothetical, but a very ordinary one. Say you paste a 90-page PDF into a chat, ask about one clause on page 47, and get a confident answer about page 3. The model wouldn't have forgotten page 47. It would never really have looked at it.
+
+**A context window is a desk, not a brain.** The model works with whatever is on the desk right now. And a bigger desk is not a tidier desk.
+
+I've brushed past this twice already: in [RAG Fails at Retrieval, Not Generation](/blog/rag-retrieval-is-the-bottleneck) ("more context is not free") and in [Designing LLM Agents That Don't Fall Over](/blog/reliable-llm-agents) ("manage state and context deliberately"). Both posts pointed at the problem and moved on. This one is about the desk itself: why things get lost on it, and how to lay it out so the important stuff stays on top.
+
+## The desk and the brain
+
+A model has two places where "knowing" lives. The weights are what it learned in training. That's the brain, and it doesn't change while you talk to it. The context window is everything in this one request: the system prompt, the chat history, the documents you pasted, the tool outputs, and your question. That's the desk.
+
+Nothing carries over between requests unless someone puts it back on the desk. Chat history works because the app re-sends the whole conversation every turn. "Memory" features work because something writes notes and slides them back onto the desk later. The model itself remembers nothing. It just reads very fast.
+
+Desks are measured in tokens, and they've grown fast. Windows of hundreds of thousands of tokens are normal now, and a million isn't rare. That's like being handed the entire reading room of the central library as your desk. You still have one pair of eyes. And the librarian still won't let you bring chai in.
+
+## How things get lost on the desk
+
+### The middle is a blind spot
+
+The classic result is [Lost in the Middle](https://arxiv.org/abs/2307.03172) (Liu et al., 2023). Give a model 20 documents, one of which holds the answer, and move that document around. Accuracy is highest when the answer is first, decent when it's last, and sags in the middle. A U-shape.
+
+The numbers for GPT-3.5-Turbo are the part that stuck with me. Answer document first: 75.8%. Answer document in the middle: 53.8%. No documents at all, just the question: 56.1%.
+
+Read that again. With the answer in the middle of the pile, the model did *worse* than with an empty desk. The extended 16K version of the same model was no better at it either; a bigger desk didn't help it read the middle.
+
+It's the important message in the family WhatsApp group, buried between forty good-morning flowers. It was technically sent. Nobody technically read it.
+
+Models have improved a lot since 2023, and on simple lookups the curve is much flatter now. But the shape still shows up when the task gets harder, so it's worth designing around rather than hoping it's gone.
+
+<AnswerPosition />
+
+### Attention is a budget, not a floodlight
+
+In a transformer, every token can look at every other token. A context of n tokens has roughly n² pairs to weigh, and each token's attention is split into weights that add up to one. Add more tokens and more of them compete for the same share.
+
+That's an intuition, not the whole mechanism. But it matches what people measure, and Anthropic's [context engineering guide](https://anthropic.com/engineering/effective-context-engineering-for-ai-agents) calls it an "attention budget" for exactly this reason. Every token you add spends a little of it, whether that token helps or not.
+
+The desk version: a bigger desk doesn't give you more attention. It gives you more places for your attention to wander.
+
+### Near-misses are worse than junk
+
+Irrelevant text is annoying. Text that *almost* answers the question is dangerous. Chroma's [Context Rot](https://www.trychroma.com/research/context-rot) report tested 18 models and found that adding one plausible distractor next to the real answer lowered accuracy, and adding four lowered it further. Performance also fell faster with length when the question and the answer didn't share much wording.
+
+This is the pricing page from the RAG post again. "Refunds take 5-7 business days" and "Refunds take 10 business days" are both on the desk, and only one is about the plan you asked about. It's two Rahuls in the same class. The teacher calls "Rahul", and the wrong one confidently stands up.
+
+One odd finding from the same report: models did better when the filler text was shuffled into nonsense than when it was coherent, flowing prose. Nobody has a settled explanation yet, so I'd hold that one loosely. But it fits the picture. Text that reads like it belongs is harder to ignore.
+
+### The advertised size isn't the usable size
+
+A context window size tells you what fits on the desk. It doesn't tell you what the model can actually use. NVIDIA's [RULER](https://arxiv.org/abs/2404.06654) benchmark (2024) measured this directly across 17 long-context models. Almost all of them aced the basic needle-in-a-haystack test, then fell off on harder tasks as inputs grew.
+
+The paper defines an "effective length": the longest input where a model still scores above a fixed baseline. Plenty of models landed well under their label. GPT-4 was advertised at 128K and held up to about 64K. One open model advertised a million tokens and didn't hold up past 4K.
+
+Those are 2024 models, and the numbers move every release. The lesson isn't the specific figures. It's that "up to 1M tokens" is a claim in the same family as "up to two days of battery".
+
+<div style={{ background: "var(--panel)", padding: "1px 16px", margin: "28px 0" }}>
+<StatRow items={[
+  { v: "75.8% → 53.8%", l: "answer first vs answer in the middle" },
+  { v: "17", l: "long-context models tested by RULER" },
+  { v: "1M vs under 4K", l: "worst gap between advertised and effective length" },
+]} />
+</div>
+
+## How to keep the desk tidy
+
+The fix isn't a bigger desk. It's deciding what goes on it and where.
+
+1. **Long material on top, question at the bottom.** Put the documents first and your instructions and question after them. Anthropic's [long context tips](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/long-context-tips) say queries at the end improved response quality by up to 30% in their tests, especially with multiple documents.
+2. **Label everything.** Wrap each document in tags with its source and date, and use headings. A model can't skip a section it can't tell apart from the rest.
+3. **Ask for the evidence first.** Have the model quote the relevant passages before it answers. It's the open-book exam trick: find the page, then write the answer.
+4. **Retrieve, don't stuff.** If only three passages matter, send three passages. Pasting the whole wiki "just in case" is how the answer ends up in the middle. (This is the whole argument of [the RAG post](/blog/rag-retrieval-is-the-bottleneck).)
+5. **Restate the one constraint that matters near the end.** If the answer must be in JSON or must ignore drafts, say it again right before the question. Liu et al. found that repeating the question after the documents fixed simple lookups and barely moved harder QA, so treat this as cheap insurance, not magic.
+6. **Trim before you add.** Old drafts, resolved discussion, superseded instructions: off the desk. If two versions of a fact are on the desk, sooner or later the model reads the wrong one.
+
+Here's what the first three look like together:
+
+```xml
+<documents>
+  <document index="1">
+    <source>refund-policy-2026.md</source>
+    <content>...</content>
+  </document>
+  <document index="2">
+    <source>pricing-page.md</source>
+    <content>...</content>
+  </document>
+</documents>
+
+Question: How long do Pro plan refunds take?
+First quote the sentences that answer this, with their source.
+Then answer in one line. Only use the documents above.
+```
+
+Boring, yes. Boring is the point. The question sits at the bottom where it gets read, and every document says what it is.
+
+## Agents make the mess for you
+
+With a chat, you control what lands on the desk. With an agent, the desk fills itself. Every tool call drops its full output there: a file listing, a stack trace, 400 lines of test logs. Twenty steps in, the original task is a single sticky note under a pile of printouts.
+
+It's the hostel room on the first day of the semester versus the week before exams. Same room. Very different floor.
+
+The patterns that help, most of them straight from that same Anthropic guide:
+
+- **Clear old tool results.** Once the agent has used a 400-line log, keep one line saying what it found and drop the rest. It's the lightest, safest kind of cleanup.
+- **Compact the history.** Near the limit, summarize the run so far (goal, decisions, open questions, what's been tried) and start fresh from the summary. The hard part is what to keep, so err towards keeping too much at first, then trim.
+- **Keep notes off the desk.** A plain progress file the agent writes and re-reads works better than hoping the transcript remembers. This is the "explicit state object" from [the agents post](/blog/reliable-llm-agents), seen from the context side.
+- **Load just in time.** Keep file paths and queries on the desk, not file contents, and open things when they're needed.
+- **Give sub-agents their own desks.** Let a sub-agent dig through the mess and hand back a one-page summary. The lead agent gets the conclusion without the crumbs.
+
+<AgentDesk />
+
+<Checklist title="before you hit send" done="Clear desk. Go ahead and ask." items={[
+  "the question is at the end",
+  "every document is labelled with its source",
+  "nothing on the desk almost answers the question but shouldn't",
+  "sent only what's needed",
+  "the one hard constraint is restated near the end",
+  "old tool outputs are cleared (for agents)",
+]} />
+
+## The short version
+
+A model only knows what's on the desk right now. Things in the middle of a big pile get read less carefully, near-misses get mistaken for answers, and the advertised desk size is more than the usable one. So put the long stuff first and the question last, label every document, send only what matters, and clean up after your agents.
+
+A bigger desk is not a tidier desk. Clear it before you ask.
+
+*Related: [How an LLM Writes a Sentence](/blog/how-an-llm-writes-a-sentence) · [RAG Fails at Retrieval, Not Generation](/blog/rag-retrieval-is-the-bottleneck) · [Designing LLM Agents That Don't Fall Over](/blog/reliable-llm-agents)*

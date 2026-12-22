@@ -35,3 +35,4 @@ export {
   BatchThroughput,
 } from "./Evals";
 export { ShuffleSum, BatchCrowd, NearTie, FlakeCatcher } from "./Determinism";
+export { AnswerPosition, AgentDesk } from "./Context";

@@ -58,4 +58,6 @@ export const figures = {
   BatchCrowd: dynamic(() => import("./Determinism").then((m) => m.BatchCrowd)),
   NearTie: dynamic(() => import("./Determinism").then((m) => m.NearTie)),
   FlakeCatcher: dynamic(() => import("./Determinism").then((m) => m.FlakeCatcher)),
+  AnswerPosition: dynamic(() => import("./Context").then((m) => m.AnswerPosition)),
+  AgentDesk: dynamic(() => import("./Context").then((m) => m.AgentDesk)),
 };
