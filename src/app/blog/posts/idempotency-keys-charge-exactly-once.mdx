@@ -1,0 +1,194 @@
+---
+title: "Idempotency Keys, or How to Charge Someone Exactly Once"
+publishedAt: "2026-12-24"
+summary: "Retries, double taps and the one header that stops your API from charging people twice. How idempotency keys work on the server, the crash gap nobody draws on the whiteboard, and what real payment APIs actually do."
+tag: "Full Stack"
+---
+
+Here's a hypothetical, but a very ordinary one. You're at the college canteen counter. Dosa, ₹40, scan the QR, enter the PIN. Then the spinner. The Wi-Fi bar goes from three to one to an apologetic dot. Ten seconds. Fifteen. The uncle behind the counter is looking at you, and the person behind you is looking at the uncle.
+
+So you tap Pay again. Of course you do. Everyone does.
+
+And now there are two questions in your head. Did the first one go through? And if it did, did you just pay for two dosas and eat one? **The network can't tell you whether your request happened. So the server has to make "it happened twice" impossible.** That's what an idempotency key is for, and it's one of the few ideas in backend engineering that is both simple and genuinely load-bearing.
+
+I've written before about retrying properly, with backoff and jitter, in [Failure Is Not an Edge Case](/blog/failure). That post is about *when* to retry. This one is about the other half: making it safe to retry at all.
+
+## Every request has three outcomes
+
+We like to pretend a request either works or fails. It actually has three outcomes:
+
+- **Success.** You got a 200 back. Great, it happened.
+- **Failure.** You got a 400 or a clear error. It didn't happen (usually). Fix the request.
+- **No idea.** The request timed out. The connection dropped. The app went to the background and Android killed it.
+
+The third one is the problem, because "no idea" hides two very different stories. Maybe your request got lost on the way to the server, and nothing happened. Or maybe the request arrived, the server charged you, and the *response* got lost on the way back. From your phone, both look identical. Same spinner, same silence.
+
+<TimeoutLanes />
+
+If you retry blindly, the first lane is fine and the second charges you twice. If you never retry, the second lane is fine and the first leaves you without a dosa. You can't pick the right move, because you can't tell which lane you're in. Neither can the client code.
+
+<StatRow
+  items={[
+    { v: "3", l: "outcomes for every request, and one of them is \"no idea\"" },
+    { v: "T+1", l: "RBI's deadline for banks to auto-reverse a failed UPI debit, with ₹100 a day owed after that" },
+    { v: "24h", l: "roughly how long Stripe keeps an idempotency key before treating it as new" },
+  ]}
+/>
+
+## Idempotent, in plain words
+
+An operation is idempotent if doing it twice leaves the world the same as doing it once. Maths people write it as `f(f(x)) = f(x)`. Everyone else can think of a light switch with separate On and Off buttons. Press On five times. The light is on. Nothing weird happens.
+
+Some operations are naturally like that:
+
+- **"Set my balance to ₹500."** Run it ten times, the balance is ₹500.
+- **"Delete order 9182."** The first call deletes it. The rest find nothing to delete. The world looks the same.
+- **"Get my profile."** Reading changes nothing.
+
+HTTP bakes this in. `GET`, `PUT` and `DELETE` are defined as idempotent. `POST` isn't, and `POST` is exactly what you use for "create a payment", "place an order" and "send this message". Those are the light switch with a single Toggle button. Press it twice and you're back in the dark.
+
+You can't make "charge ₹40" naturally idempotent. Charging twice is charging twice. What you can do is make the server *recognise* the second attempt as the same request and refuse to do the work again.
+
+## The canteen token
+
+Here's the whole trick, in canteen form.
+
+At a busy counter you don't get your food by shouting "one dosa!" You pay, you get a token, number 47. If the kitchen is slow and you go back and say "47?", the uncle checks his notebook. Either it says "47: dosa, paid, handed over", in which case he points at the plate already in your hand. Or it says "47: dosa, paid, on the tawa", in which case he tells you to wait. What he never does is make a second dosa and charge you again, because the token tells him this is the same order, not a new one.
+
+An idempotency key is token 47. It's a unique ID the **client** generates *before the first attempt* and sends with every retry of that same request, usually as a header:
+
+```text
+POST /v1/payments
+Idempotency-Key: 3f6c1a2e-8b4d-4f7a-9c1e-2d5b6a7e8f90
+
+{"amount": 4000, "currency": "INR", "to": "canteen"}
+```
+
+The server keeps the notebook. First time it sees a key, it does the work and writes down what happened. Every time after that, it reads the notebook instead of doing the work again.
+
+## What the server actually does
+
+The notebook is a table (or a Redis hash) keyed by the idempotency key. Each entry holds a fingerprint of the request body, a status, and once it's done, the response you sent.
+
+<Steps
+  items={[
+    { t: "Claim the key.", d: " Insert a row for this key with status in_progress. This must be atomic: a unique constraint in Postgres, or SET key ... NX in Redis. If two taps land on two servers in the same millisecond, exactly one insert wins." },
+    { t: "If the key already existed, look at it.", d: " Different request body under the same key? That's a client bug, reject it. Still in_progress? Tell the client to wait. Already done? Return the saved response, byte for byte." },
+    { t: "Do the real work.", d: " Charge the card, debit the account, place the order. This is the one side effect you're protecting." },
+    { t: "Save the result.", d: " Store the status code and body with the key and mark it done." },
+    { t: "Expire it eventually.", d: " Keys don't live forever. Pick a window longer than any sane retry, and delete old ones." },
+  ]}
+/>
+
+In code, the shape looks like this:
+
+```python
+def create_payment(req):
+    key = req.headers["Idempotency-Key"]
+    fp = sha256(canonical_json(req.body))
+
+    claimed = db.insert_if_absent("idem_keys", key=key, fingerprint=fp, status="in_progress")
+    if not claimed:
+        row = db.get("idem_keys", key)
+        if row.fingerprint != fp:
+            return 422, "this key was used for a different request"
+        if row.status == "in_progress":
+            return 409, "still processing, retry in a bit"
+        return row.code, row.body          # replay, don't redo
+
+    result = charge(req.body)              # the one real side effect
+    db.update("idem_keys", key, status="done", code=201, body=result)
+    return 201, result
+```
+
+The 422 and 409 aren't my invention. The IETF has a draft standard for the `Idempotency-Key` header, and it suggests exactly those: 400 if a required key is missing, 409 if the first request is still running, and 422 if someone reuses a key with a different payload. It's still a draft, not an RFC, but it's a useful shared vocabulary.
+
+Play with it:
+
+<DoubleTap />
+
+The interesting moment is when "requests the server saw" is 4 and "times charged" is still 1. That gap is the whole feature.
+
+## The gap nobody draws on the whiteboard
+
+Look at steps 3 and 4 again. You charge the card, *then* you save the result. What if the server crashes in between?
+
+Now the money moved, but the notebook still says `in_progress`. The client retries, gets 409 forever, and the uncle is staring at a token with no plate.
+
+There are two honest ways out:
+
+- **Same database, one transaction.** If the side effect is a row in your own database (an order, a ledger entry), write it and the key's result in a single transaction. Either both happen or neither does. This is the clean case.
+- **External call, pass the key down.** If step 3 calls a payment provider, send *your* idempotency key (or one derived from it) to *them*. Then if you crash and retry, the provider recognises the second call and returns the first result. Idempotency is only as strong as the weakest hop, so every hop needs its own token.
+
+And for keys stuck in `in_progress` after a crash, give the claim a lease. If a key has been in progress for far longer than any request should take, a retry is allowed to take it over and check with the provider what actually happened before doing anything.
+
+The same problem shows up from the other direction with webhooks, where the provider is the one retrying and you're the one who has to shrug at duplicates. That version is in my [Empleadora](/blog/empleadora-building-a-freelance-marketplace) post.
+
+This is also why people say "exactly-once delivery" is impossible over a real network. They're right. What you build instead is *at-least-once delivery* (keep retrying) plus *idempotent processing* (the server shrugs at duplicates). The result is a system that behaves as if it ran once. Close enough for money.
+
+## Ways to get it subtly wrong
+
+Idempotency keys are easy to add and surprisingly easy to add uselessly.
+
+- **A new key on every attempt.** If the retry loop generates a fresh UUID each time, the server sees three different orders. Generate the key when the user *decides* to pay, store it with the pending action, and reuse it on every retry. Key per intent, not per request.
+- **Keys built from the data.** `user_id + amount` sounds clever until someone legitimately buys two ₹40 chais in a row and the second one gets swallowed. The IETF draft recommends random keys like UUIDs and discourages predictable ones.
+- **Check, then insert.** "Look up the key; if missing, insert it" as two steps is a race. Two requests both look, both see nothing, both charge. Let the database's unique constraint be the referee.
+- **Not checking the body.** Without a fingerprint, a bug that reuses a key for a *different* payment gets silently answered with the old payment's response. That's worse than an error.
+- **Only caching successes.** Decide what you replay. Stripe's v1 API, for example, saves the status code and body once the endpoint starts running, including 500 errors, so a retry gets the same answer rather than a second attempt. It doesn't save requests that fail validation or clash with one already running, so those are safe to retry.
+- **A TTL shorter than your retries.** If keys expire after 5 minutes and your mobile app retries a queued payment after reconnecting 20 minutes later, the server treats it as new. Your notebook has to remember longer than your clients do.
+- **Keys that aren't scoped.** Scope the lookup to the account (`account_id + key`), so one client's key can never collide with or replay another client's response.
+
+<Compare
+  cols={[
+    { h: "No key", items: ["retries are a gamble", "timeouts mean double charges or none", "fine only for GET, PUT, DELETE"] },
+    { h: "Key per attempt", items: ["looks safe in code review", "protects nothing", "the most common mistake"] },
+    { h: "Key per intent", items: ["one key from tap to final answer", "retries become replays", "what you actually want"] },
+  ]}
+/>
+
+## The client half
+
+The server's notebook only helps if the client behaves:
+
+1. **Make the key before the first send,** and keep it until you get a final answer.
+2. **Retry only when it's safe:** timeouts, connection errors, 5xx, and 409 "still processing". Never retry a 4xx validation error as is. It'll fail the same way.
+3. **Never change the body on a retry.** Same key, same request. If the user changes the amount, that's a new intent and a new key.
+4. **Back off, with jitter.** Otherwise a thousand phones that lost signal in the same metro tunnel all retry at the same instant when they come out of it.
+
+<Formula note="Full jitter: the ceiling doubles each attempt, and each client picks a random point under it, so retries spread out instead of arriving as one wave.">wait = random(0, base × 2^attempt)</Formula>
+
+I went through backoff properly, with a visual, in [Failure Is Not an Edge Case](/blog/failure), and the server side of "slow down" is in [Rate Limiting: The Bouncer Your API Deserves](/blog/rate-limiting-the-bouncer-your-api-deserves). Idempotency is what makes either of them safe to use on a `POST`.
+
+## What real payment APIs do
+
+You don't have to take my word for any of this. The people who move money for a living already do it:
+
+- **Stripe** accepts an `Idempotency-Key` header on every `POST`. It suggests V4 UUIDs, allows up to 255 characters, compares the parameters of a retry against the original and errors if they differ, and removes keys once they're at least 24 hours old. It also asks you not to put emails or personal details in the key.
+- **Razorpay X**, for payouts, saves the response to the first request with a key and returns it for later requests with that key. Its docs say to reuse the same key for a payout until it's processed or failed, and warn that retrying with a *new* key while the first is still processing gets you two payouts.
+- **UPI and the regulator.** When a UPI payment fails but your account was still debited, RBI's rules say the money has to be auto-reversed by the next day, T+1, and the bank owes ₹100 for every day after that. That's what it looks like when the exactly-once path occasionally fails and somebody has to build the refund path too. Which is also why every payments app tells you not to double-tap.
+
+<Checklist title="before you ship a POST that moves money" done="A frozen spinner is now an inconvenience, not a refund ticket." items={[
+  "client generates the key once per intent",
+  "same key sent on every retry",
+  "server claims the key atomically",
+  "request fingerprint stored and checked",
+  "in progress returns 409, mismatch returns 422",
+  "response saved and replayed",
+  "side effect and key result in one transaction, or key passed downstream",
+  "stuck in-progress keys have a lease",
+  "TTL longer than your longest retry",
+  "keys scoped per account",
+]} />
+
+## The short version
+
+- A timeout doesn't tell you whether the work happened, so blind retries on `POST` can charge people twice.
+- An idempotency key is a random ID the client makes once per intent and sends on every retry.
+- The server claims the key atomically, does the work once, saves the response, and replays it for duplicates.
+- Reject a reused key with a different body (422) and ask concurrent duplicates to wait (409).
+- Close the crash gap with one transaction, or by passing the key to whoever you call next.
+- Expire keys, but only after your clients have long stopped retrying.
+
+You'll never stop people mashing the Pay button when the spinner freezes. You don't need to. Give every order a token, write it in the notebook before you light the stove, and when someone comes back saying "47?", hand them the same dosa.
+
+*Related: [Failure Is Not an Edge Case](/blog/failure) · [Rate Limiting: The Bouncer Your API Deserves](/blog/rate-limiting-the-bouncer-your-api-deserves) · [Caching, or How to Be Wrong Very Quickly](/blog/caching-how-to-be-wrong-very-quickly)*

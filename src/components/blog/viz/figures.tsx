@@ -60,4 +60,6 @@ export const figures = {
   FlakeCatcher: dynamic(() => import("./Determinism").then((m) => m.FlakeCatcher)),
   AnswerPosition: dynamic(() => import("./Context").then((m) => m.AnswerPosition)),
   AgentDesk: dynamic(() => import("./Context").then((m) => m.AgentDesk)),
+  TimeoutLanes: dynamic(() => import("./Idempotency").then((m) => m.TimeoutLanes)),
+  DoubleTap: dynamic(() => import("./Idempotency").then((m) => m.DoubleTap)),
 };
