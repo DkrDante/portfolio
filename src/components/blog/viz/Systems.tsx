@@ -106,7 +106,7 @@ export function CacheSim() {
                   textAlign: "center",
                   border: "1px solid var(--hair2)",
                   background: flash ? (last!.hit ? "var(--amber)" : "rgba(255, 79, 109,.25)") : "var(--night)",
-                  color: flash && last!.hit ? "var(--ink)" : k ? "var(--bone)" : "var(--bone32)",
+                  color: flash && last!.hit ? "var(--ink)" : k ? "var(--bone)" : "var(--bone50)",
                   transition: "background .25s",
                 }}
               >
