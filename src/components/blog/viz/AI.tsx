@@ -191,7 +191,7 @@ export function RagPipeline() {
         <span className={s.amber}>user ›</span> {Q.q}
       </p>
 
-      <ol style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 4, opacity: useRag === "on" ? 1 : 0.35 }}>
+      <ol style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 4, opacity: useRag === "on" ? 1 : 0.8 }}>
         {order.map(({ i, sc }, rank) => {
           const on = useRag === "on" && rank < k;
           return (

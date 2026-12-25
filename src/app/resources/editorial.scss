@@ -346,7 +346,6 @@ html[data-reveal] .e-reveal.is-in {
   strong,
   b {
     font-weight: 600;
-    color: var(--fg);
   }
 
   /* headings come from HeadingLink (once-ui Heading) */
@@ -396,7 +395,6 @@ html[data-reveal] .e-reveal.is-in {
     margin: 0.4em 0;
     font-size: clamp(17px, 1.15vw, 19px);
     line-height: 1.65;
-    color: var(--fg2);
   }
   li::marker {
     color: var(--fg3);
@@ -429,7 +427,6 @@ html[data-reveal] .e-reveal.is-in {
     font-family: var(--e-mono);
     font-size: 0.86em;
     background: var(--neutral-alpha-weak, rgba(243, 234, 216, 0.08));
-    color: var(--fg);
     overflow-wrap: anywhere;
   }
 
@@ -452,6 +449,15 @@ html[data-reveal] .e-reveal.is-in {
     text-transform: uppercase;
     color: var(--fg3);
   }
+}
+
+/* text colours at element specificity, so classes inside figures win */
+:where(.e-prose) :is(strong, b),
+:where(.e-prose) :where(:not(pre)) > code {
+  color: var(--fg);
+}
+:where(.e-prose) li {
+  color: var(--fg2);
 }
 
 /* the heading wrapper from HeadingLink adds its own spacing */

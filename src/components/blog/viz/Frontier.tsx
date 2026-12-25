@@ -276,7 +276,7 @@ export function RubricGrader() {
           const v = vibe(x);
           const X = (n: number) => 120 + (n / 10) * (W - 170);
           return (
-            <g key={x.id} opacity={x.id === sel ? 1 : 0.55}>
+            <g key={x.id} opacity={x.id === sel ? 1 : 0.8}>
               <text x={110} y={y + 16} fontSize={11} fill="var(--bone)" textAnchor="end">
                 {x.l}
               </text>

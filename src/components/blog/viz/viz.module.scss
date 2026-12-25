@@ -1,5 +1,19 @@
 /* Shared look for interactive figures inside posts: a small terminal panel. */
 
+/* Posts sit on light paper, these boxes are dark: switch the tone tokens so
+   anything inside (including .e-prose b/li/code) gets light text. Figures with
+   no background of their own must use --fg/--rule/--accent-text, not --bone. */
+.fig,
+.formula,
+.compareCol {
+  --fg: var(--bone);
+  --fg2: var(--bone72);
+  --fg3: var(--bone50);
+  --rule: var(--hair2);
+  --rule-strong: var(--bone32);
+  --accent-text: var(--amber);
+}
+
 .fig {
   margin: 28px 0 32px;
   width: 100%;
@@ -259,12 +273,12 @@ svg.svg {
 .callout {
   margin: 24px 0;
   padding: 14px 18px 16px;
-  border: 1px solid var(--hair2);
+  border: 1px solid var(--rule);
   border-left: 2px solid var(--amber);
   background: rgba(255, 176, 0, 0.04);
   font-size: 15px;
   line-height: 1.65;
-  color: var(--bone72);
+  color: var(--fg2);
   > :last-child {
     margin-bottom: 0 !important;
   }
@@ -276,7 +290,7 @@ svg.svg {
   border-left-color: #ff4f6d;
   background: rgba(255, 79, 109, 0.05);
   .calloutHead {
-    color: #ff4f6d;
+    color: color-mix(in srgb, #ff4f6d 55%, var(--fg));
   }
 }
 .calloutHead {
@@ -285,20 +299,20 @@ svg.svg {
   font: 500 max(var(--fig-min, 0px), 11px)/1.2 var(--t-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--amber);
+  color: var(--accent-text);
 }
 
 .statRow {
   margin: 28px 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  border-top: 1px solid var(--hair2);
-  border-left: 1px solid var(--hair2);
+  border-top: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
 }
 .statCell {
   padding: 16px 16px 18px;
-  border-right: 1px solid var(--hair2);
-  border-bottom: 1px solid var(--hair2);
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -306,12 +320,12 @@ svg.svg {
   b {
     font: 500 32px/1 var(--t-sans);
     letter-spacing: -0.03em;
-    color: var(--amber);
+    color: var(--accent-text);
   }
   span {
     font-size: 13px;
     line-height: 1.45;
-    color: var(--bone72);
+    color: var(--fg2);
   }
 }
 
@@ -320,14 +334,14 @@ svg.svg {
   padding: 0;
   list-style: none;
   counter-reset: step;
-  border-left: 1px solid var(--hair2);
+  border-left: 1px solid var(--rule);
   li {
     counter-increment: step;
     position: relative;
     padding: 0 0 18px 34px;
     font-size: 15px;
     line-height: 1.6;
-    color: var(--bone72);
+    color: var(--fg2);
     &::before {
       content: counter(step, decimal-leading-zero);
       position: absolute;
@@ -345,7 +359,7 @@ svg.svg {
   }
   b {
     display: block;
-    color: var(--bone);
+    color: var(--fg);
     font-weight: 500;
     margin-bottom: 2px;
   }
@@ -913,7 +927,7 @@ svg.svg {
     color 0.2s;
 }
 .flowArrow {
-  color: var(--bone32);
+  color: var(--bone50);
   font-family: var(--t-mono);
 }
 .flowOn {
